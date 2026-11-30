@@ -1312,11 +1312,22 @@ function get_listings_count( $year, $make, $model, $condition, $trim, $index, $r
 	// the same options-page repeater never collide on the same row index.
 	$cache_key = 'acf-count-' . md5( wp_json_encode( array( $year, $make, $model, $condition, $trim ) ) );
 	$count     = get_transient( $cache_key );
+
+	// API mode: the stored count is only valid for the exact vehicle list it was computed
+	// from. It carries that list's fetch time, so the moment the main (Vehicles) cache is
+	// refreshed — by cron, webhook, flush or rebuild — the count is recomputed from it
+	// instead of living on its own 12h clock and drifting from (or outliving) the list.
+	$api_mode  = \App\is_api_mode();
+	$list_ver  = $api_mode ? (int) \App\Components\Api\Intice_Api_Client::get_vehicles_fetched_at( array_filter( array( 'condition' => $condition ?: null ) ) ) : 0;
+	if ( $api_mode ) {
+		$count = is_array( $count ) && ( $count['v'] ?? null ) === $list_ver ? (int) ( $count['n'] ?? 0 ) : false;
+	}
+
 	if ( ! empty( $_REQUEST['clear'] ) ) {
 		$count = false;
 	}
 	if ( false === $count ) {
-		if ( \App\is_api_mode() ) {
+		if ( $api_mode ) {
 			// Slides don't carry a post_type — infer it the same way the SRP endpoints
 			// split new vs. used, so the right "API Settings → Filters" exclusion rules apply.
 			$condition_norm = $condition ? strtolower( (string) $condition ) : '';
@@ -1332,6 +1343,16 @@ function get_listings_count( $year, $make, $model, $condition, $trim, $index, $r
 			$lkg_key = 'acf-count-lkg-' . md5( $cache_key );
 			if ( null === $vehicles ) {
 				$last_good = get_transient( $lkg_key );
+				$label     = trim( implode( ' ', array_filter( array( $year, $make, $model, $trim ) ) ) );
+
+				\App\Components\Api\Intice_Api_Client::record_event(
+					'count_unavailable',
+					$condition_norm ?: 'all',
+					sprintf( /* translators: %s: model slide, e.g. "2024 Honda Civic". */ __( 'Menu/slider count for "%s": no vehicle list available.', 'shopperexpress' ), $label ?: '—' ),
+					false !== $last_good
+						? sprintf( /* translators: %d: vehicle count. */ __( 'Last good count (%d)', 'shopperexpress' ), (int) $last_good )
+						: __( '0 (no last good value)', 'shopperexpress' )
+				);
 
 				return false !== $last_good ? (int) $last_good : 0;
 			}
@@ -1376,11 +1397,30 @@ function get_listings_count( $year, $make, $model, $condition, $trim, $index, $r
 
 			// A 0 is only cached briefly: a real "no matches" is cheap to recompute, while a
 			// 0 caused by a transient hiccup must not stick around for 12h.
-			set_transient( $cache_key, $count, $count > 0 ? 12 * HOUR_IN_SECONDS : 5 * MINUTE_IN_SECONDS );
+			set_transient( $cache_key, array( 'v' => $list_ver, 'n' => $count ), $count > 0 ? 12 * HOUR_IN_SECONDS : 5 * MINUTE_IN_SECONDS );
 			wps_track_listings_count_cache_key( $cache_key );
 
 			if ( $count > 0 ) {
 				set_transient( $lkg_key, $count, 7 * DAY_IN_SECONDS );
+			} else {
+				// This slide had vehicles before and now matches none: worth a line in
+				// Inventory Health (a slide that never had any stays quiet).
+				$was = get_transient( $lkg_key );
+
+				if ( false !== $was && (int) $was > 0 ) {
+					\App\Components\Api\Intice_Api_Client::record_event(
+						'count_dropped',
+						$condition_norm ?: 'all',
+						sprintf(
+							/* translators: 1: model slide, 2: previous count, 3: vehicles in the list. */
+							__( 'Menu/slider count for "%1$s" dropped from %2$d to 0 (the list holds %3$d vehicles).', 'shopperexpress' ),
+							trim( implode( ' ', array_filter( array( $year, $make, $model, $trim ) ) ) ) ?: '—',
+							(int) $was,
+							count( $vehicles )
+						),
+						__( '0 (cached 5 min)', 'shopperexpress' )
+					);
+				}
 			}
 
 			return $count;

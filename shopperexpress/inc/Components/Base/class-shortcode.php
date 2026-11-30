@@ -7,6 +7,7 @@
 
 namespace App\Components\Base;
 
+use App\Components\Api\Intice_Api_Client;
 use App\Components\Api\Intice_Rest;
 use App\Components\Theme_Component;
 use WP_Query;
@@ -155,6 +156,15 @@ class Shortcode implements Theme_Component {
 			if ( null === $vehicles ) {
 				$last_good = get_transient( $lkg_key );
 
+				Intice_Api_Client::record_event(
+					'count_unavailable',
+					(string) $condition,
+					sprintf( /* translators: %s: shortcode filter. */ __( '[stock] count (%s): no vehicle list available.', 'shopperexpress' ), $field ? "{$field} {$operator} {$value}" : 'all' ),
+					false !== $last_good
+						? sprintf( /* translators: %d: vehicle count. */ __( 'Last good count (%d)', 'shopperexpress' ), (int) $last_good )
+						: __( '0 (no last good value)', 'shopperexpress' )
+				);
+
 				return false !== $last_good ? (int) $last_good : 0;
 			}
 
@@ -176,6 +186,17 @@ class Shortcode implements Theme_Component {
 
 			if ( count( $vehicles ) > 0 ) {
 				set_transient( $lkg_key, count( $vehicles ), 7 * DAY_IN_SECONDS );
+			} else {
+				$was = get_transient( $lkg_key );
+
+				if ( false !== $was && (int) $was > 0 ) {
+					Intice_Api_Client::record_event(
+						'count_dropped',
+						(string) $condition,
+						sprintf( /* translators: 1: shortcode filter, 2: previous count. */ __( '[stock] count (%1$s) dropped from %2$d to 0.', 'shopperexpress' ), $field ? "{$field} {$operator} {$value}" : 'all', (int) $was ),
+						__( '0', 'shopperexpress' )
+					);
+				}
 			}
 
 			return count( $vehicles );

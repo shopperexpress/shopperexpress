@@ -1164,6 +1164,14 @@ class Intice_Api_Client {
 				'label' => __( 'Cache rebuild aborted', 'shopperexpress' ),
 				'level' => 'warn',
 			),
+			'count_unavailable'    => array(
+				'label' => __( 'Menu / slider count unavailable', 'shopperexpress' ),
+				'level' => 'warn',
+			),
+			'count_dropped'        => array(
+				'label' => __( 'Menu / slider count dropped to 0', 'shopperexpress' ),
+				'level' => 'warn',
+			),
 		);
 	}
 
