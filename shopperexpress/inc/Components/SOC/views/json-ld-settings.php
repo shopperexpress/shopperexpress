@@ -2392,6 +2392,8 @@ select.jl-osub-field { cursor: pointer; }
 							array(
 								'price_currency'  => 'USD',
 								'price_key'       => 'price',
+								'price_adjust'      => '',
+								'price_adjust_mode' => 'amount',
 								'availability'    => 'InStock',
 								'condition'       => 'archive-srp-listings' === $stype_slug ? 'NewCondition' : 'UsedCondition',
 								'show_seller'     => '1',
@@ -2422,6 +2424,16 @@ select.jl-osub-field { cursor: pointer; }
 									list="jl-acf-keys"
 									value="<?php echo esc_attr( $_srp_osub['price_key'] ?? $_srp_osub['price_api'] ?? 'price' ); ?>"
 									placeholder="price">
+							</div>
+							<div class="jl-osub-row">
+								<label>price adjustment</label>
+								<input type="text" class="jl-src-input jl-srp-osub-field" data-srp-osub="price_adjust" data-pt="<?php echo esc_attr( $_pt_attr ); ?>"
+									value="<?php echo esc_attr( $_srp_osub['price_adjust'] ); ?>"
+									placeholder="e.g. 599 or -500" style="max-width:110px;">
+								<select class="jl-src-input jl-srp-osub-field" data-srp-osub="price_adjust_mode" data-pt="<?php echo esc_attr( $_pt_attr ); ?>" style="max-width:100px;">
+									<option value="amount" <?php selected( $_srp_osub['price_adjust_mode'], 'amount' ); ?>>amount</option>
+									<option value="percent" <?php selected( $_srp_osub['price_adjust_mode'], 'percent' ); ?>>percent %</option>
+								</select>
 							</div>
 							<div class="jl-osub-row">
 								<label>availability</label>
@@ -2616,6 +2628,8 @@ select.jl-osub-field { cursor: pointer; }
 										array(
 											'price_currency' => 'USD',
 											'price_key'      => 'price',
+											'price_adjust'      => '',
+											'price_adjust_mode' => 'amount',
 
 											'availability' => 'InStock',
 											'condition'    => 'auto',
@@ -2640,6 +2654,17 @@ select.jl-osub-field { cursor: pointer; }
 												list="jl-acf-keys"
 												value="<?php echo esc_attr( $osub['price_key'] ?? $osub['price_acf'] ?? $osub['price_api'] ?? 'price' ); ?>"
 												placeholder="price">
+										</div>
+										<div class="jl-osub-row">
+											<label>price adjustment</label>
+											<input type="text" class="jl-src-input jl-osub-field" data-osub="price_adjust"
+												value="<?php echo esc_attr( $osub['price_adjust'] ); ?>"
+												placeholder="e.g. 599 or -500" style="width:110px;">
+											<select class="jl-src-input jl-osub-field" data-osub="price_adjust_mode" style="width:90px;">
+												<option value="amount" <?php selected( $osub['price_adjust_mode'], 'amount' ); ?>>amount</option>
+												<option value="percent" <?php selected( $osub['price_adjust_mode'], 'percent' ); ?>>percent %</option>
+											</select>
+											<span class="jl-feat-limit-hint">added to the price above; empty = none</span>
 										</div>
 										<div class="jl-osub-row">
 											<label>availability</label>
@@ -2798,6 +2823,18 @@ select.jl-osub-field { cursor: pointer; }
 	let isOfferMode      = false;         /* true when a data-offer sidebar item is active */
 	let activeOfferType  = 'lease-offer'; /* 'lease-offer' | 'finance-offer' | 'conditional-offer' | 'service-offer' */
 	let activeOfferTab   = 'srp';         /* 'srp' | 'single' */
+
+	/* Mirror of Json_Ld::adjust_price() so the live preview matches the real output. */
+	function jlAdjustPrice(price, cfg) {
+		const adj = parseFloat(cfg && cfg.price_adjust);
+		if (isNaN(adj) || !/^[+-]?\d*\.?\d+$/.test(String(cfg.price_adjust).trim())) return price;
+		const base = parseFloat(String(price).replace(/[^0-9.\-]/g, ''));
+		if (isNaN(base)) return price;
+		const res = cfg.price_adjust_mode === 'percent' ? base * (1 + adj / 100) : base + adj;
+		if (res < 0) return price;
+		const r = Math.round(res * 100) / 100;
+		return Number.isInteger(r) ? String(r) : r.toFixed(2);
+	}
 
 	function computeActiveSchemaType() {
 		if (isOfferMode) {
@@ -3096,7 +3133,7 @@ select.jl-osub-field { cursor: pointer; }
 			const os = v.offers_sub || {};
 			const currency   = os.price_currency || 'USD';
 			const priceKey   = os.price_key || os.price_acf || os.price_api || 'price';
-			const priceVal   = SAMPLE[priceKey] ?? SAMPLE.price;
+			const priceVal   = jlAdjustPrice(SAMPLE[priceKey] ?? SAMPLE.price, os);
 			const avail      = os.availability || 'InStock';
 			const cond       = os.condition === 'auto' || !os.condition ? 'NewCondition' : os.condition;
 			const sellerName = SAMPLE[os.seller_name_key || os.seller_name_acf || os.seller_name_api || 'dealer'] ?? SAMPLE.dealer;
@@ -3318,7 +3355,7 @@ select.jl-osub-field { cursor: pointer; }
 					const offer = {
 						'@type'        : 'Offer',
 						'priceCurrency': oCurrency,
-						'price'        : sv.price,
+						'price'        : jlAdjustPrice(sv.price, osub),
 						'availability' : 'https://schema.org/' + oAvail,
 						'itemCondition': 'https://schema.org/' + oCond,
 						'url'          : url,

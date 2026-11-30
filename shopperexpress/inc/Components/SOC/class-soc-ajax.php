@@ -1270,6 +1270,8 @@ class SOC_Ajax {
 		$vehicle['offers_sub'] = array(
 			'price_currency'  => sanitize_text_field( $raw_osub['price_currency']  ?? 'USD' ),
 			'price_key'       => sanitize_text_field( $raw_osub['price_key']       ?? $raw_osub['price_acf'] ?? $raw_osub['price_api'] ?? 'price' ),
+			'price_adjust'      => preg_replace( '/[^0-9.+\-]/', '', (string) ( $raw_osub['price_adjust'] ?? '' ) ),
+			'price_adjust_mode' => 'percent' === ( $raw_osub['price_adjust_mode'] ?? '' ) ? 'percent' : 'amount',
 			'availability'    => in_array( $avail_val, $allowed_avail, true ) ? $avail_val : 'InStock',
 			'condition'       => in_array( $cond_val, $allowed_condition, true ) ? $cond_val : 'auto',
 			'seller_name_key' => sanitize_text_field( $raw_osub['seller_name_key'] ?? $raw_osub['seller_name_acf'] ?? $raw_osub['seller_name_api'] ?? 'dealer_name' ),
@@ -1346,6 +1348,8 @@ class SOC_Ajax {
 			$vt_cfg['offers_sub'] = array(
 				'price_currency'  => sanitize_text_field( $raw_vt_osub['price_currency']  ?? 'USD' ),
 				'price_key'       => sanitize_text_field( $raw_vt_osub['price_key'] ?? $raw_vt_osub['price_acf'] ?? $raw_vt_osub['price_api'] ?? 'price' ),
+				'price_adjust'      => preg_replace( '/[^0-9.+\-]/', '', (string) ( $raw_vt_osub['price_adjust'] ?? '' ) ),
+				'price_adjust_mode' => 'percent' === ( $raw_vt_osub['price_adjust_mode'] ?? '' ) ? 'percent' : 'amount',
 				'availability'    => in_array( $vt_avail, $allowed_avail, true ) ? $vt_avail : 'InStock',
 				'condition'       => in_array( $vt_cond, $allowed_condition, true ) ? $vt_cond : 'auto',
 				'seller_name_key' => sanitize_text_field( $raw_vt_osub['seller_name_key'] ?? $raw_vt_osub['seller_name_acf'] ?? $raw_vt_osub['seller_name_api'] ?? 'dealer_name' ),
@@ -1363,6 +1367,8 @@ class SOC_Ajax {
 			$srp_osub_sanitized[ $osub_key ] = array(
 				'price_currency'  => sanitize_text_field( $raw_so['price_currency'] ?? 'USD' ),
 				'price_key'       => sanitize_text_field( $raw_so['price_key'] ?? $raw_so['price_api'] ?? 'price' ),
+				'price_adjust'      => preg_replace( '/[^0-9.+\-]/', '', (string) ( $raw_so['price_adjust'] ?? '' ) ),
+				'price_adjust_mode' => 'percent' === ( $raw_so['price_adjust_mode'] ?? '' ) ? 'percent' : 'amount',
 				'availability'    => in_array( $so_avail, $allowed_avail, true ) ? $so_avail : 'InStock',
 				'condition'       => in_array( $so_cond, $allowed_condition, true ) ? $so_cond : 'auto',
 				'show_seller'     => sanitize_text_field( $raw_so['show_seller'] ?? '1' ),

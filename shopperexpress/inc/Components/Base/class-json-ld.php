@@ -981,7 +981,7 @@ class JSON_LD implements Theme_Component {
 			);
 			$price = get_field( $price_acf, $post_id );
 			if ( $price ) {
-				$offer['price'] = (string) $price;
+				$offer['price'] = self::adjust_price( $price, $osub );
 			}
 			$dealer_name = wp_strip_all_tags( (string) get_field( $seller_n_acf, $post_id ) );
 			$dealer_url  = get_field( $seller_u_acf, $post_id );
@@ -1261,7 +1261,7 @@ class JSON_LD implements Theme_Component {
 			);
 			$price_val = $v[ $price_api ] ?? ( $v['price'] ?? '' );
 			if ( ! empty( $price_val ) ) {
-				$offer['price'] = (string) $price_val;
+				$offer['price'] = self::adjust_price( $price_val, $osub );
 			}
 			$dealer_name = $v[ $seller_n_api ] ?? ( $v['payload']['dealer name'] ?? ( $v['dealer_name'] ?? '' ) );
 			if ( $dealer_name ) {
@@ -1355,6 +1355,45 @@ class JSON_LD implements Theme_Component {
 	}
 
 	// ── Seller (AutoDealer) NAP helper ───────────────────────────────────────
+
+	/**
+	 * Apply the "price adjustment" configured next to the price key of an Offer.
+	 *
+	 * `price_adjust` is a signed number; `price_adjust_mode` says whether it is a flat
+	 * amount (default, e.g. 599 or -500) or a percentage (e.g. 2.5 = +2.5%). Anything that
+	 * is not a clean number, or a result below zero, leaves the original price untouched,
+	 * so a misconfigured adjustment can never blank or corrupt the schema price.
+	 *
+	 * @param mixed $price Raw price as read from the vehicle ("27890", "$27,890", 27890).
+	 * @param array $osub  Offer sub-field config (price_adjust, price_adjust_mode).
+	 * @return string Price to output in the schema.
+	 */
+	public static function adjust_price( $price, array $osub ): string {
+		$price = (string) $price;
+		$adj   = trim( (string) ( $osub['price_adjust'] ?? '' ) );
+
+		if ( '' === $adj || ! is_numeric( $adj ) ) {
+			return $price;
+		}
+
+		$clean = preg_replace( '/[^0-9.\-]/', '', $price );
+
+		if ( '' === $clean || ! is_numeric( $clean ) ) {
+			return $price;
+		}
+
+		$base   = (float) $clean;
+		$adj    = (float) $adj;
+		$result = 'percent' === ( $osub['price_adjust_mode'] ?? 'amount' ) ? $base * ( 1 + $adj / 100 ) : $base + $adj;
+
+		if ( $result < 0 ) {
+			return $price;
+		}
+
+		$result = round( $result, 2 );
+
+		return floor( $result ) === $result ? (string) (int) $result : number_format( $result, 2, '.', '' );
+	}
 
 	/**
 	 * Build an AutoDealer seller object with NAP (name/address/phone) data.
@@ -1994,7 +2033,7 @@ class JSON_LD implements Theme_Component {
 		$srp_osub_key = 'used-listings' === $post_type ? 'srp_item_offers_sub_used_listings' : 'srp_item_offers_sub_listings';
 		$osub         = $use_builder ? ( self::get_config()[ $srp_osub_key ] ?? array() ) : array();
 		$o_currency   = sanitize_text_field( $osub['price_currency'] ?? 'USD' ) ?: 'USD';
-		$o_price_api  = sanitize_text_field( $osub['price_api'] ?? 'price' ) ?: 'price';
+		$o_price_api  = sanitize_text_field( $osub['price_key'] ?? $osub['price_api'] ?? 'price' ) ?: 'price';
 		$o_avail      = sanitize_text_field( $osub['availability'] ?? 'InStock' ) ?: 'InStock';
 		$o_cond_raw   = sanitize_text_field( $osub['condition'] ?? 'auto' );
 		$o_cond_key   = ( 'auto' === $o_cond_raw || '' === $o_cond_raw )
@@ -2044,7 +2083,7 @@ class JSON_LD implements Theme_Component {
 				);
 				$price_val = $v[ $o_price_api ] ?? ( $v['price'] ?? '' );
 				if ( '' !== (string) $price_val ) {
-					$offer['price'] = (string) $price_val;
+					$offer['price'] = self::adjust_price( $price_val, $osub );
 				}
 				if ( $o_show_seller ) {
 					$dealer_name = $v[ $o_seller_api ] ?? ( $v['dealer_name'] ?? ( $v['payload']['dealer name'] ?? '' ) );
