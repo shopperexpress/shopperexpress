@@ -30,6 +30,33 @@ class Intice_Api_Client {
 	const STALE_TTL          = 2 * HOUR_IN_SECONDS;
 
 	/**
+	 * "Last known good" copy of a vehicle list/count: written whenever a NON-empty result is
+	 * stored, survives Flush/rebuild (not in the key registry on purpose) and is only dropped
+	 * when an empty inventory has been confirmed. Last line of defence behind live + stale, so
+	 * a Nexus outage or a half-finished import can never turn a real inventory into "0 units".
+	 */
+	const CACHE_PREFIX_LKG = 'intice_lkg_';
+	const LKG_TTL          = 3 * DAY_IN_SECONDS;
+
+	/**
+	 * An empty vehicle list is only trusted once Nexus keeps returning it for this long
+	 * (an import in progress, or a partial response, normally resolves well within this).
+	 */
+	const EMPTY_CONFIRM_SECONDS = 15 * MINUTE_IN_SECONDS;
+
+	/**
+	 * After a failed Nexus request, serve the last known good copy for this long instead of
+	 * letting every visitor wait out another timeout.
+	 */
+	const FAILURE_BACKOFF = 60;
+
+	/**
+	 * Single-flight lock lifetime for a live (visitor-triggered) Nexus fetch — a bit longer
+	 * than TIMEOUT_LIVE so it can never outlive a hung request by much.
+	 */
+	const FETCH_LOCK_TTL = 20;
+
+	/**
 	 * Request timeout (seconds) for a live visitor request — kept short so a slow
 	 * Nexus response doesn't hold up a page load.
 	 */
@@ -120,8 +147,10 @@ class Intice_Api_Client {
 		// Ensure mode=full is always present (overwriting if needed)
 		$filters['mode'] = 'full';
 
-		$live_key  = self::CACHE_PREFIX . 'vehicles_' . md5( serialize( $filters ) );
-		$stale_key = self::CACHE_PREFIX_STALE . 'vehicles_' . md5( serialize( $filters ) );
+		$hash      = md5( serialize( $filters ) );
+		$live_key  = self::CACHE_PREFIX . 'vehicles_' . $hash;
+		$stale_key = self::CACHE_PREFIX_STALE . 'vehicles_' . $hash;
+		$locked    = false;
 
 		if ( ! self::$regenerating ) {
 			if ( ! $this->is_cache_enabled() ) {
@@ -133,23 +162,82 @@ class Intice_Api_Client {
 				return $cached;
 			}
 
-			// Serve stale data while background regeneration is in progress.
+			// Live copy expired: serve the stale one right away and refresh it in the
+			// background, so a visitor's own request is never the one that has to hit
+			// Nexus (and never the one that gets an error/empty answer from it).
 			$stale = get_transient( $stale_key );
 			if ( false !== $stale ) {
+				self::schedule_vehicles_regen( $filters, $hash );
+
 				return $stale;
+			}
+
+			// Neither live nor stale is left. Fall back to the last known good list when
+			// Nexus just failed, or when another request is already fetching it
+			// (single-flight) — only a cold cache with no history ever waits on Nexus.
+			$last_good = $this->get_previous_list( $hash );
+
+			if ( null !== $last_good && false !== get_transient( 'intice_fail_' . $hash ) ) {
+				return $last_good;
+			}
+
+			$locked = self::acquire_lock( $hash );
+
+			if ( ! $locked && null !== $last_good ) {
+				return $last_good;
 			}
 		}
 
 		$response = $this->request( 'GET', '/api/v1/vehicles', $filters, array(), self::$regenerating ? self::TIMEOUT_BACKGROUND : self::TIMEOUT_LIVE );
 
-		if ( is_wp_error( $response ) ) {
-			$stale = get_transient( $stale_key );
+		if ( $locked ) {
+			self::release_lock( $hash );
+		}
 
-			return false !== $stale ? $stale : $response;
+		if ( is_wp_error( $response ) ) {
+			set_transient( 'intice_fail_' . $hash, 1, self::FAILURE_BACKOFF );
+			self::log( sprintf( 'Intice vehicle list request failed (%s): %s — serving the last known list.', wp_json_encode( $filters ), $response->get_error_message() ) );
+
+			$previous = $this->get_previous_list( $hash );
+			$status   = (int) ( $response->get_error_data()['status'] ?? 0 );
+
+			self::record_event(
+				null !== $previous ? 'nexus_error' : 'cold_no_history',
+				$filters['condition'] ?? 'all',
+				( $status ? "HTTP {$status}: " : '' ) . $response->get_error_message(),
+				null !== $previous
+					? sprintf( /* translators: %d: vehicle count. */ __( 'Cached list (%d vehicles)', 'shopperexpress' ), count( $previous['data'] ) )
+					: __( 'Nothing — 0 vehicles (not cached)', 'shopperexpress' )
+			);
+
+			return null !== $previous ? $previous : $response;
+		}
+
+		// Nexus answered 200 but with no vehicles while we hold a non-empty list: most
+		// likely an import in progress or a partial response. Keep the good list, and
+		// only accept the empty one once it has persisted (see reject_empty_list()).
+		if ( $this->reject_empty_list( $filters, $response ) ) {
+			set_transient( 'intice_fail_' . $hash, 1, self::FAILURE_BACKOFF );
+			$previous = $this->get_previous_list( $hash );
+
+			if ( null !== $previous ) {
+				if ( self::$regenerating ) {
+					return new \WP_Error(
+						'intice_empty_suspicious',
+						__( 'Nexus returned 0 vehicles while a non-empty inventory is cached; keeping the cached list until the empty result is confirmed.', 'shopperexpress' )
+					);
+				}
+
+				// Brief live copy so the next visitors don't each re-ask Nexus.
+				set_transient( $live_key, $previous, self::FAILURE_BACKOFF );
+
+				return $previous;
+			}
 		}
 
 		if ( self::$regenerating || $this->is_cache_enabled() ) {
 			$this->store( $live_key, $stale_key, 'vehicles', self::CACHE_TTL_VEHICLES, $response );
+			$this->remember_list( $hash, $response );
 		}
 
 		return $response;
@@ -551,18 +639,41 @@ class Intice_Api_Client {
 			}
 		}
 
+		$lkg_key  = $this->lkg_key( 'vehicles_count_' . md5( serialize( $filters ) ) );
 		$response = $this->request( 'GET', '/api/v1/vehicles', $filters, array(), self::$regenerating ? self::TIMEOUT_BACKGROUND : self::TIMEOUT_LIVE );
 
 		if ( is_wp_error( $response ) ) {
 			$stale = get_transient( $stale_key );
 
-			return false !== $stale ? $stale : $response;
+			if ( false !== $stale ) {
+				return $stale;
+			}
+
+			$last_good = get_transient( $lkg_key );
+
+			return false !== $last_good ? (int) $last_good : $response;
 		}
 
 		$count = (int) ( $response['meta']['total'] ?? 0 );
 
+		// A 0 right after a non-zero count is treated like an empty list: kept out of the
+		// cache until it has persisted (see empty_needs_confirmation()).
+		$stale      = get_transient( $stale_key );
+		$last_good  = get_transient( $lkg_key );
+		$previous   = is_int( $stale ) && $stale > 0 ? $stale : ( false !== $last_good && (int) $last_good > 0 ? (int) $last_good : 0 );
+
+		if ( $this->empty_needs_confirmation( 'count_' . md5( serialize( $filters ) ), $count > 0, $previous > 0, (string) ( $filters['condition'] ?? 'all' ) ) ) {
+			return $previous;
+		}
+
 		if ( self::$regenerating || $this->is_cache_enabled() ) {
 			$this->store( $live_key, $stale_key, 'vehicles', self::CACHE_TTL_VEHICLES, $count );
+
+			if ( $count > 0 ) {
+				set_transient( $lkg_key, $count, self::LKG_TTL );
+			} else {
+				delete_transient( $lkg_key );
+			}
 		}
 
 		return $count;
@@ -823,10 +934,388 @@ class Intice_Api_Client {
 	public function commit_vehicles( array $filters, array $data ): void {
 		$filters['mode'] = 'full';
 
-		$live_key  = self::CACHE_PREFIX . 'vehicles_' . md5( serialize( $filters ) );
-		$stale_key = self::CACHE_PREFIX_STALE . 'vehicles_' . md5( serialize( $filters ) );
+		$hash      = md5( serialize( $filters ) );
+		$live_key  = self::CACHE_PREFIX . 'vehicles_' . $hash;
+		$stale_key = self::CACHE_PREFIX_STALE . 'vehicles_' . $hash;
 
 		$this->store( $live_key, $stale_key, 'vehicles', self::CACHE_TTL_VEHICLES, $data );
+		$this->remember_list( $hash, $data );
+	}
+
+	/**
+	 * Whether an empty vehicle list should be rejected rather than cached.
+	 *
+	 * Returns true when $response has no vehicles but a non-empty list is still held
+	 * (stale or last known good) and the empty answer has not yet persisted for
+	 * EMPTY_CONFIRM_SECONDS. Callers that write the cache (live fetch, batch rebuild,
+	 * single-condition refresh) must keep the existing data when this returns true.
+	 * A non-empty response resets the confirmation timer.
+	 *
+	 * @param array $filters  Same filters as get_vehicles()/fetch_vehicles_raw().
+	 * @param mixed $response Decoded Nexus vehicle-list response.
+	 * @return bool
+	 */
+	public function reject_empty_list( array $filters, $response ): bool {
+		$filters['mode'] = 'full';
+		$hash            = md5( serialize( $filters ) );
+
+		return $this->empty_needs_confirmation(
+			'vehicles_' . $hash,
+			is_array( $response ) && ! empty( $response['data'] ),
+			null !== $this->get_previous_list( $hash ),
+			(string) ( $filters['condition'] ?? 'all' )
+		);
+	}
+
+	/**
+	 * Core of the "don't trust a sudden 0" rule, shared by lists and counts.
+	 *
+	 * @param string $id           Stable id of the thing being counted.
+	 * @param bool   $has_data     Whether the fresh result is non-empty.
+	 * @param bool   $has_previous Whether a non-empty previous result is available.
+	 * @return bool True = reject the empty result for now.
+	 */
+	private function empty_needs_confirmation( string $id, bool $has_data, bool $has_previous, string $condition = 'all' ): bool {
+		$key = 'intice_empty_since_' . $id;
+
+		if ( $has_data ) {
+			delete_transient( $key );
+
+			return false;
+		}
+
+		if ( ! $has_previous ) {
+			return false;
+		}
+
+		$since = (int) get_transient( $key );
+
+		if ( ! $since ) {
+			$since = time();
+			set_transient( $key, $since, 6 * HOUR_IN_SECONDS );
+		}
+
+		if ( time() - $since >= self::EMPTY_CONFIRM_SECONDS ) {
+			self::record_event(
+				'empty_confirmed',
+				$condition,
+				sprintf( /* translators: %d: minutes. */ __( 'Nexus kept returning 0 vehicles for %d+ min — accepted as the real inventory.', 'shopperexpress' ), (int) ( ( time() - $since ) / MINUTE_IN_SECONDS ) ),
+				__( '0 vehicles (real)', 'shopperexpress' )
+			);
+
+			return false;
+		}
+
+		self::log( sprintf( 'Intice returned an empty result (%s) while a non-empty one is cached — ignored; it will be accepted if it persists %d min.', $id, self::EMPTY_CONFIRM_SECONDS / MINUTE_IN_SECONDS ) );
+		self::record_event(
+			'empty_rejected',
+			$condition,
+			sprintf( /* translators: %d: minutes needed. */ __( 'Nexus answered 200 with 0 vehicles; it is accepted only if that persists for %d min (likely an import in progress).', 'shopperexpress' ), self::EMPTY_CONFIRM_SECONDS / MINUTE_IN_SECONDS ),
+			__( 'Previous list', 'shopperexpress' )
+		);
+
+		return true;
+	}
+
+	/**
+	 * Most recent non-empty list we still hold: the stale copy, else the last known good.
+	 *
+	 * @param string $hash md5 of the (mode=full) filters.
+	 * @return array|null
+	 */
+	private function get_previous_list( string $hash ): ?array {
+		foreach ( array( self::CACHE_PREFIX_STALE . 'vehicles_' . $hash, $this->lkg_key( 'vehicles_' . $hash ) ) as $key ) {
+			$value = get_transient( $key );
+
+			if ( is_array( $value ) && ! empty( $value['data'] ) ) {
+				return $value;
+			}
+		}
+
+		return null;
+	}
+
+	/**
+	 * Keep (non-empty) or drop (empty, i.e. confirmed) the last known good list.
+	 *
+	 * @param string $hash     md5 of the (mode=full) filters.
+	 * @param array  $response Vehicle-list response that was just stored.
+	 * @return void
+	 */
+	private function remember_list( string $hash, array $response ): void {
+		$key = $this->lkg_key( 'vehicles_' . $hash );
+
+		if ( ! empty( $response['data'] ) ) {
+			set_transient( $key, $response, self::LKG_TTL );
+		} else {
+			delete_transient( $key );
+		}
+	}
+
+	/**
+	 * Last-known-good transient key. Scoped to the configured Nexus site + key, so
+	 * switching the connection can never resurrect another site's inventory.
+	 *
+	 * @param string $suffix Key suffix.
+	 * @return string
+	 */
+	private function lkg_key( string $suffix ): string {
+		return self::CACHE_PREFIX_LKG . substr( md5( $this->base_url . '|' . $this->api_key ), 0, 8 ) . '_' . $suffix;
+	}
+
+	/**
+	 * Take the single-flight lock for a live Nexus fetch. Atomic via add_option() (unique
+	 * option_name); an expired lock left by a crashed request is taken over.
+	 *
+	 * @param string $name Lock name.
+	 * @return bool True if this request now owns the lock.
+	 */
+	private static function acquire_lock( string $name ): bool {
+		$key     = 'intice_lock_' . $name;
+		$expires = (int) get_option( $key, 0 );
+
+		if ( $expires > time() ) {
+			return false;
+		}
+
+		if ( $expires ) {
+			delete_option( $key );
+		}
+
+		return add_option( $key, time() + self::FETCH_LOCK_TTL, '', 'no' );
+	}
+
+	/**
+	 * Release a lock taken with acquire_lock().
+	 *
+	 * @param string $name Lock name.
+	 * @return void
+	 */
+	private static function release_lock( string $name ): void {
+		delete_option( 'intice_lock_' . $name );
+	}
+
+	/**
+	 * Write a cache-health line to the SOC log, at most once per 5 minutes per message
+	 * so an outage can't flood it.
+	 *
+	 * @param string $message Log line.
+	 * @return void
+	 */
+	private static function log( string $message ): void {
+		$key = 'intice_log_' . md5( $message );
+
+		if ( false !== get_transient( $key ) ) {
+			return;
+		}
+
+		set_transient( $key, 1, 5 * MINUTE_IN_SECONDS );
+
+		if ( class_exists( \App\Components\SOC\Support\SOC_Logger::class ) ) {
+			\App\Components\SOC\Support\SOC_Logger::write( 'cache', $message );
+		}
+	}
+
+	// ─── Inventory events (SOC → Overview → Inventory Health) ────────────────
+
+	const EVENTS_OPTION = 'wps_inventory_events';
+	const EVENTS_MAX    = 500;
+
+	/**
+	 * How long inventory events are kept — enough to answer "when and why did it show 0"
+	 * for the past week. Older rows are dropped on every write and read.
+	 */
+	const EVENTS_RETENTION = 7 * DAY_IN_SECONDS;
+
+	/**
+	 * Repeats of the same event closer together than this are merged into one row
+	 * (first seen → last seen, with a counter), so a long outage is one line, not hundreds.
+	 */
+	const EVENTS_MERGE_WINDOW = 15 * MINUTE_IN_SECONDS;
+
+	/**
+	 * Human-readable meaning of every event code: label + what a visitor sees.
+	 *
+	 * @return array<string,array{label:string,level:string}> level: 'fail' | 'warn' | 'info'.
+	 */
+	public static function event_codes(): array {
+		return array(
+			'nexus_error'          => array(
+				'label' => __( 'Nexus request failed', 'shopperexpress' ),
+				'level' => 'warn',
+			),
+			'empty_rejected'       => array(
+				'label' => __( 'Empty Nexus answer ignored', 'shopperexpress' ),
+				'level' => 'warn',
+			),
+			'empty_confirmed'      => array(
+				'label' => __( 'Empty inventory confirmed', 'shopperexpress' ),
+				'level' => 'info',
+			),
+			'cold_no_history'      => array(
+				'label' => __( 'Nexus down, nothing cached', 'shopperexpress' ),
+				'level' => 'fail',
+			),
+			'filters_excluded_all' => array(
+				'label' => __( 'Intice Nexus filters excluded every vehicle', 'shopperexpress' ),
+				'level' => 'fail',
+			),
+			'rebuild_aborted'      => array(
+				'label' => __( 'Cache rebuild aborted', 'shopperexpress' ),
+				'level' => 'warn',
+			),
+		);
+	}
+
+	/**
+	 * Record why inventory could be (or was) shown as 0 / stale. Kept for EVENTS_RETENTION
+	 * (7 days, max EVENTS_MAX rows) in an option so SOC can show it without parsing text logs.
+	 * A repeat of the same event within EVENTS_MERGE_WINDOW only extends that row (last seen +
+	 * counter, moved to the top), and writes are skipped entirely within 60 s of the last
+	 * repeat, so a persistent problem can't turn every page view into a DB write.
+	 *
+	 * @param string $code      One of event_codes().
+	 * @param string $condition 'new' | 'used' | 'all'.
+	 * @param string $detail    Short technical detail (error message, filter rules…).
+	 * @param string $served    What visitors saw instead.
+	 * @return void
+	 */
+	public static function record_event( string $code, string $condition, string $detail, string $served = '' ): void {
+		$condition = '' === $condition ? 'all' : $condition;
+		$detail    = mb_substr( $detail, 0, 300 );
+		$now       = time();
+		$events    = self::prune_events( get_option( self::EVENTS_OPTION, array() ), $now );
+
+		foreach ( $events as $i => $row ) {
+			if ( $now - (int) ( $row['last'] ?? 0 ) >= self::EVENTS_MERGE_WINDOW ) {
+				// Newest-first by last seen: nothing further down can still be mergeable.
+				break;
+			}
+
+			if ( ( $row['code'] ?? '' ) === $code && ( $row['condition'] ?? '' ) === $condition && ( $row['detail'] ?? '' ) === $detail ) {
+				if ( $now - (int) $row['last'] < 60 ) {
+					return;
+				}
+
+				$row['last']  = $now;
+				$row['count'] = (int) ( $row['count'] ?? 1 ) + 1;
+				unset( $events[ $i ] );
+				array_unshift( $events, $row );
+				update_option( self::EVENTS_OPTION, array_slice( array_values( $events ), 0, self::EVENTS_MAX ), false );
+
+				return;
+			}
+		}
+
+		array_unshift(
+			$events,
+			array(
+				'time'      => $now,
+				'last'      => $now,
+				'count'     => 1,
+				'code'      => $code,
+				'condition' => $condition,
+				'detail'    => $detail,
+				'served'    => $served,
+			)
+		);
+
+		update_option( self::EVENTS_OPTION, array_slice( $events, 0, self::EVENTS_MAX ), false );
+	}
+
+	/**
+	 * Drop events older than EVENTS_RETENTION and normalise the stored value.
+	 *
+	 * @param mixed $events Raw option value.
+	 * @param int   $now    Current Unix time.
+	 * @return array<int,array<string,mixed>>
+	 */
+	private static function prune_events( $events, int $now ): array {
+		if ( ! is_array( $events ) ) {
+			return array();
+		}
+
+		return array_values(
+			array_filter(
+				$events,
+				static fn( $row ) => is_array( $row ) && $now - (int) ( $row['last'] ?? 0 ) < self::EVENTS_RETENTION
+			)
+		);
+	}
+
+	/**
+	 * Inventory events from the last EVENTS_RETENTION, most recently seen first.
+	 *
+	 * @param int $limit Max rows.
+	 * @return array<int,array<string,mixed>>
+	 */
+	public static function get_events( int $limit = self::EVENTS_MAX ): array {
+		return array_slice( self::prune_events( get_option( self::EVENTS_OPTION, array() ), time() ), 0, $limit );
+	}
+
+	/**
+	 * Empty the event buffer.
+	 *
+	 * @return void
+	 */
+	public static function clear_events(): void {
+		delete_option( self::EVENTS_OPTION );
+	}
+
+	/**
+	 * Read-only snapshot of what is cached for one condition — never contacts Nexus.
+	 * Counts are null when that layer holds nothing.
+	 *
+	 * @param string $condition 'new' | 'used'.
+	 * @return array{live:?int,stale:?int,last_good:?int,fetched_at:?int}
+	 */
+	public function get_cache_state( string $condition ): array {
+		$filters         = array( 'condition' => 'used' === $condition ? 'used' : 'new' );
+		$filters['mode'] = 'full';
+		$hash            = md5( serialize( $filters ) );
+		$count           = static fn( $v ): ?int => is_array( $v ) ? count( (array) ( $v['data'] ?? array() ) ) : null;
+
+		return array(
+			'live'       => $count( get_transient( self::CACHE_PREFIX . 'vehicles_' . $hash ) ),
+			'stale'      => $count( get_transient( self::CACHE_PREFIX_STALE . 'vehicles_' . $hash ) ),
+			'last_good'  => $count( get_transient( $this->lkg_key( 'vehicles_' . $hash ) ) ),
+			'fetched_at' => self::get_vehicles_fetched_at( array( 'condition' => $filters['condition'] ) ),
+		);
+	}
+
+	/**
+	 * Queue a background refresh of one vehicle list (deduplicated), unless a request for
+	 * it failed in the last FAILURE_BACKOFF seconds — otherwise an outage would re-queue
+	 * a doomed refresh on every page view.
+	 *
+	 * @param array  $filters Filters including mode=full.
+	 * @param string $hash    md5 of $filters.
+	 * @return void
+	 */
+	private static function schedule_vehicles_regen( array $filters, string $hash ): void {
+		if ( false !== get_transient( 'intice_fail_' . $hash ) ) {
+			return;
+		}
+
+		unset( $filters['mode'] );
+		$args = array( $filters );
+
+		if ( ! wp_next_scheduled( 'intice_vehicles_regen', $args ) ) {
+			wp_schedule_single_event( time(), 'intice_vehicles_regen', $args );
+		}
+
+		spawn_cron();
+	}
+
+	/**
+	 * Refresh one vehicle list from Nexus (called by WP cron). Bypasses the stale copy,
+	 * but still goes through every guard in get_vehicles().
+	 *
+	 * @param array $filters Filters as passed to get_vehicles() (without mode).
+	 * @return void
+	 */
+	public function regen_vehicles( array $filters ): void {
+		self::force_fresh( fn() => $this->get_vehicles( $filters ) );
 	}
 
 	/**

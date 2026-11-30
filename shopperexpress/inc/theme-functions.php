@@ -1239,8 +1239,12 @@ function get_url_with_fields( $post_id = '', $post_type = '', $url = '' ) {
  * and one for "used" per pageload, reusing whatever Intice_Api_Client::get_vehicles()
  * already has cached for the SRP grid.
  *
+ * Returns null — NOT an empty array — when Nexus could not be reached and no cached
+ * list exists, so callers can tell "request failed" from "no vehicles" and never
+ * display or cache a bogus 0.
+ *
  * @param string|null $condition
- * @return array
+ * @return array|null
  */
 function get_api_vehicles_by_condition( $condition ) {
 	static $cache = array();
@@ -1249,7 +1253,7 @@ function get_api_vehicles_by_condition( $condition ) {
 
 	if ( ! array_key_exists( $key, $cache ) ) {
 		$result        = \App\Components\Api\Intice_Api_Client::instance()->get_vehicles( array_filter( array( 'condition' => $condition ) ) );
-		$cache[ $key ] = is_wp_error( $result ) ? array() : ( $result['data'] ?? array() );
+		$cache[ $key ] = is_wp_error( $result ) ? null : ( $result['data'] ?? array() );
 	}
 
 	return $cache[ $key ];
@@ -1323,6 +1327,15 @@ function get_listings_count( $year, $make, $model, $condition, $trim, $index, $r
 			// Nexus request per model-slider slide.
 			$vehicles = get_api_vehicles_by_condition( $condition ?: null );
 
+			// Nexus unreachable and nothing cached: don't cache (or show) a bogus 0 for 12h —
+			// fall back to the last count we computed successfully, uncached.
+			$lkg_key = 'acf-count-lkg-' . md5( $cache_key );
+			if ( null === $vehicles ) {
+				$last_good = get_transient( $lkg_key );
+
+				return false !== $last_good ? (int) $last_good : 0;
+			}
+
 			$rows = array_filter(
 				array(
 					$year  ? array( 'field' => 'year', 'custom_key' => '', 'operator' => '=', 'value' => $year ) : null,
@@ -1333,7 +1346,9 @@ function get_listings_count( $year, $make, $model, $condition, $trim, $index, $r
 
 			// Apply the same "API Settings → Filters" exclusion rules the SRP grid uses,
 			// so this badge never shows a number the shop-section grid doesn't actually display.
-			$rows = array_merge( $rows, \App\Components\SOC\Modules\Api_Settings::get_active_filters( $post_type ) );
+			// Goes through the same function as the SRP, so a filter set that removes every
+			// vehicle is also reported to SOC → Overview from here.
+			$vehicles = \App\Components\Api\Intice_Rest::apply_vehicle_filters( $vehicles, $post_type );
 
 			$matching = array_filter(
 				$vehicles,
@@ -1359,8 +1374,14 @@ function get_listings_count( $year, $make, $model, $condition, $trim, $index, $r
 
 			$count = count( $matching );
 
-			set_transient( $cache_key, $count, 12 * HOUR_IN_SECONDS );
+			// A 0 is only cached briefly: a real "no matches" is cheap to recompute, while a
+			// 0 caused by a transient hiccup must not stick around for 12h.
+			set_transient( $cache_key, $count, $count > 0 ? 12 * HOUR_IN_SECONDS : 5 * MINUTE_IN_SECONDS );
 			wps_track_listings_count_cache_key( $cache_key );
+
+			if ( $count > 0 ) {
+				set_transient( $lkg_key, $count, 7 * DAY_IN_SECONDS );
+			}
 
 			return $count;
 		}

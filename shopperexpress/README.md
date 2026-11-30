@@ -251,7 +251,7 @@ entries rendered as tabs on one admin page (`SOC::GROUPS` in `class-soc.php`):
 | Group | Panels |
 |---|---|
 | System & Cache | System Status, Cron Manager, Cache Manager, Database Health |
-| API & Integrations | API Settings, Developer Tools (VIN checker via Chromedata), API Health |
+| API & Integrations | Intice Nexus, Developer Tools (VIN checker via Chromedata), API Health |
 | Leads & Vehicles | Lead Delivery, VDR Requests, Import Monitor, AI VDP Log |
 | SEO & Content | Google Reviews, JSON-LD Schema, Shortcodes (reference) |
 
@@ -285,6 +285,21 @@ Lead Delivery restricts which forms may use the API leg (everything else still d
 | Custom shortcodes | `inc/theme-functions.php` (`init` hook) | Admin-defined `[sc_{name}]` shortcodes from a Theme Options repeater — see Operation Center → Shortcodes |
 | Template/shortcode export | `class-export.php` | Admin export/import for ACF Flexible Content page templates and custom shortcodes |
 
+### Inventory Health (SOC → Intice Nexus → Events)
+
+API mode only. Answers "when and why did a listing show 0 (or stale) vehicles" for the last
+**7 days** (`Intice_Api_Client::EVENTS_RETENTION`; option `wps_inventory_events`, max 500 rows,
+older rows pruned on every read/write, "Clear events" button in the tab).
+
+- **Cache state table** — live / stale (2 h) / last-good (3 d) counts per condition, read-only, never calls Nexus.
+- **Incident log** — written by `Intice_Api_Client::record_event( $code, $condition, $detail, $served )`.
+  Repeats of the same event within 15 min are merged into one row (first seen → last seen, `×N`).
+  Codes (`event_codes()`): `nexus_error`, `empty_rejected`, `empty_confirmed`, `cold_no_history`,
+  `filters_excluded_all`, `rebuild_aborted`.
+- **Overview alert** — any warn/fail event in the last hour raises an alert linking to the Events tab.
+- **Zero-protection** — an empty Nexus answer is ignored while a non-empty list is cached (accepted
+  after 15 min); counts/shortcodes fall back to the last good number instead of a bogus 0.
+
 ### AI-readable inventory page (`/llm/inventory/`)
 
 `class-llm-inventory.php` + `template-parts/llm/inventory.php`. A server-rendered, JS-free HTML
@@ -292,7 +307,7 @@ list of eligible new / used / certified vehicles (50 per page, `/llm/inventory/p
 assistants and search crawlers. It improves discoverability only — it is **not** a guaranteed
 ChatGPT listing and **not** a Business Hub product feed (that is a separate integration).
 
-- **Off by default.** Enable in SOC → API Settings ("AI inventory page"). Disabled = routes fall through to a normal 404.
+- **Off by default.** Enable in SOC → Intice Nexus ("AI inventory page"). Disabled = routes fall through to a normal 404.
 - **Source of truth.** API mode: same lists and `Intice_Rest::apply_vehicle_filters()` as the SRP. CPT mode: published `listings` / `used-listings`. Missing fields are omitted, never invented; a missing price renders "Price not listed".
 - **Update frequency.** No separate snapshot — the page reads the SRP's vehicle cache: live copy 10 min, stale fallback 2 h, refetched after every Nexus import. CPT mode reads the DB on every request. Header shows "Last updated"; a warning banner appears when a feed failed, data is older than 3 h (`Llm_Inventory::STALE_AFTER`) or the last post-import rebuild failed.
 - **Discovery.** `llm-inventory-sitemap.xml` (listed in Yoast's `sitemap_index.xml`, `lastmod` = data refresh time), a "Vehicle Inventory" section in `/llms.txt` (appended to Yoast's file, or served by the theme if none exists), `rel=prev/next` + canonical on every page.

@@ -149,6 +149,15 @@ class Shortcode implements Theme_Component {
 			// full vehicle data). Reuse the same cached fetch + filter pass as
 			// get_listings_count() so this never shows a number the SRP grid doesn't back up.
 			$vehicles = \get_api_vehicles_by_condition( $condition );
+
+			// Nexus unreachable and nothing cached: show the last good number, never a bogus 0.
+			$lkg_key = 'wps_stock_lkg_' . md5( wp_json_encode( array( $condition, $field, $value, $operator ) ) );
+			if ( null === $vehicles ) {
+				$last_good = get_transient( $lkg_key );
+
+				return false !== $last_good ? (int) $last_good : 0;
+			}
+
 			$vehicles = Intice_Rest::apply_vehicle_filters( $vehicles, $post_type );
 
 			if ( '' !== $field && '' !== (string) $value ) {
@@ -163,6 +172,10 @@ class Shortcode implements Theme_Component {
 					$vehicles,
 					fn( $vehicle ) => Intice_Rest::filter_row_matches( $vehicle, $rule )
 				);
+			}
+
+			if ( count( $vehicles ) > 0 ) {
+				set_transient( $lkg_key, count( $vehicles ), 7 * DAY_IN_SECONDS );
 			}
 
 			return count( $vehicles );

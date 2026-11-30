@@ -122,7 +122,7 @@ class Api_Settings implements SOC_Module {
 	 * @return string
 	 */
 	public function get_label(): string {
-		return 'API Settings';
+		return 'Intice Nexus';
 	}
 
 	/**

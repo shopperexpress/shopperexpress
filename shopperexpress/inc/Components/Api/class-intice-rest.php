@@ -63,6 +63,7 @@ class Intice_Rest implements Theme_Component {
 	public function register(): void {
 		add_action( 'rest_api_init', array( $this, 'register_routes' ) );
 		add_action( 'intice_cache_regen', array( $this, 'handle_cache_regen' ) );
+		add_action( 'intice_vehicles_regen', static fn( $filters ) => Intice_Api_Client::instance()->regen_vehicles( (array) $filters ) );
 		add_action( 'intice_srp_cache_regen', array( $this, 'handle_srp_cache_regen' ), 10, 2 );
 		add_action( 'intice_vdp_cache_regen', array( $this, 'handle_vdp_cache_regen' ) );
 		add_action( 'intice_team_cache_regen', array( $this, 'handle_team_cache_regen' ) );
@@ -347,6 +348,21 @@ class Intice_Rest implements Theme_Component {
 			return new \WP_Error( $list->get_error_code(), self::describe_nexus_error( $list, $condition ), $list->get_error_data() );
 		}
 
+		// A patched list is the cached one plus a single edit, never a fresh answer from
+		// Nexus; only a real fetch can come back suspiciously empty.
+		if ( ! $patched && $client->reject_empty_list( array( 'condition' => $condition ), $list ) ) {
+			Intice_Api_Client::record_event( 'rebuild_aborted', $condition, 'Nexus returned 0 vehicles during a cache refresh.', __( 'Previous data kept', 'shopperexpress' ) );
+
+			return new \WP_Error(
+				'intice_empty_suspicious',
+				sprintf(
+					/* translators: %s: new|used. */
+					__( 'Nexus returned 0 %s vehicles while a non-empty inventory is cached — probably an import in progress. Nothing was changed; try again in 15 minutes if the inventory really is empty.', 'shopperexpress' ),
+					$condition
+				)
+			);
+		}
+
 		// Single-vehicle edit: update the list + per-VIN VDP entries now (cheap, and
 		// the edited page must be correct on its next load), and hand the heavy part
 		// — re-rendering ~400 SRP cards and the feed — to the background
@@ -534,6 +550,22 @@ class Intice_Rest implements Theme_Component {
 
 			if ( is_wp_error( $result ) ) {
 				$this->fail_rebuild( $kind . ( false === $key ? '' : ":{$key}" ), $result->get_error_message() );
+				return;
+			}
+
+			// This rebuild is queued automatically after a Nexus import, which can be
+			// caught mid-way and answer 200 with no vehicles. Treat that as a failed
+			// rebuild (nothing is committed) instead of wiping a healthy inventory.
+			if ( 'vehicles' === $kind && $client->reject_empty_list( $filters, $result ) ) {
+				Intice_Api_Client::record_event( 'rebuild_aborted', (string) $key, 'Nexus returned 0 vehicles during the post-import rebuild.', __( 'Previous data kept', 'shopperexpress' ) );
+				$this->fail_rebuild(
+					"{$kind}:{$key}",
+					sprintf(
+						/* translators: %s: new|used. */
+						__( 'Nexus returned 0 %s vehicles while a non-empty inventory is cached — probably an import in progress. Nothing was changed; if the inventory really is empty, it will be accepted by a rebuild after 15 minutes.', 'shopperexpress' ),
+						$key
+					)
+				);
 				return;
 			}
 
@@ -1476,7 +1508,7 @@ class Intice_Rest implements Theme_Component {
 			return $vehicles;
 		}
 
-		return array_values(
+		$filtered = array_values(
 			array_filter(
 				$vehicles,
 				function ( $vehicle ) use ( $rows ) {
@@ -1489,6 +1521,29 @@ class Intice_Rest implements Theme_Component {
 				}
 			)
 		);
+
+		// Nexus sent vehicles but the SOC → API Settings → Filters rules removed every one
+		// of them: a config problem, not an outage — surface it in SOC → Overview.
+		if ( empty( $filtered ) ) {
+			$rules = array_map(
+				static fn( $row ) => ( 'custom' === $row['field'] ? $row['custom_key'] : $row['field'] ) . ' ' . $row['operator'] . ' ' . $row['value'],
+				$rows
+			);
+
+			Intice_Api_Client::record_event(
+				'filters_excluded_all',
+				'used-listings' === $post_type ? 'used' : 'new',
+				sprintf(
+					/* translators: 1: vehicles from Nexus, 2: filter rules. */
+					__( '%1$d vehicle(s) from Nexus, all removed by filters: %2$s', 'shopperexpress' ),
+					count( $vehicles ),
+					implode( '; ', $rules )
+				),
+				__( '0 vehicles', 'shopperexpress' )
+			);
+		}
+
+		return $filtered;
 	}
 
 	/**

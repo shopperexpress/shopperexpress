@@ -51,6 +51,7 @@ class SOC_Ajax {
 		'soc_dismiss_notice'     => 'handle_dismiss_notice',
 		'soc_vin_lookup'         => 'handle_vin_lookup',
 		'soc_vin_clear_history'  => 'handle_vin_clear_history',
+		'soc_clear_inventory_events' => 'handle_clear_inventory_events',
 		'soc_vin_run_background' => 'handle_vin_run_background',
 		'soc_vin_poll'           => 'handle_vin_poll',
 		'soc_im_toggle'               => 'handle_im_toggle',
@@ -579,6 +580,16 @@ class SOC_Ajax {
 		if ( $module ) {
 			$module->vin_clear_history();
 		}
+
+		SOC_Response::success();
+	}
+
+	/**
+	 * Empty the Overview → Inventory Health event buffer.
+	 */
+	private function handle_clear_inventory_events(): void {
+		\App\Components\Api\Intice_Api_Client::clear_events();
+		SOC_Logger::write( 'cache', 'Inventory Health events cleared by admin' );
 
 		SOC_Response::success();
 	}

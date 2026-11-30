@@ -10,6 +10,7 @@
 
 namespace App\Components\SOC\Modules;
 
+use App\Components\Api\Intice_Api_Client;
 use App\Components\Base\ADF_Api_Client;
 use App\Components\SOC\Contracts\SOC_Module;
 
@@ -73,6 +74,39 @@ class Overview implements SOC_Module {
 		if ( $api['api_mode_enabled'] && ! $api['cache_enabled'] ) {
 			$add( 'warn', 'Intice Nexus cache is disabled — every request hits the API.', 'api-settings' );
 		}
+		// Inventory events (API mode only): the details live in API Settings → Events,
+		// Overview just raises the flag when something happened in the last hour.
+		if ( $api['api_mode_enabled'] ) {
+			$events = Intice_Api_Client::get_events( 20 );
+			$codes  = Intice_Api_Client::event_codes();
+
+			$recent = array_filter(
+				$events,
+				static fn( $e ) => (int) ( $e['last'] ?? 0 ) >= time() - HOUR_IN_SECONDS
+					&& in_array( $codes[ $e['code'] ?? '' ]['level'] ?? 'info', array( 'warn', 'fail' ), true )
+			);
+
+			if ( $recent ) {
+				$worst  = 'warn';
+				$latest = reset( $recent );
+				foreach ( $recent as $e ) {
+					if ( 'fail' === ( $codes[ $e['code'] ]['level'] ?? '' ) ) {
+						$worst = 'fail';
+					}
+				}
+				$add(
+					$worst,
+					sprintf(
+						/* translators: 1: number of events, 2: latest event label. */
+						'%1$d inventory event(s) in the last hour — latest: %2$s.',
+						count( $recent ),
+						$codes[ $latest['code'] ]['label'] ?? $latest['code']
+					),
+					'api-settings&tab=events'
+				);
+			}
+		}
+
 		if ( $stats['failed_24h'] > 0 ) {
 			$add( 'fail', sprintf( '%d lead(s) failed delivery in the last 24 hours.', $stats['failed_24h'] ), 'lead-delivery' );
 		}

@@ -25,6 +25,9 @@ $llm_inventory_enabled = \App\Components\Base\Llm_Inventory::is_enabled();
 	<button type="button" class="soc-subtabs__btn" data-subtab-btn="filters">
 		<?php esc_html_e( 'Filters', 'shopperexpress' ); ?>
 	</button>
+	<button type="button" class="soc-subtabs__btn" data-subtab-btn="events">
+		<?php esc_html_e( 'Events', 'shopperexpress' ); ?>
+	</button>
 </div>
 
 <div data-subtab-panel="connection">
@@ -343,6 +346,22 @@ $llm_inventory_enabled = \App\Components\Base\Llm_Inventory::is_enabled();
 <div data-subtab-panel="filters" style="display:none">
 	<?php require __DIR__ . '/api-settings-filters.php'; ?>
 </div>
+
+<div data-subtab-panel="events" style="display:none">
+	<?php if ( $mode_enabled ) : ?>
+		<?php require __DIR__ . '/partials/inventory-events.php'; ?>
+	<?php else : ?>
+		<p><?php esc_html_e( 'Inventory events are recorded only while API Mode is on.', 'shopperexpress' ); ?></p>
+	<?php endif; ?>
+</div>
+
+<script>
+// Deep link from SOC → Overview alerts: ...&tab=events opens that sub-tab.
+jQuery(function ($) {
+	var tab = new URLSearchParams(window.location.search).get('tab');
+	if (tab) { $('[data-subtab-btn="' + tab.replace(/[^a-z-]/g, '') + '"]').first().trigger('click'); }
+});
+</script>
 
 <p class="soc-footer-note">
 	<em><?php printf( esc_html__( 'Last collected: %s', 'shopperexpress' ), esc_html( $data['collected_at'] ?? 'N/A' ) ); ?></em>

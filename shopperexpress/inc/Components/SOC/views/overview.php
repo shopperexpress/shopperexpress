@@ -46,7 +46,7 @@ $link   = static fn( string $slug ): string => admin_url( 'admin.php?page=soc-' 
 		<div class="soc-card">
 			<div class="soc-card__label"><?php esc_html_e( 'Listings Source', 'shopperexpress' ); ?></div>
 			<div class="soc-card__value" style="font-size:18px;"><?php echo $data['api_mode'] ? 'Intice API' : 'WordPress'; ?></div>
-			<div class="soc-card__sub"><a href="<?php echo esc_url( $link( 'api-settings' ) ); ?>"><?php esc_html_e( 'API Settings', 'shopperexpress' ); ?></a></div>
+			<div class="soc-card__sub"><a href="<?php echo esc_url( $link( 'api-settings' ) ); ?>"><?php esc_html_e( 'Intice Nexus', 'shopperexpress' ); ?></a></div>
 		</div>
 		<div class="soc-card">
 			<div class="soc-card__label"><?php esc_html_e( 'Leads (24h)', 'shopperexpress' ); ?></div>
