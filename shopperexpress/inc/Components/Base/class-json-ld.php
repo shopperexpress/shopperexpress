@@ -451,13 +451,15 @@ class JSON_LD implements Theme_Component {
 	 * @return string
 	 */
 	private static function read_site_prop( array $p, string $default = '' ): string {
+		// Shortcodes (e.g. [sc_dealership_phone]) are expanded before tags are stripped and the
+		// value is trimmed, since some of them return leading whitespace.
 		if ( '' !== $p['static_value'] ) {
-			return wp_strip_all_tags( $p['static_value'] );
+			return trim( wp_strip_all_tags( do_shortcode( $p['static_value'] ) ) );
 		}
 		if ( '' !== $p['acf_key'] && function_exists( 'get_field' ) ) {
 			$val = get_field( $p['acf_key'], 'option' );
 			if ( $val ) {
-				return wp_strip_all_tags( (string) $val );
+				return trim( wp_strip_all_tags( do_shortcode( (string) $val ) ) );
 			}
 		}
 		return $default;
