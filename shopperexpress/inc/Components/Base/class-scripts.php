@@ -55,7 +55,9 @@ class Scripts implements Theme_Component {
 	 * @return void
 	 */
 	public function render_header_script_field(): void {
-		the_field( 'for_script_header', 'options' );
+		// The field is an acfe_code_editor, which the theme's textarea/text do_shortcode filters
+		// don't cover, so expand shortcodes here (same as the footer script field).
+		echo do_shortcode( (string) get_field( 'for_script_header', 'options' ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- admin-defined raw head markup.
 	}
 
 	/**

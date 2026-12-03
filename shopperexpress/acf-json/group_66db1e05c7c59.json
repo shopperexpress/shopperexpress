@@ -1239,7 +1239,8 @@
                         "exterior_color": "exterior_color",
                         "features": "features",
                         "fuel_type": "fuel_type",
-                        "mileage": "mileage"
+                        "mileage": "mileage",
+                        "lease_type": "lease_type"
                     },
                     "default_value": "condition",
                     "return_format": "value",

@@ -323,6 +323,26 @@
             "append": ""
         },
         {
+            "key": "field_lease_offer_lease_type",
+            "label": "Lease Type",
+            "name": "lease_type",
+            "aria-label": "",
+            "type": "text",
+            "instructions": "Used by the \"Lease Type\" filter on the Lease Offers page (e.g. Loyalty Lease, Featured Special Lease). Offers with the same text are grouped together.",
+            "required": 0,
+            "conditional_logic": 0,
+            "wrapper": {
+                "width": "",
+                "class": "",
+                "id": ""
+            },
+            "default_value": "",
+            "maxlength": "",
+            "placeholder": "",
+            "prepend": "",
+            "append": ""
+        },
+        {
             "key": "field_66d70dac8663f",
             "label": "Lease Description",
             "name": "conditional_description",
