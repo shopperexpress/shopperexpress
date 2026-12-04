@@ -511,13 +511,15 @@ class JSON_LD implements Theme_Component {
 	 * @return string
 	 */
 	private static function read_site_prop( array $p, string $default = '' ): string {
+		// Shortcodes (e.g. [sc_dealership_phone]) are expanded before tags are stripped and the
+		// value is trimmed, since some of them return leading whitespace.
 		if ( '' !== $p['static_value'] ) {
-			return wp_strip_all_tags( $p['static_value'] );
+			return trim( wp_strip_all_tags( do_shortcode( $p['static_value'] ) ) );
 		}
 		if ( '' !== $p['acf_key'] && function_exists( 'get_field' ) ) {
 			$val = get_field( $p['acf_key'], 'option' );
 			if ( $val ) {
-				return wp_strip_all_tags( (string) $val );
+				return trim( wp_strip_all_tags( do_shortcode( (string) $val ) ) );
 			}
 		}
 		return $default;
@@ -1850,16 +1852,6 @@ class JSON_LD implements Theme_Component {
 	}
 
 	/**
-	 * Plain text for schema output: shortcodes expanded, tags stripped, entities decoded.
-	 *
-	 * @param string $text Raw text.
-	 * @return string
-	 */
-	private static function render_text( string $text ): string {
-		return trim( html_entity_decode( wp_strip_all_tags( do_shortcode( $text ) ), ENT_QUOTES, 'UTF-8' ) );
-	}
-
-	/**
 	 * Reduce a price-like value ("$1,500", "289.00") to a schema.org number string, or ''.
 	 *
 	 * @param string $raw Raw value.
@@ -2086,6 +2078,87 @@ class JSON_LD implements Theme_Component {
 	// ── Archive / SRP ─────────────────────────────────────────────────────────
 
 	/**
+	 * Inventory filter set on an SRP-template page through its ACF `key` / `value`
+	 * fields (the same pair archive-listings.php hands to the JS filter as
+	 * data-key / data-value).
+	 *
+	 * @return array{key: string, value: string}|array{} Empty when the page has none.
+	 */
+	private static function get_page_filter(): array {
+		if ( ! is_page() || ! function_exists( 'get_field' ) ) {
+			return array();
+		}
+
+		$post_id = (int) get_the_ID();
+		$key     = trim( (string) get_field( 'key', $post_id ) );
+		$value   = trim( (string) get_field( 'value', $post_id ) );
+
+		if ( '' === $key || '' === $value ) {
+			return array();
+		}
+
+		return array(
+			'key'   => $key,
+			'value' => $value,
+		);
+	}
+
+	/**
+	 * Whether a vehicle's field value (string or list of strings) equals the page
+	 * filter value — case-insensitive, also comparing slugs ("accord-sedan").
+	 *
+	 * @param mixed  $field_value Vehicle value(s).
+	 * @param string $wanted      Page filter value.
+	 * @return bool
+	 */
+	private static function filter_value_matches( $field_value, string $wanted ): bool {
+		$wanted_norm = strtolower( self::render_text( $wanted ) );
+		$wanted_slug = sanitize_title( $wanted_norm );
+
+		foreach ( (array) $field_value as $candidate ) {
+			if ( ! is_scalar( $candidate ) ) {
+				continue;
+			}
+			$norm = strtolower( self::render_text( (string) $candidate ) );
+			if ( '' !== $norm && ( $norm === $wanted_norm || sanitize_title( $norm ) === $wanted_slug ) ) {
+				return true;
+			}
+		}
+
+		return false;
+	}
+
+	/**
+	 * Shortcodes expanded, tags stripped, entities decoded (esc_html() is applied
+	 * on output, so encoded entities would otherwise be double-escaped).
+	 *
+	 * @param string $text Raw text, e.g. a title containing [sc_dealership_city].
+	 * @return string
+	 */
+	private static function render_text( string $text ): string {
+		return trim( html_entity_decode( wp_strip_all_tags( do_shortcode( $text ) ), ENT_QUOTES, 'UTF-8' ) );
+	}
+
+	/**
+	 * The page's Yoast SEO meta description, rendered (Yoast %%vars%% and
+	 * shortcodes), or '' when none is set.
+	 *
+	 * @param int $post_id Page ID.
+	 * @return string
+	 */
+	private static function get_page_seo_description( int $post_id ): string {
+		$desc = (string) get_post_meta( $post_id, '_yoast_wpseo_metadesc', true );
+		if ( '' === $desc ) {
+			return '';
+		}
+		if ( function_exists( 'wpseo_replace_vars' ) ) {
+			$desc = wpseo_replace_vars( $desc, get_post( $post_id ) );
+		}
+
+		return self::render_text( $desc );
+	}
+
+	/**
 	 * Build CollectionPage + ItemList JSON-LD for archive / page-with-post-type.
 	 *
 	 * @return string
@@ -2103,9 +2176,24 @@ class JSON_LD implements Theme_Component {
 			$permalink = get_permalink( $post_id );
 		}
 
-		// Builder-mode overrides for CollectionPage name / description.
+		// SRP-template pages can narrow the inventory with the page's ACF `key` /
+		// `value` fields (e.g. /new-honda-vehicles/accord-sedan/ → Model = Accord
+		// Sedan). The front end applies it in JS, so the schema has to as well —
+		// otherwise every model page lists the whole new/used inventory.
+		// Pages without the pair (/listings/, /new-honda-vehicles/) are untouched.
+		$page_filter = in_array( $post_type, array( 'listings', 'used-listings' ), true )
+			? self::get_page_filter()
+			: array();
+
+		// Builder-mode overrides for CollectionPage name / description. A filtered
+		// (per-model) page keeps its own title and SEO description instead of the
+		// site-wide "New Vehicles" defaults.
 		$coll_description = '';
-		if ( self::is_builder_mode() && in_array( $post_type, array( 'listings', 'used-listings' ), true ) ) {
+		if ( $page_filter ) {
+			$title            = self::render_text( (string) $title );
+			$coll_description = self::get_page_seo_description( (int) get_the_ID() );
+		}
+		if ( ! $page_filter && self::is_builder_mode() && in_array( $post_type, array( 'listings', 'used-listings' ), true ) ) {
 			$coll_cfg_key = 'used-listings' === $post_type ? 'archive_srp_used_listings' : 'archive_srp_listings';
 			$coll_cfg     = self::get_config()[ $coll_cfg_key ] ?? array();
 			if ( ! empty( $coll_cfg['name']['enabled'] ) && '' !== ( $coll_cfg['name']['static_value'] ?? '' ) ) {
@@ -2117,7 +2205,7 @@ class JSON_LD implements Theme_Component {
 		}
 
 		if ( \App\is_api_mode() && in_array( $post_type, array( 'listings', 'used-listings' ), true ) ) {
-			return $this->get_collection_json_api( $post_type, (string) $title, (string) $permalink, $coll_description );
+			return $this->get_collection_json_api( $post_type, (string) $title, (string) $permalink, $coll_description, $page_filter );
 		}
 
 		$transient     = get_field( $post_type . '_transient', 'option' );
@@ -2125,6 +2213,22 @@ class JSON_LD implements Theme_Component {
 
 		if ( ! $get_transient ) {
 			return '';
+		}
+
+		if ( $page_filter ) {
+			$get_transient['vehicles'] = array_values(
+				array_filter(
+					(array) ( $get_transient['vehicles'] ?? array() ),
+					static function ( $item ) use ( $page_filter ): bool {
+						$slug = sanitize_title( $page_filter['key'] );
+						$val  = $item['terms'][ $slug ] ?? $item['terms'][ strtolower( $page_filter['key'] ) ] ?? $item[ $slug ] ?? null;
+						return self::filter_value_matches( $val, $page_filter['value'] );
+					}
+				)
+			);
+			if ( empty( $get_transient['vehicles'] ) ) {
+				return '';
+			}
 		}
 
 		$archive_limit             = self::is_builder_mode()
@@ -2306,10 +2410,12 @@ class JSON_LD implements Theme_Component {
 	 * @param string $permalink Canonical URL for the CollectionPage.
 	 * @return string Full <script type="application/ld+json"> tag or empty string.
 	 */
-	private function get_collection_json_api( string $post_type, string $title, string $permalink, string $description = '' ): string {
+	private function get_collection_json_api( string $post_type, string $title, string $permalink, string $description = '', array $page_filter = array() ): string {
 		$condition = 'used-listings' === $post_type ? 'used' : 'new';
 		$client    = \App\Components\Api\Intice_Api_Client::instance();
-		$api_data  = $client->get_vehicles( array( 'condition' => $condition ) );
+		// Same cached list the SRP REST endpoint serves; the page filter is then
+		// applied locally, exactly as the front end does it.
+		$api_data = $client->get_vehicles( array( 'condition' => $condition ) );
 
 		if ( is_wp_error( $api_data ) || empty( $api_data['data'] ) ) {
 			return '';
@@ -2319,7 +2425,20 @@ class JSON_LD implements Theme_Component {
 			? (int) ( self::get_config()['archive_limit'] ?? 24 )
 			: 24;
 
-		$raw_vehicles = array_slice( $api_data['data'], 0, $archive_limit );
+		$all_vehicles = (array) $api_data['data'];
+		if ( $page_filter ) {
+			$slug         = sanitize_title( $page_filter['key'] );
+			$all_vehicles = array_filter(
+				$all_vehicles,
+				static function ( $v ) use ( $slug, $page_filter ): bool {
+					$field = str_replace( '-', '_', $slug );
+					$val   = $v[ $field ] ?? $v[ $slug ] ?? $v['payload'][ $field ] ?? $v['payload'][ $slug ] ?? null;
+					return self::filter_value_matches( $val, $page_filter['value'] );
+				}
+			);
+		}
+
+		$raw_vehicles = array_slice( array_values( $all_vehicles ), 0, $archive_limit );
 		$use_builder  = self::is_builder_mode();
 		$srp_item_key = 'used-listings' === $post_type ? 'srp_item_used_listings' : 'srp_item_listings';
 		$item_cfg     = $use_builder ? ( self::get_config()[ $srp_item_key ] ?? array() ) : array();
