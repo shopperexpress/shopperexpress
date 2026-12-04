@@ -315,6 +315,35 @@ ChatGPT listing and **not** a Business Hub product feed (that is a separate inte
 - **Known caveat.** The page's availability badge uses `payload['vehicle_status']`; the VDP JSON-LD availability is a static SOC setting (default `InStock`) and does not follow vehicle status.
 - **Not handled by the theme.** `robots.txt` and CDN/WAF rules (e.g. allowing `OAI-SearchBot`) are server/hosting config and must be confirmed with the client before any change.
 
+### FAQs: FAQ Hub and fixed page FAQs
+
+`inc/Components/Base/class-faq.php` (`App\Components\Base\Faq`) is the one data layer over the
+imported `faq` posts (WP All Import). Both features below read it, so "active", category and the
+rendered answer are the same everywhere.
+
+- **Active.** Published, and the `status` field empty or one of `Faq::ACTIVE_STATUSES`
+  (filter `shopperexpress_faq_active_statuses`).
+- **Category.** The `category` field; for older records without it, mapped from `type`
+  (`Faq::TYPE_CATEGORY`, filter `shopperexpress_faq_type_categories`).
+- **FAQ key.** The ACF field `faqid` (map the import's FAQID column to it), else `wp:{post ID}`.
+  The import updates FAQ posts in place, so the post ID is stable until a FAQID is mapped; saved
+  `wp:{ID}` slots move to the FAQID automatically.
+- **FAQ Hub.** Page template "FAQ Hub" (`pages/template-faq-hub.php` → `template-parts/faq/hub.php`):
+  every active FAQ is rendered in the HTML with an `FAQPage` JSON-LD; `src/js/faq-hub.js` only
+  searches, filters by category and paginates (8 per page). Assets (`faq-hub.css/js`, extra build
+  entries in `config.json`) load on that template only.
+- **Fixed page FAQs.** The pages that used to rotate three random FAQs (`template-parts/accordion.php`,
+  `type => 'random'`: vehicle, offer, conditional/service offer and research pages) pick up to three
+  once, with the same matching rules (Type = page post type; the FAQ's `faq_model` terms include the
+  page's model or it has none; plus active), and save the FAQ keys in order — post meta
+  `_shopperexpress_faq_assignment` on post-backed pages, table `{prefix}faq_assignments` for API-mode
+  VDPs (keyed `vin:{post_type}:{VIN}`). Each load re-checks every slot and replaces only a FAQ that is
+  gone or no longer matches. Answers are read live, so edits show in place. Static FAQs (SRP
+  `accordion_srp`, the `info-accordion` block) are untouched.
+- **Page cache.** Purge the page cache once after deploying this, so the first visit saves each
+  page's set. Editing a FAQ's question/answer, or deleting/unpublishing it, purges the pages showing it
+  (WP Rocket, or hook `shopperexpress_faq_pages_changed`).
+
 ### External integrations
 
 | Service | Location | Notes |

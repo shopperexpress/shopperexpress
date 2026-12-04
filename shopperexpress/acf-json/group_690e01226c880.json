@@ -3,6 +3,27 @@
     "title": "CPT: FAQ",
     "fields": [
         {
+            "key": "field_690e0124b000e",
+            "label": "FAQID",
+            "name": "faqid",
+            "aria-label": "",
+            "type": "text",
+            "instructions": "Stable FAQ ID from the import file. Pages save their FAQs by this ID, so map it in the FAQ import and never change it for an existing FAQ.",
+            "required": 0,
+            "conditional_logic": 0,
+            "wrapper": {
+                "width": "",
+                "class": "",
+                "id": ""
+            },
+            "default_value": "",
+            "maxlength": "",
+            "allow_in_bindings": 0,
+            "placeholder": "",
+            "prepend": "",
+            "append": ""
+        },
+        {
             "key": "field_690e0124b0001",
             "label": "DealerID",
             "name": "dealerid",
@@ -282,5 +303,5 @@
     "acfe_form": 0,
     "acfe_meta": "",
     "acfe_note": "",
-    "modified": 1792668332
+    "modified": 1796393503
 }

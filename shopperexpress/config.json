@@ -12,14 +12,14 @@
     "src": "styles",
     "dest": "css",
     "extension": "scss",
-    "extra": ["login", "soc", "admin"]
+    "extra": ["login", "soc", "admin", "faq-hub"]
   },
   "scripts": {
     "bundle": "app",
     "src": "js",
     "dest": "js",
     "extension": "js",
-    "extra": ["soc", "legacy"]
+    "extra": ["soc", "legacy", "faq-hub"]
   },
   "static": {
     "fonts": {

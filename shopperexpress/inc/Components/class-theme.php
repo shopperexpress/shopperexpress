@@ -64,6 +64,7 @@ class Theme {
 			\App\Components\Base\Countdown::class,
 			\App\Components\Base\Yoast_Admin_Shortcodes::class,
 			\App\Components\Base\AI::class,
+			\App\Components\Base\Faq::class,
 			\App\Components\Base\AI_Crawler::class,
 			\App\Components\Base\AI_VDP::class,
 			\App\Components\Base\Import_Monitor::class,
