@@ -24,7 +24,7 @@ class JSON_LD implements Theme_Component {
 	 */
 	private const DEFAULT_CONFIG = array(
 		'mode'          => 'legacy',
-		'post_types'    => array( 'listings', 'used-listings', 'lease-offers', 'finance-offers', 'conditional-offers' ),
+		'post_types'    => array( 'listings', 'used-listings', 'offers', 'lease-offers', 'finance-offers', 'conditional-offers' ),
 		'archive_limit' => 24,
 		'vehicle'       => array(
 			'name'                        => array( 'enabled' => true ),
@@ -64,6 +64,16 @@ class JSON_LD implements Theme_Component {
 			'numberOfForwardGears'       => array( 'enabled' => false, 'acf_key' => 'gears'             ),
 		),
 		'custom_properties' => array(),
+		// Generic "offers" post type (ACF group "Single: Offers" — price / information / year·make·model).
+		'offer'             => array(
+			'name'          => array( 'enabled' => true,  'acf_key' => '',            'static_value' => '' ),
+			'description'   => array( 'enabled' => true,  'acf_key' => 'information', 'static_value' => '' ),
+			'priceCurrency' => array( 'enabled' => true,  'acf_key' => '',            'static_value' => 'USD' ),
+			'price'         => array( 'enabled' => true,  'acf_key' => 'price',       'static_value' => '' ),
+			'validThrough'  => array( 'enabled' => false, 'acf_key' => '',            'static_value' => '' ),
+			'availability'  => array( 'enabled' => true,  'acf_key' => '',            'static_value' => 'InStock' ),
+			'url'           => array( 'enabled' => true,  'acf_key' => '',            'static_value' => '' ),
+		),
 		'lease_offer'       => array(
 			'name'          => array( 'enabled' => true,  'acf_key' => '',            'static_value' => '' ),
 			'description'   => array( 'enabled' => true,  'acf_key' => 'description', 'static_value' => '' ),
@@ -137,6 +147,12 @@ class JSON_LD implements Theme_Component {
 			'condition'       => 'auto',
 			'show_seller'     => '1',
 			'seller_name_key' => 'dealer_name',
+		),
+		'offer_srp'         => array(
+			'name'        => array( 'enabled' => true, 'acf_key' => '', 'static_value' => 'Offers' ),
+			'description' => array( 'enabled' => true, 'acf_key' => '', 'static_value' => 'Browse our current offers and dealer specials.' ),
+			'url'         => array( 'enabled' => true, 'acf_key' => '', 'static_value' => '' ),
+			'hasPart'     => array( 'enabled' => true, 'acf_key' => '', 'static_value' => '' ),
 		),
 		'lease_offer_srp'   => array(
 			'name'        => array( 'enabled' => true, 'acf_key' => '', 'static_value' => 'Lease Offers' ),
@@ -252,7 +268,51 @@ class JSON_LD implements Theme_Component {
 	 *
 	 * @var string[]
 	 */
-	private array $offer_types = array( 'offers', 'lease-offers', 'finance-offers', 'conditional-offers', 'research' );
+	private array $offer_types = array( 'offers', 'lease-offers', 'finance-offers', 'conditional-offers', 'service-offers', 'research' );
+
+	/**
+	 * Offer post types the SOC builder drives in builder mode: post type → config keys of its
+	 * single-page Offer ('cfg') and archive CollectionPage ('srp'). research is not here — it
+	 * is an Article, still rendered by the legacy path.
+	 */
+	private const OFFER_BUILDER_TYPES = array(
+		'offers'             => array( 'cfg' => 'offer',             'srp' => 'offer_srp' ),
+		'lease-offers'       => array( 'cfg' => 'lease_offer',       'srp' => 'lease_offer_srp' ),
+		'finance-offers'     => array( 'cfg' => 'finance_offer',     'srp' => 'finance_offer_srp' ),
+		'conditional-offers' => array( 'cfg' => 'conditional_offer', 'srp' => 'conditional_offer_srp' ),
+		'service-offers'     => array( 'cfg' => 'service_offer',     'srp' => 'service_offer_srp' ),
+	);
+
+	/**
+	 * ACF fields a builder offer property falls back to, per post type, when its configured
+	 * acf_key is empty or resolves to nothing — the fields the legacy output reads, so a
+	 * builder config that was never edited renders at least what legacy did.
+	 */
+	private const OFFER_FALLBACK_FIELDS = array(
+		'offers'             => array(
+			'description' => array( 'information' ),
+			'price'       => array( 'price', 'cash_offer' ),
+		),
+		'lease-offers'       => array(
+			'description'  => array( 'conditional_description' ),
+			'price'        => array( 'payment' ),
+			'validThrough' => array( 'end_date' ),
+		),
+		'finance-offers'     => array(
+			'description'  => array( 'apr_description' ),
+			'validThrough' => array( 'end_date' ),
+		),
+		'conditional-offers' => array(
+			'description'  => array( 'conditional_description' ),
+			'price'        => array( 'conditional_cash' ),
+			'validThrough' => array( 'end_date' ),
+		),
+		'service-offers'     => array(
+			'description'  => array( 'offertext', 'additioninfo' ),
+			'validThrough' => array( 'expirationdate' ),
+			'itemOffered'  => array( 'title' ),
+		),
+	);
 
 	/**
 	 * Register hooks.
@@ -655,7 +715,9 @@ class JSON_LD implements Theme_Component {
 		}
 
 		if ( $is_offer_single ) {
-			return $this->get_single_offer_json();
+			return self::is_builder_mode() && isset( self::OFFER_BUILDER_TYPES[ get_post_type( $post_id ) ] )
+				? $this->get_single_offer_json_builder()
+				: $this->get_single_offer_json();
 		}
 
 		if ( $is_archive ) {
@@ -1565,10 +1627,12 @@ class JSON_LD implements Theme_Component {
 		return $additional;
 	}
 
-	// ── Offer schemas (ACF only, no builder mode yet) ─────────────────────────
+	// ── Offer schemas — Legacy path ──────────────────────────────────────────
 
 	/**
-	 * Build Offer JSON-LD for a single offer (lease, finance, or conditional) page.
+	 * Build Offer JSON-LD for a single offer page with the original hardcoded field list.
+	 * Called in legacy mode (and for research in either mode); builder mode uses
+	 * get_single_offer_json_builder().
 	 *
 	 * @return string
 	 */
@@ -1610,53 +1674,13 @@ class JSON_LD implements Theme_Component {
 					$schema['priceCurrency'] = 'USD';
 				}
 
-				$imagelist = get_field( 'imagelistpath', $post_id );
-				if ( is_array( $imagelist ) && ! empty( $imagelist[0]['image_url'] ) ) {
-					$schema['photo'] = $imagelist[0]['image_url'];
-				}
-
 				$end_date = get_field( 'end_date', $post_id );
 				if ( $end_date ) {
 					$schema['validThrough'] = $end_date;
 				}
 
-				$additional = array();
-
-				$term = get_field( 'term', $post_id );
-				if ( $term ) {
-					$additional[] = array(
-						'@type' => 'PropertyValue',
-						'name'  => 'Lease Term',
-						'value' => $term . ' Months',
-					);
-				}
-
-				$due_at_signing = get_field( 'due_at_signing', $post_id );
-				if ( $due_at_signing ) {
-					$additional[] = array(
-						'@type' => 'PropertyValue',
-						'name'  => 'Due at Signing',
-						'value' => '$' . $due_at_signing,
-					);
-				}
-
-				$yearly_mileage = get_field( 'yearly_excess_mileage', $post_id );
-				if ( $yearly_mileage ) {
-					$additional[] = array(
-						'@type' => 'PropertyValue',
-						'name'  => 'Mileage Allowance',
-						'value' => number_format( (int) $yearly_mileage ) . ' miles/year',
-					);
-				}
-
-				if ( ! empty( $additional ) ) {
-					$schema['additionalProperty'] = $additional;
-				}
-
-				$car = $this->build_car_schema( $post_id );
-				if ( ! empty( $car ) ) {
-					$schema['itemOffered'] = $car;
-				}
+				// photo, Lease Term / Due at Signing / Mileage Allowance, offered Car.
+				$schema = array_merge( $schema, $this->get_offer_extras( $post_id, $post_type ) );
 				break;
 
 			case 'finance-offers':
@@ -1670,34 +1694,8 @@ class JSON_LD implements Theme_Component {
 					$schema['validThrough'] = $end_date;
 				}
 
-				$additional = array();
-
-				$apr = get_field( 'apr', $post_id );
-				if ( $apr ) {
-					$additional[] = array(
-						'@type' => 'PropertyValue',
-						'name'  => 'APR',
-						'value' => $apr . '%',
-					);
-				}
-
-				$term = get_field( 'term', $post_id );
-				if ( $term ) {
-					$additional[] = array(
-						'@type' => 'PropertyValue',
-						'name'  => 'Term',
-						'value' => $term . ' Months',
-					);
-				}
-
-				if ( ! empty( $additional ) ) {
-					$schema['additionalProperty'] = $additional;
-				}
-
-				$car = $this->build_car_schema( $post_id );
-				if ( ! empty( $car ) ) {
-					$schema['itemOffered'] = $car;
-				}
+				// APR / Term, offered Car.
+				$schema = array_merge( $schema, $this->get_offer_extras( $post_id, $post_type ) );
 				break;
 
 			case 'conditional-offers':
@@ -1718,6 +1716,300 @@ class JSON_LD implements Theme_Component {
 					$schema['validThrough'] = $end_date;
 				}
 				break;
+		}
+
+		$json = wp_json_encode( $schema, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT );
+
+		return '<script type="application/ld+json">' . "\n" . $json . "\n" . '</script>' . "\n";
+	}
+
+	// ── Offer schemas — Builder path ─────────────────────────────────────────
+
+	/**
+	 * Build Offer JSON-LD for a single offer page from the SOC builder config
+	 * (offer / lease_offer / finance_offer / conditional_offer / service_offer).
+	 *
+	 * @return string
+	 */
+	private function get_single_offer_json_builder(): string {
+		$post_id   = (int) get_the_ID();
+		$post_type = (string) get_post_type( $post_id );
+
+		$schema = array_merge(
+			array(
+				'@context' => 'https://schema.org',
+				'@id'      => esc_url( get_permalink( $post_id ) ) . '/#offer',
+			),
+			$this->build_offer_schema_builder( $post_id, $post_type ),
+			$this->get_offer_extras( $post_id, $post_type )
+		);
+
+		$json = wp_json_encode( $schema, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT );
+
+		return '<script type="application/ld+json">' . "\n" . $json . "\n" . '</script>' . "\n";
+	}
+
+	/**
+	 * The builder-configured Offer object for one offer post — used both for the single page
+	 * and for each item of the offer archive (whose "Item Properties" are the single config).
+	 * name and url are always output; every other property only when enabled and non-empty.
+	 *
+	 * @param int    $post_id   Offer post ID.
+	 * @param string $post_type One of OFFER_BUILDER_TYPES' keys.
+	 * @return array
+	 */
+	private function build_offer_schema_builder( int $post_id, string $post_type ): array {
+		$cfg   = self::get_config()[ self::OFFER_BUILDER_TYPES[ $post_type ]['cfg'] ] ?? array();
+		$value = fn( string $key, string $default = '' ): string => $this->offer_prop_value( self::prop_cfg( $cfg, $key ), $key, $post_type, $post_id, $default );
+		$on    = static fn( string $key ): bool => self::prop_cfg( $cfg, $key )['enabled'];
+
+		$permalink = (string) get_permalink( $post_id );
+		$schema    = array( '@type' => 'Offer' );
+
+		$schema['name'] = $value( 'name', wp_strip_all_tags( get_the_title( $post_id ) ) );
+		$schema['url']  = esc_url( $value( 'url', $permalink ) ?: $permalink );
+
+		if ( $on( 'description' ) ) {
+			$description = $value( 'description' );
+			if ( '' !== $description ) {
+				$schema['description'] = $description;
+			}
+		}
+
+		if ( $on( 'price' ) ) {
+			$price = self::normalize_offer_price( $value( 'price' ) );
+			if ( '' !== $price ) {
+				$schema['price'] = $price;
+				// priceCurrency only means something next to a price.
+				$schema['priceCurrency'] = $on( 'priceCurrency' ) ? ( $value( 'priceCurrency', 'USD' ) ?: 'USD' ) : 'USD';
+			}
+		}
+
+		if ( $on( 'validThrough' ) ) {
+			$valid = self::normalize_offer_date( $value( 'validThrough' ) );
+			if ( '' !== $valid ) {
+				$schema['validThrough'] = $valid;
+			}
+		}
+
+		if ( $on( 'availability' ) ) {
+			$availability = $value( 'availability', 'InStock' ) ?: 'InStock';
+			$schema['availability'] = 0 === strpos( $availability, 'http' ) ? $availability : 'https://schema.org/' . $availability;
+		}
+
+		if ( $on( 'seller' ) ) {
+			$schema['seller'] = array(
+				'@type' => 'AutoDealer',
+				'name'  => $value( 'seller', wp_strip_all_tags( get_bloginfo( 'name' ) ) ),
+				'url'   => home_url( '/' ),
+			);
+		}
+
+		if ( 'service-offers' === $post_type && $on( 'itemOffered' ) ) {
+			$schema['itemOffered'] = array(
+				'@type' => 'Service',
+				'name'  => $value( 'itemOffered', $schema['name'] ),
+			);
+		}
+
+		return $schema;
+	}
+
+	/**
+	 * Resolve one builder offer property: static_value (shortcodes allowed) → the configured
+	 * acf_key → the post type's legacy field(s) (OFFER_FALLBACK_FIELDS) → $default.
+	 *
+	 * @param array  $p         Normalised prop config from prop_cfg().
+	 * @param string $key       Property key, e.g. 'price'.
+	 * @param string $post_type Offer post type.
+	 * @param int    $post_id   Offer post ID.
+	 * @param string $default   Value when nothing resolves.
+	 * @return string
+	 */
+	private function offer_prop_value( array $p, string $key, string $post_type, int $post_id, string $default = '' ): string {
+		if ( '' !== (string) $p['static_value'] ) {
+			return self::render_text( (string) $p['static_value'] );
+		}
+
+		$fields = array_merge(
+			'' !== (string) $p['acf_key'] ? array( (string) $p['acf_key'] ) : array(),
+			self::OFFER_FALLBACK_FIELDS[ $post_type ][ $key ] ?? array()
+		);
+
+		foreach ( array_unique( $fields ) as $field ) {
+			$raw = get_field( $field, $post_id );
+			if ( is_scalar( $raw ) ) {
+				$text = self::render_text( (string) $raw );
+				if ( '' !== $text ) {
+					return $text;
+				}
+			}
+		}
+
+		return $default;
+	}
+
+	/**
+	 * Reduce a price-like value ("$1,500", "289.00") to a schema.org number string, or ''.
+	 *
+	 * @param string $raw Raw value.
+	 * @return string
+	 */
+	private static function normalize_offer_price( string $raw ): string {
+		$clean = preg_replace( '/[^0-9.]/', '', $raw );
+
+		if ( '' === $clean || ! is_numeric( $clean ) || 0.0 === (float) $clean ) {
+			return '';
+		}
+
+		return (string) ( (float) $clean );
+	}
+
+	/**
+	 * Normalise an offer end date to ISO 8601 (Y-m-d) when it parses, else keep it as-is.
+	 *
+	 * @param string $raw Raw date from ACF.
+	 * @return string
+	 */
+	private static function normalize_offer_date( string $raw ): string {
+		if ( '' === $raw || preg_match( '/^\d{4}-\d{2}-\d{2}/', $raw ) ) {
+			return $raw;
+		}
+
+		$ts = strtotime( $raw );
+
+		return false !== $ts ? gmdate( 'Y-m-d', $ts ) : $raw;
+	}
+
+	/**
+	 * Offer data the builder has no switch for, kept from the legacy output on single offer
+	 * pages: lease/finance terms as additionalProperty, a lease photo, and the offered Car.
+	 *
+	 * @param int    $post_id   Offer post ID.
+	 * @param string $post_type Offer post type.
+	 * @return array
+	 */
+	private function get_offer_extras( int $post_id, string $post_type ): array {
+		$extras     = array();
+		$additional = array();
+
+		if ( 'lease-offers' === $post_type ) {
+			$imagelist = get_field( 'imagelistpath', $post_id );
+			if ( is_array( $imagelist ) && ! empty( $imagelist[0]['image_url'] ) ) {
+				$extras['photo'] = $imagelist[0]['image_url'];
+			}
+
+			$term = get_field( 'term', $post_id );
+			if ( $term ) {
+				$additional[] = array( '@type' => 'PropertyValue', 'name' => 'Lease Term', 'value' => $term . ' Months' );
+			}
+			$due_at_signing = get_field( 'due_at_signing', $post_id );
+			if ( $due_at_signing ) {
+				$additional[] = array( '@type' => 'PropertyValue', 'name' => 'Due at Signing', 'value' => '$' . $due_at_signing );
+			}
+			$yearly_mileage = get_field( 'yearly_excess_mileage', $post_id );
+			if ( $yearly_mileage ) {
+				$additional[] = array( '@type' => 'PropertyValue', 'name' => 'Mileage Allowance', 'value' => number_format( (int) $yearly_mileage ) . ' miles/year' );
+			}
+		}
+
+		if ( 'finance-offers' === $post_type ) {
+			$apr = get_field( 'apr', $post_id );
+			if ( $apr ) {
+				$additional[] = array( '@type' => 'PropertyValue', 'name' => 'APR', 'value' => $apr . '%' );
+			}
+			$term = get_field( 'term', $post_id );
+			if ( $term ) {
+				$additional[] = array( '@type' => 'PropertyValue', 'name' => 'Term', 'value' => $term . ' Months' );
+			}
+		}
+
+		if ( $additional ) {
+			$extras['additionalProperty'] = $additional;
+		}
+
+		if ( in_array( $post_type, array( 'lease-offers', 'finance-offers', 'offers' ), true ) ) {
+			$car = $this->build_car_schema( $post_id );
+			if ( ! empty( $car ) ) {
+				$extras['itemOffered'] = $car;
+			}
+		}
+
+		return $extras;
+	}
+
+	/**
+	 * Builder-mode CollectionPage for an offer archive (or a page whose ACF post_type is an
+	 * offer type): name / description / url / hasPart from the type's *_srp config, each
+	 * ItemList entry built from the single-offer config.
+	 *
+	 * @param string $post_type   One of OFFER_BUILDER_TYPES' keys.
+	 * @param string $title       Archive / page title (default name).
+	 * @param string $permalink   Archive / page URL (default url).
+	 * @param string $description Default description ('' = none).
+	 * @param array  $rows        Transient rows (already limited to archive_limit).
+	 * @return string
+	 */
+	private function get_offer_collection_json_builder( string $post_type, string $title, string $permalink, string $description, array $rows ): string {
+		$srp = self::get_config()[ self::OFFER_BUILDER_TYPES[ $post_type ]['srp'] ] ?? array();
+		$p   = static fn( string $key ): array => self::prop_cfg( $srp, $key );
+		$sv  = static fn( string $key, string $fallback ): string => '' !== (string) $p( $key )['static_value'] ? self::render_text( (string) $p( $key )['static_value'] ) : $fallback;
+
+		$schema = array(
+			'@context' => 'https://schema.org',
+			'@type'    => 'CollectionPage',
+			'@id'      => esc_url( $permalink ) . '/#collection',
+		);
+
+		if ( $p( 'name' )['enabled'] ) {
+			$schema['name'] = $sv( 'name', self::render_text( $title ) );
+		}
+		if ( $p( 'description' )['enabled'] ) {
+			$desc = $sv( 'description', $description );
+			if ( '' !== $desc ) {
+				$schema['description'] = $desc;
+			}
+		}
+		if ( $p( 'url' )['enabled'] ) {
+			$schema['url'] = esc_url( $sv( 'url', $permalink ) );
+		}
+
+		if ( $p( 'hasPart' )['enabled'] ) {
+			$items = array();
+			foreach ( $rows as $row ) {
+				$item_id = (int) ( $row['id'] ?? 0 );
+				if ( ! $item_id && ! empty( $row['link'] ) ) {
+					// Transients written before rows carried their post ID.
+					$item_id = url_to_postid( $row['link'] );
+				}
+
+				if ( $item_id ) {
+					$offer = $this->build_offer_schema_builder( $item_id, $post_type );
+				} else {
+					$offer = array(
+						'@type' => 'Offer',
+						'name'  => self::render_text( (string) ( $row['title'] ?? '' ) ),
+						'url'   => esc_url( $row['link'] ?? '' ),
+					);
+				}
+
+				if ( ! empty( $row['photo'] ) ) {
+					$offer['image'] = esc_url( $row['photo'] );
+				}
+
+				$items[] = array(
+					'@type'    => 'ListItem',
+					'position' => count( $items ) + 1,
+					'url'      => $offer['url'],
+					'item'     => $offer,
+				);
+			}
+
+			$schema['mainEntity'] = array(
+				'@type'           => 'ItemList',
+				'numberOfItems'   => count( $items ),
+				'itemListElement' => $items,
+			);
 		}
 
 		$json = wp_json_encode( $schema, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT );
@@ -1830,6 +2122,10 @@ class JSON_LD implements Theme_Component {
 			: 24;
 		$get_transient['vehicles'] = array_slice( $get_transient['vehicles'], 0, $archive_limit );
 		$is_offer_archive          = in_array( $post_type, $this->offer_types, true );
+
+		if ( $is_offer_archive && self::is_builder_mode() && isset( self::OFFER_BUILDER_TYPES[ $post_type ] ) ) {
+			return $this->get_offer_collection_json_builder( $post_type, (string) $title, (string) $permalink, $coll_description, (array) $get_transient['vehicles'] );
+		}
 
 		if ( $is_offer_archive ) :
 			$items    = array();

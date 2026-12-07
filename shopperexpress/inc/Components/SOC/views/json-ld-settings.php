@@ -20,6 +20,7 @@ $reviews_enabled = $data['reviews_schema_enabled'] ?? true;
 $all_post_types = array(
 	'listings'           => 'listings (New)',
 	'used-listings'      => 'used-listings',
+	'offers'             => 'offers',
 	'lease-offers'       => 'lease-offers',
 	'finance-offers'     => 'finance-offers',
 	'conditional-offers' => 'conditional-offers',
@@ -1342,6 +1343,14 @@ select.jl-osub-field { cursor: pointer; }
 			<div class="jl-sb-divider"></div>
 			<div class="jl-sb-section">Other Schema Types</div>
 
+			<div class="jl-sb-item" data-offer="offer">
+				<div class="jl-sb-icon">🎁</div>
+				<div class="jl-sb-info">
+					<div class="jl-sb-name">Offer</div>
+					<div class="jl-sb-type">post type: offers</div>
+				</div>
+			</div>
+
 			<div class="jl-sb-item" data-offer="lease-offer">
 				<div class="jl-sb-icon">📋</div>
 				<div class="jl-sb-info">
@@ -1494,7 +1503,7 @@ select.jl-osub-field { cursor: pointer; }
 							'key'         => 'description',
 							'schema'      => 'description',
 							'type'        => 'String',
-							'source'      => 'ACF: description',
+							'source'      => 'ACF: conditional_description',
 							'recommended' => true,
 						),
 						array(
@@ -1536,7 +1545,7 @@ select.jl-osub-field { cursor: pointer; }
 							'key'         => 'seller',
 							'schema'      => 'seller → AutoDealer',
 							'type'        => 'Object',
-							'source'      => 'ACF: dealer_name',
+							'source'      => 'ACF: dealer_name · else site name',
 							'recommended' => true,
 						),
 					),
@@ -1559,7 +1568,7 @@ select.jl-osub-field { cursor: pointer; }
 							'key'         => 'description',
 							'schema'      => 'description',
 							'type'        => 'String',
-							'source'      => 'ACF: description',
+							'source'      => 'ACF: apr_description',
 							'recommended' => true,
 						),
 						array(
@@ -1573,7 +1582,7 @@ select.jl-osub-field { cursor: pointer; }
 							'key'      => 'price',
 							'schema'   => 'price',
 							'type'     => 'Number',
-							'source'   => 'ACF: payment',
+							'source'   => 'ACF: — (no price field on this CPT)',
 							'required' => true,
 						),
 						array(
@@ -1601,7 +1610,7 @@ select.jl-osub-field { cursor: pointer; }
 							'key'         => 'seller',
 							'schema'      => 'seller → AutoDealer',
 							'type'        => 'Object',
-							'source'      => 'ACF: dealer_name',
+							'source'      => 'ACF: dealer_name · else site name',
 							'recommended' => true,
 						),
 					),
@@ -1624,7 +1633,7 @@ select.jl-osub-field { cursor: pointer; }
 							'key'         => 'description',
 							'schema'      => 'description',
 							'type'        => 'String',
-							'source'      => 'ACF: description',
+							'source'      => 'ACF: conditional_description',
 							'recommended' => true,
 						),
 						array(
@@ -1664,6 +1673,64 @@ select.jl-osub-field { cursor: pointer; }
 						),
 					),
 				),
+				'offer'                     => array(
+					'label'       => 'Offer',
+					'icon'        => '🎁',
+					'schema_type' => 'Offer',
+					'cfg_key'     => 'offer',
+					'desc'        => 'JSON-LD Offer block on single offers pages (generic "offers" post type).',
+					'props'       => array(
+						array(
+							'key'      => 'name',
+							'schema'   => 'name',
+							'type'     => 'String',
+							'source'   => 'WP post title',
+							'required' => true,
+						),
+						array(
+							'key'         => 'description',
+							'schema'      => 'description',
+							'type'        => 'String',
+							'source'      => 'ACF: information',
+							'recommended' => true,
+						),
+						array(
+							'key'      => 'priceCurrency',
+							'schema'   => 'priceCurrency',
+							'type'     => 'String',
+							'source'   => 'Static: USD',
+							'required' => true,
+						),
+						array(
+							'key'      => 'price',
+							'schema'   => 'price',
+							'type'     => 'Number',
+							'source'   => 'ACF: price · cash_offer',
+							'required' => true,
+						),
+						array(
+							'key'         => 'validThrough',
+							'schema'      => 'validThrough',
+							'type'        => 'Date',
+							'source'      => 'ACF: — (no end date field on this CPT)',
+							'recommended' => true,
+						),
+						array(
+							'key'         => 'availability',
+							'schema'      => 'availability',
+							'type'        => 'URL',
+							'source'      => 'Static: InStock',
+							'recommended' => true,
+						),
+						array(
+							'key'      => 'url',
+							'schema'   => 'url',
+							'type'     => 'URL',
+							'source'   => 'Auto: permalink',
+							'required' => true,
+						),
+					),
+				),
 				'service-offer'             => array(
 					'label'       => 'Service Offer',
 					'icon'        => '🔧',
@@ -1682,7 +1749,7 @@ select.jl-osub-field { cursor: pointer; }
 							'key'         => 'description',
 							'schema'      => 'description',
 							'type'        => 'String',
-							'source'      => 'ACF: description',
+							'source'      => 'ACF: offertext · additioninfo',
 							'recommended' => true,
 						),
 						array(
@@ -1696,14 +1763,14 @@ select.jl-osub-field { cursor: pointer; }
 							'key'      => 'price',
 							'schema'   => 'price',
 							'type'     => 'Number',
-							'source'   => 'ACF: payment',
+							'source'   => 'ACF: — (no price field on this CPT)',
 							'required' => true,
 						),
 						array(
 							'key'         => 'validThrough',
 							'schema'      => 'validThrough',
 							'type'        => 'Date',
-							'source'      => 'ACF: end_date',
+							'source'      => 'ACF: expirationdate',
 							'recommended' => true,
 						),
 						array(
@@ -1724,14 +1791,14 @@ select.jl-osub-field { cursor: pointer; }
 							'key'         => 'seller',
 							'schema'      => 'seller → AutoDealer',
 							'type'        => 'Object',
-							'source'      => 'ACF: dealer_name',
+							'source'      => 'ACF: dealer_name · else site name',
 							'recommended' => true,
 						),
 						array(
 							'key'         => 'itemOffered',
 							'schema'      => 'itemOffered → Service',
 							'type'        => 'Object',
-							'source'      => 'ACF: service_name',
+							'source'      => 'ACF: title · else post title',
 							'recommended' => true,
 						),
 					),
@@ -1899,6 +1966,44 @@ select.jl-osub-field { cursor: pointer; }
 					'cfg_key'     => 'conditional_offer_srp',
 					'item_stype'  => 'conditional-offer',
 					'desc'        => 'CollectionPage JSON-LD on the conditional-offers archive page.',
+					'props'       => array(
+						array(
+							'key'         => 'name',
+							'schema'      => 'name',
+							'type'        => 'String',
+							'source'      => 'Static text',
+							'recommended' => true,
+						),
+						array(
+							'key'         => 'description',
+							'schema'      => 'description',
+							'type'        => 'String',
+							'source'      => 'Static text',
+							'recommended' => true,
+						),
+						array(
+							'key'      => 'url',
+							'schema'   => 'url',
+							'type'     => 'URL',
+							'source'   => 'Auto: archive URL',
+							'required' => true,
+						),
+						array(
+							'key'      => 'hasPart',
+							'schema'   => 'hasPart',
+							'type'     => 'Array',
+							'source'   => 'Auto: offer posts',
+							'required' => true,
+						),
+					),
+				),
+				'offer-srp'                 => array(
+					'label'       => 'Offer Archive',
+					'icon'        => '🎁',
+					'schema_type' => 'CollectionPage',
+					'cfg_key'     => 'offer_srp',
+					'item_stype'  => 'offer',
+					'desc'        => 'CollectionPage JSON-LD on the offers archive page.',
 					'props'       => array(
 						array(
 							'key'         => 'name',
@@ -2473,6 +2578,7 @@ select.jl-osub-field { cursor: pointer; }
 
 					<?php
 					$_offer_srp_map = array(
+						'offer-srp'             => 'offer',
 						'lease-offer-srp'       => 'lease-offer',
 						'finance-offer-srp'     => 'finance-offer',
 						'conditional-offer-srp' => 'conditional-offer',
@@ -2770,6 +2876,7 @@ select.jl-osub-field { cursor: pointer; }
 				<select class="jl-real-select" id="jl-pick-posttype">
 					<option value="listings">listings (new)</option>
 					<option value="used-listings">used-listings</option>
+					<option value="offers">offers</option>
 					<option value="lease-offers">lease-offers</option>
 					<option value="finance-offers">finance-offers</option>
 					<option value="conditional-offers">conditional-offers</option>
@@ -2821,7 +2928,7 @@ select.jl-osub-field { cursor: pointer; }
 	let activeSchemaTab  = 'archive-srp'; /* 'archive-srp' | 'vehicle' — used in pt mode */
 	let isPtMode         = true;          /* true when a data-pt sidebar item is active */
 	let isOfferMode      = false;         /* true when a data-offer sidebar item is active */
-	let activeOfferType  = 'lease-offer'; /* 'lease-offer' | 'finance-offer' | 'conditional-offer' | 'service-offer' */
+	let activeOfferType  = 'lease-offer'; /* 'offer' | 'lease-offer' | 'finance-offer' | 'conditional-offer' | 'service-offer' | 'research' */
 	let activeOfferTab   = 'srp';         /* 'srp' | 'single' */
 
 	/* Mirror of Json_Ld::adjust_price() so the live preview matches the real output. */
@@ -3010,9 +3117,9 @@ select.jl-osub-field { cursor: pointer; }
 
 		/* Collect non-vehicle schema type configs */
 		const slugToKey = {
-			'lease-offer':'lease_offer','finance-offer':'finance_offer',
+			'offer':'offer','lease-offer':'lease_offer','finance-offer':'finance_offer',
 			'conditional-offer':'conditional_offer','service-offer':'service_offer',
-			'lease-offer-srp':'lease_offer_srp','finance-offer-srp':'finance_offer_srp',
+			'offer-srp':'offer_srp','lease-offer-srp':'lease_offer_srp','finance-offer-srp':'finance_offer_srp',
 			'conditional-offer-srp':'conditional_offer_srp','service-offer-srp':'service_offer_srp',
 			'research-srp':'research_srp',
 			'archive-srp-listings':'archive_srp_listings','archive-srp-used-listings':'archive_srp_used_listings',
@@ -3286,7 +3393,7 @@ select.jl-osub-field { cursor: pointer; }
 		const DLRNAME = 'Springfield Auto';
 
 		/* ── Offer types ── */
-		if (['lease-offer','finance-offer','conditional-offer','service-offer'].includes(schemaType)) {
+		if (['offer','lease-offer','finance-offer','conditional-offer','service-offer'].includes(schemaType)) {
 			const s = { '@context':'https://schema.org', '@type':'Offer' };
 			if (isOn(props.name))          s.name          = rv(props.name,          schemaType === 'service-offer' ? 'Oil Change & Filter Service' : '2024 Toyota Camry XSE Lease');
 			if (isOn(props.description))   s.description   = rv(props.description,   'Contact us for details and eligibility.');
@@ -3382,7 +3489,8 @@ select.jl-osub-field { cursor: pointer; }
 
 		/* ── Offer archive (CollectionPage with Offer items) ── */
 		const OFFER_SRP_MAP = {
-			'lease-offer-srp':       { single: 'lease-offer',       slug: 'lease-offers',       defName: 'Lease Offers',                defDesc: 'Browse our current lease offers.' },
+			'offer-srp':             { single: 'offer',             slug: 'offers',             defName: 'Offers',                      defDesc: 'Browse our current offers and dealer specials.' },
+			'lease-offer-srp':       { single: 'lease-offer',      slug: 'lease-offers',       defName: 'Lease Offers',                defDesc: 'Browse our current lease offers.' },
 			'finance-offer-srp':     { single: 'finance-offer',     slug: 'finance-offers',     defName: 'Finance Offers',              defDesc: 'Browse our current finance specials.' },
 			'conditional-offer-srp': { single: 'conditional-offer', slug: 'conditional-offers', defName: 'Conditional Offers',          defDesc: 'Browse our time-limited promotions.' },
 			'service-offer-srp':     { single: 'service-offer',     slug: 'service-offers',     defName: 'Service Offers',              defDesc: 'Browse our current service specials.' },
@@ -3392,6 +3500,7 @@ select.jl-osub-field { cursor: pointer; }
 			const meta    = OFFER_SRP_MAP[schemaType];
 			const iprops  = collectStateForType(meta.single);
 			const ITEM_SAMPLES = {
+				'offer':             [ { title:'$1,500 Customer Cash on Camry', price:'1500', end:'2026-12-31' }, { title:'$750 Trade-In Bonus', price:'750', end:'2026-12-31' }, { title:'First Responder Discount', price:'500', end:'2026-12-31' } ],
 				'lease-offer':       [ { title:'2024 Toyota Camry XSE Lease', price:'289', end:'2026-12-31' }, { title:'2025 Honda CR-V Sport Lease', price:'349', end:'2026-12-31' }, { title:'2025 Ford Escape ST Lease', price:'319', end:'2026-12-31' } ],
 				'finance-offer':     [ { title:'0% APR for 60 Months on Camry', price:'399', end:'2026-12-31' }, { title:'1.9% APR for 48 Months on Accord', price:'449', end:'2026-12-31' }, { title:'2.9% APR on Escape', price:'375', end:'2026-12-31' } ],
 				'conditional-offer': [ { title:'$2,500 Loyalty Cash Bonus', price:'2500', end:'2026-09-30' }, { title:'$1,000 Military Appreciation', price:'1000', end:'2026-09-30' }, { title:'College Grad Bonus Cash', price:'500', end:'2026-09-30' } ],
@@ -3427,7 +3536,9 @@ select.jl-osub-field { cursor: pointer; }
 			if (isOn(props.name))        s.name        = rv(props.name,        meta.defName);
 			if (isOn(props.description)) s.description = rv(props.description, meta.defDesc);
 			if (isOn(props.url))         s.url         = rv(props.url,         archiveUrl);
-			s.mainEntity = { '@type':'ItemList', 'numberOfItems': samples.length, 'itemListElement': items };
+			/* hasPart off → no ItemList (offer archives; research is still rendered by the legacy path). */
+			if (isResearch || isOn(props.hasPart))
+				s.mainEntity = { '@type':'ItemList', 'numberOfItems': samples.length, 'itemListElement': items };
 			return s;
 		}
 
@@ -3789,6 +3900,7 @@ select.jl-osub-field { cursor: pointer; }
 		'vehicle-used-listings'     : 'used-listings',
 		'archive-srp-listings'      : 'listings',
 		'archive-srp-used-listings' : 'used-listings',
+		'offer'                     : 'offers',
 		'lease-offer'               : 'lease-offers',
 		'finance-offer'             : 'finance-offers',
 		'conditional-offer'         : 'conditional-offers',

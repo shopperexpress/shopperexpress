@@ -1215,7 +1215,7 @@ class SOC_Ajax {
 		}
 
 		// Sanitize post_types.
-		$allowed_pts = array( 'listings', 'used-listings', 'lease-offers', 'finance-offers', 'conditional-offers', 'research' );
+		$allowed_pts = array( 'listings', 'used-listings', 'offers', 'lease-offers', 'finance-offers', 'conditional-offers', 'research' );
 		$post_types  = array();
 		if ( isset( $input['post_types'] ) && is_array( $input['post_types'] ) ) {
 			foreach ( $input['post_types'] as $pt ) {
@@ -1295,11 +1295,11 @@ class SOC_Ajax {
 
 		// Sanitize non-vehicle schema type configs.
 		$non_vehicle_types = array(
-			'lease_offer', 'finance_offer', 'conditional_offer',
+			'offer', 'lease_offer', 'finance_offer', 'conditional_offer',
 			'service_offer', 'archive_srp', 'research',
 			'srp_item_listings', 'srp_item_used_listings',
 			'archive_srp_listings', 'archive_srp_used_listings',
-			'lease_offer_srp', 'finance_offer_srp', 'conditional_offer_srp', 'service_offer_srp',
+			'offer_srp', 'lease_offer_srp', 'finance_offer_srp', 'conditional_offer_srp', 'service_offer_srp',
 			'research_srp',
 			'organization', 'local_business', 'review',
 		);
@@ -1449,7 +1449,7 @@ class SOC_Ajax {
 	 */
 	private function handle_json_ld_get_posts(): void {
 		$post_type = sanitize_key( $_POST['post_type'] ?? 'listings' );
-		$allowed   = array( 'listings', 'used-listings', 'lease-offers', 'finance-offers', 'conditional-offers', 'service-offers', 'research' );
+		$allowed   = array( 'listings', 'used-listings', 'offers', 'lease-offers', 'finance-offers', 'conditional-offers', 'service-offers', 'research' );
 		if ( ! in_array( $post_type, $allowed, true ) ) {
 			SOC_Response::error( 'Invalid post type.' );
 		}
