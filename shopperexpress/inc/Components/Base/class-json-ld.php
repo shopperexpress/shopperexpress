@@ -1850,6 +1850,16 @@ class JSON_LD implements Theme_Component {
 	}
 
 	/**
+	 * Plain text for schema output: shortcodes expanded, tags stripped, entities decoded.
+	 *
+	 * @param string $text Raw text.
+	 * @return string
+	 */
+	private static function render_text( string $text ): string {
+		return trim( html_entity_decode( wp_strip_all_tags( do_shortcode( $text ) ), ENT_QUOTES, 'UTF-8' ) );
+	}
+
+	/**
 	 * Reduce a price-like value ("$1,500", "289.00") to a schema.org number string, or ''.
 	 *
 	 * @param string $raw Raw value.
