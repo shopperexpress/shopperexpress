@@ -1,26 +1,26 @@
+import FilteringItems from 'Plugins/filteringItemsPlugin';
+
 document.addEventListener('DOMContentLoaded', () => {
   initModelFilter();
   initModelSlider();
 });
 
 function initModelFilter() {
-  jQuery('.shop-section.filter-section').filteringItems({
-    items: '.slide',
-    filterHolder: '.models-filter',
-    filterItems: 'a[data-filter]',
-    onInit: function () {
-      this.slider = this.holder.find('.model-slider');
-    },
-    beforeFilter: function () {
-      if (this.slider.length) {
-        this.slider.trigger('beforeFilter');
-      }
-    },
-    onFilter: function () {
-      if (this.slider.length) {
-        this.slider.trigger('rebuild');
-      }
-    },
+  document.querySelectorAll('.shop-section.filter-section').forEach((holder) => {
+    new FilteringItems(holder, {
+      items: '.slide',
+      filterHolder: '.models-filter',
+      filterItems: 'a[data-filter]',
+      onInit: function () {
+        this.sliders = jQuery(this.holder).find('.model-slider');
+      },
+      beforeFilter: function () {
+        this.sliders.trigger('beforeFilter');
+      },
+      onFilter: function () {
+        this.sliders.trigger('rebuild');
+      },
+    });
   });
 }
 

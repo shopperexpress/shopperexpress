@@ -120,7 +120,7 @@ add_action( 'init', 'shopperexpress_register_blocks' );
 /**
  * Makes the theme bundle a dependency of every block view script.
  *
- * The view scripts call jQuery and its plugins (slick, jcf), window.ajax and window.Handlebars
+ * The view scripts call jQuery and its plugins (slick), window.ajax and window.Handlebars
  * but import none of them: the bundle registers them once, and the build records no dependency
  * on the bundle for a script that only reaches it as a global. Without this the order of the
  * scripts would depend on the order they happen to be enqueued in.

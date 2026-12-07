@@ -7,13 +7,13 @@
   font-size: 16px;
   line-height: 1.2;
 
-  @include media('>=tablet') {
+  @include media-breakpoint-up(md) {
     font-size: 18px;
     line-height: 1.222;
   }
 
   .theme-inner & {
-    @include media('>=tablet') {
+    @include media-breakpoint-up(md) {
       line-height: 1.1667;
     }
   }
@@ -23,11 +23,6 @@
     width: 100% !important;
     padding: 0 15px;
     margin: 0 auto;
-  }
-
-  img {
-    max-width: 100%;
-    height: auto;
   }
 
   h1,
@@ -44,7 +39,7 @@
   .h6,
   .h {
     font-family: inherit;
-    font-weight: bold;
+    font-weight: 700;
     margin: 0 0 0.5em;
     color: $dark-gray;
   }
@@ -52,6 +47,11 @@
   h1,
   .h1 {
     font-size: $h1-font-size;
+
+    @include media-breakpoint-up(md) {
+      font-size: 41px;
+      line-height: 1;
+    }
   }
 
   h2,
@@ -80,49 +80,32 @@
   }
 
   p {
-    margin: 0 0 1em;
     font-size: inherit;
     font-weight: normal;
   }
 
-  a {
-    @include animate(color);
-    color: var(--primary);
-    text-decoration: none;
-    outline: none;
-    cursor: pointer;
+  > .title {
+    padding: 20px;
 
-    &:hover {
-      text-decoration: none;
-      color: rgba(var(--primary-rgb), 0.7);
+    h1 {
+      margin: 0;
+      font-size: 20px;
+
+      @include media-breakpoint-up(lg) {
+        font-size: 33px;
+      }
     }
-  }
-
-  .mark {
-    background: none;
-    padding: 0;
-  }
-
-  h1 {
-    @include media('>=tablet') {
-      font-size: 41px;
-      line-height: 1;
-    }
-  }
-
-  .text-center {
-    text-align: center;
   }
 
   .block {
     padding-bottom: 100px;
 
-    @include media('>=desktop') {
+    @include media-breakpoint-up(lg) {
       padding-bottom: 174px;
     }
 
     .theme-inner & {
-      @include media('>=desktop') {
+      @include media-breakpoint-up(lg) {
         padding-bottom: 140px;
       }
     }
@@ -130,20 +113,20 @@
 
   &.trade-value-page {
     .logo {
-      @include media('>=tablet') {
+      @include media-breakpoint-up(md) {
         margin-bottom: 16px;
       }
     }
 
     .content-block {
       &.intro-block {
-        @include media('>=tablet') {
+        @include media-breakpoint-up(md) {
           flex-direction: row;
         }
 
         .text-box {
           .item-img {
-            @include media('>=tablet') {
+            @include media-breakpoint-up(md) {
               margin: 20px -30% 30px 44px;
               max-width: 125%;
             }
@@ -151,11 +134,11 @@
         }
 
         // .img-box {
-        //   @include media('>=tablet') {
+        //   @include media-breakpoint-up(md) {
         //   }
 
         //   img {
-        //     @include media('>=desktop') {
+        //     @include media-breakpoint-up(lg) {
         //     }
         //   }
         // }
@@ -165,11 +148,11 @@
         .theme-inner & {
           padding-top: 100px;
 
-          @include media('>=tablet') {
+          @include media-breakpoint-up(md) {
             padding-top: 100px;
           }
 
-          @include media('>=desktop') {
+          @include media-breakpoint-up(lg) {
             padding-top: 190px;
           }
         }
@@ -179,11 +162,11 @@
     .block {
       padding-bottom: 0;
 
-      @include media('>=tablet') {
+      @include media-breakpoint-up(md) {
         padding-bottom: 100px;
       }
 
-      @include media('>=desktop') {
+      @include media-breakpoint-up(lg) {
         padding-bottom: 80px;
       }
     }
@@ -198,18 +181,18 @@
       line-height: 1.2;
       color: $text-color;
 
-      @include media('>=tablet') {
+      @include media-breakpoint-up(md) {
         padding: 0 0 184px;
         font-size: 18px;
         line-height: 1.1667;
       }
 
       .row {
-        @include media('>=desktop') {
+        @include media-breakpoint-up(lg) {
           margin: 0 -40px;
         }
 
-        @include media('>=widescreen') {
+        @include media-breakpoint-up(xl) {
           margin: 0 -115px;
         }
       }
@@ -217,15 +200,15 @@
       [class*='col'] {
         padding-bottom: 40px;
 
-        @include media('>=tablet') {
+        @include media-breakpoint-up(md) {
           padding-bottom: 0;
         }
 
-        @include media('>=desktop') {
+        @include media-breakpoint-up(lg) {
           padding: 0 40px;
         }
 
-        @include media('>=widescreen') {
+        @include media-breakpoint-up(xl) {
           padding: 0 97px;
         }
 

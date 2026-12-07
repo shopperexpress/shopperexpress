@@ -15,11 +15,11 @@
     color: $gray-900;
     font-weight: 500;
 
-    @include media('>=desktop') {
+    @include media-breakpoint-up(lg) {
       padding: 33px 20px;
     }
 
-    @include media('>=widescreen') {
+    @include media-breakpoint-up(xl) {
       padding: 33px 42px;
     }
   }
@@ -41,7 +41,7 @@
     border-radius: 10px;
     margin-top: 20px;
 
-    @include media('>=tablet') {
+    @include media-breakpoint-up(md) {
       margin-top: 0;
     }
   }

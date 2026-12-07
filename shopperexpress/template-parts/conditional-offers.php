@@ -104,7 +104,7 @@ if ( get_field( 'api_new_car_incentives', 'option' ) ) :
 			<ul class="conditional-offers__list list-unstyled">
 				<?php foreach ( $json as $index => $item ) : ?>
 					<li>
-						<a data-toggle="modal" href="#conditionalOffersDetail-<?php echo esc_attr( $index ); ?>"><?php echo esc_html( $item['ProgramName'] ); ?>
+						<a data-bs-toggle="modal" href="#conditionalOffersDetail-<?php echo esc_attr( $index ); ?>"><?php echo esc_html( $item['ProgramName'] ); ?>
 							<svg
 								aria-hidden="true"
 								xmlns="http://www.w3.org/2000/svg"

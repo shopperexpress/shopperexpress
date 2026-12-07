@@ -10,7 +10,7 @@
   z-index: 100;
   width: 100%;
 
-  @include media('>=718px') {
+  @media (min-width: $bp-compare) {
     bottom: 50%;
     transform: translate(100%, 50%);
     min-width: 384px;
@@ -24,7 +24,7 @@
       0 -10px 15px -3px rgba($black, 0.1),
       0 4px 6px -4px rgba($black, 0.1);
 
-    @include media('>=718px') {
+    @media (min-width: $bp-compare) {
       transform: translate(0%, 50%);
       box-shadow:
         0 10px 15px -3px rgba($black, 0.1),
@@ -155,7 +155,7 @@
     border: solid $gray-400;
     border-width: 1px 0 0;
 
-    @include media('>=718px') {
+    @media (min-width: $bp-compare) {
       padding-bottom: 16px;
     }
   }
@@ -232,7 +232,7 @@
   grid-template-columns: repeat(5, minmax(0, 1fr));
   padding: 6px 6px 0 0;
 
-  @include media('<desktop') {
+  @include media-breakpoint-down(lg) {
     min-width: 1200px;
   }
 
@@ -348,57 +348,22 @@
     text-align: center;
     white-space: nowrap;
 
-    @include media('>=desktop', '<widescreen') {
+    @include media-breakpoint-only(lg) {
       font-size: 12px;
     }
   }
 
+  // Bootstrap 5 form-switch: the input is the track and the knob is its
+  // background image. The input sits inside the label (the bordered box), so
+  // it is positioned against it.
   &__switcher {
+    $knob-gray: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='-7 -7 14 14'><circle r='7' fill='#{$gray-500}'/></svg>");
+    $knob-white: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='-7 -7 14 14'><circle r='7' fill='#{$white}'/></svg>");
     padding-left: 0;
     padding-bottom: 10px;
+    margin-bottom: 0;
 
-    /* stylelint-disable */
-    .custom-control-input {
-      &:focus-visible {
-        & ~ .custom-control-label {
-          outline: 0.25rem solid rgba(var(--primary-rgb), 0.25);
-        }
-      }
-
-      &:active {
-        & ~ .custom-control-label::before {
-          background-color: $white;
-          border-color: $gray-500;
-        }
-      }
-
-      &:focus {
-        & ~ .custom-control-label::before {
-          box-shadow: none;
-          border-color: $gray-500;
-        }
-      }
-
-      &:focus:checked {
-        & ~ .custom-control-label::before {
-          border-color: var(--primary);
-        }
-      }
-
-      &:checked {
-        & ~ .custom-control-label::before {
-          background-color: var(--primary);
-          border-color: var(--primary);
-        }
-
-        & ~ .custom-control-label::after {
-          right: 25px;
-        }
-      }
-    }
-    /* stylelint-enable */
-
-    .custom-control-label {
+    .form-check-label {
       font-weight: 600;
       padding: 10px 60px 10px 10px;
       border: 1px solid $gray-500;
@@ -408,24 +373,42 @@
       cursor: pointer;
       user-select: none;
 
-      &::before {
-        top: 12px;
-        right: 10px;
-        left: auto;
-        width: 36px;
-        height: 20px;
-        border-radius: 10px;
-        border-width: 2px;
+      &:has(.form-check-input:focus-visible) {
+        outline: 0.25rem solid rgba(var(--primary-rgb), 0.25);
+      }
+    }
+
+    .form-check-input {
+      --bs-form-switch-bg: #{escape-svg($knob-gray)};
+      position: absolute;
+      top: 12px;
+      right: 10px;
+      float: none;
+      width: 36px;
+      height: 20px;
+      margin: 0;
+      border: 2px solid $gray-500;
+      border-radius: 10px;
+      background-color: $white;
+      background-size: 14px 14px;
+      background-position: 2px center;
+      cursor: pointer;
+
+      &:focus {
+        --bs-form-switch-bg: #{escape-svg($knob-gray)};
+        box-shadow: none;
         border-color: $gray-500;
       }
 
-      &::after {
-        top: 15px;
-        left: auto;
-        right: 28px;
-        width: 14px;
-        height: 14px;
-        background-color: $gray-500;
+      &:active {
+        filter: none;
+      }
+
+      &:checked {
+        --bs-form-switch-bg: #{escape-svg($knob-white)};
+        background-color: var(--primary);
+        border-color: var(--primary);
+        background-position: right 1px center;
       }
     }
   }

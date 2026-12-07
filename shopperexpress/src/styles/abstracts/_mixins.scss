@@ -307,12 +307,6 @@ $easing-default: linear;
   left: 0;
 }
 
-// size
-@mixin size($width, $height: $width) {
-  width: $width;
-  height: $height;
-}
-
 // responsive image
 @mixin responsive-image {
   display: block;

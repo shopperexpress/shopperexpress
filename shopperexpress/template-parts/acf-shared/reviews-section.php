@@ -255,20 +255,20 @@ if ( $place_id && $reviews_schema_enabled ) :
 								<div class='review-item__body'>
 									{{{stars}}}
 									<p class='review-item__text'>{{text}}</p>
-									<button type='button' class='review-item__read-more btn btn-link' data-toggle='modal' data-target='#<?php echo esc_attr( $modal_id ); ?>' hidden><?php esc_html_e( 'Read more', 'shopperexpress' ); ?></button>
+									<button type='button' class='review-item__read-more btn btn-link' data-bs-toggle='modal' data-bs-target='#<?php echo esc_attr( $modal_id ); ?>' hidden><?php esc_html_e( 'Read more', 'shopperexpress' ); ?></button>
 								</div>
 								<div class='review-item__head'>
 						<?php endif; ?>
 									<div class='review-item__avatar'>
 										<img src='{{authorAttribution.photoURI}}' alt='{{authorAttribution.displayName}} photo' referrerpolicy='no-referrer' />
-										<span class='review-item__source' data-toggle='tooltip' data-placement='top' title='Posted on Google'>
+										<span class='review-item__source' data-bs-toggle='tooltip' data-bs-placement='top' title='Posted on Google'>
 											<img src='<?php echo esc_url( \App\asset_url( 'images/google-logo.svg' ) ); ?>' alt='Google' />
 										</span>
 									</div>
 									<div class='review-item__head-holder'>
 										<strong class='review-item__name'>
 											<?php if ( $is_lp ) : ?>
-												<a href='#' class='text' data-toggle='modal' data-target='#<?php echo esc_attr( $modal_id ); ?>' title='{{authorAttribution.displayName}}' tabindex='0'>{{authorAttribution.displayName}}</a>
+												<a href='#' class='text' data-bs-toggle='modal' data-bs-target='#<?php echo esc_attr( $modal_id ); ?>' title='{{authorAttribution.displayName}}' tabindex='0'>{{authorAttribution.displayName}}</a>
 											<?php else : ?>
 												{{#if googleMapsURI}}
 													<a href='{{googleMapsURI}}' target='_blank' rel='noopener noreferrer'>
@@ -278,12 +278,12 @@ if ( $place_id && $reviews_schema_enabled ) :
 													<span class='text' title='{{authorAttribution.displayName}}'>{{authorAttribution.displayName}}</span>
 												{{/if}}
 											<?php endif; ?>
-											<span data-toggle='tooltip' data-placement='top' title='Verified Customer'>
+											<span data-bs-toggle='tooltip' data-bs-placement='top' title='Verified Customer'>
 												<img src='<?php echo esc_url( \App\asset_url( 'images/verified.svg' ) ); ?>' aria-hidden='true' alt='' />
 											</span>
 										</strong>
 										<span class='review-item__info'>
-											<span data-toggle='tooltip' data-placement='top' title='{{publishTime}}'>
+											<span data-bs-toggle='tooltip' data-bs-placement='top' title='{{publishTime}}'>
 												{{relativePublishTimeDescription}}
 											</span>
 										</span>
@@ -301,7 +301,7 @@ if ( $place_id && $reviews_schema_enabled ) :
 							<div class='review-item__head'>
 								<div class='review-item__avatar'>
 									<img src='{{authorAttribution.photoURI}}' alt='{{authorAttribution.displayName}} photo' referrerpolicy='no-referrer' />
-									<span class='review-item__source' data-toggle='tooltip' data-placement='top' title='Posted on Google'>
+									<span class='review-item__source' data-bs-toggle='tooltip' data-bs-placement='top' title='Posted on Google'>
 										<img src='<?php echo esc_url( \App\asset_url( 'images/google-logo.svg' ) ); ?>' alt='Google' />
 									</span>
 								</div>
@@ -314,12 +314,12 @@ if ( $place_id && $reviews_schema_enabled ) :
 										{{else}}
 											<span class='text' title='{{authorAttribution.displayName}}'>{{authorAttribution.displayName}}</span>
 										{{/if}}
-										<span data-toggle='tooltip' data-placement='top' title='Verified Customer'>
+										<span data-bs-toggle='tooltip' data-bs-placement='top' title='Verified Customer'>
 											<img src='<?php echo esc_url( \App\asset_url( 'images/verified.svg' ) ); ?>' aria-hidden='true' alt='' />
 										</span>
 									</strong>
 									<span class='review-item__info'>
-										<span data-toggle='tooltip' data-placement='top' title='{{publishTime}}'>
+										<span data-bs-toggle='tooltip' data-bs-placement='top' title='{{publishTime}}'>
 											{{relativePublishTimeDescription}}
 										</span>
 									</span>
@@ -357,12 +357,12 @@ if ( $place_id && $reviews_schema_enabled ) :
 										{{else}}
 											<span class='text' title='{{authorAttribution.displayName}}'>{{authorAttribution.displayName}}</span>
 										{{/if}}
-										<span data-toggle='tooltip' data-placement='top' title='Verified Customer'>
+										<span data-bs-toggle='tooltip' data-bs-placement='top' title='Verified Customer'>
 											<img src='<?php echo esc_url( \App\asset_url( 'images/verified.svg' ) ); ?>' aria-hidden='true' alt='' />
 										</span>
 									</strong>
 									<span class='review-item__info'>
-										<span data-toggle='tooltip' data-placement='top' title='{{publishTime}}'>
+										<span data-bs-toggle='tooltip' data-bs-placement='top' title='{{publishTime}}'>
 											{{relativePublishTimeDescription}}
 										</span>
 										{{#if googleMapsURI}}
@@ -402,7 +402,7 @@ if ( $place_id && $reviews_schema_enabled ) :
 									<span class="count" data-google-reviews-count></span>
 								</div>
 							</div>
-							<button type="button" class="close" data-dismiss="modal" aria-label="<?php esc_attr_e( 'Close', 'shopperexpress' ); ?>">
+							<button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="<?php esc_attr_e( 'Close', 'shopperexpress' ); ?>">
 								<svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" height="24px" viewBox="0 -960 960 960" width="24px" fill="#000000">
 									<path d="M480-424 284-228q-11 11-28 11t-28-11q-11-11-11-28t11-28l196-196-196-196q-11-11-11-28t11-28q11-11 28-11t28 11l196 196 196-196q11-11 28-11t28 11q11 11 11 28t-11 28L536-480l196 196q11 11 11 28t-11 28q-11 11-28 11t-28-11L480-424Z" />
 								</svg>

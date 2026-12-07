@@ -118,7 +118,7 @@ if ( ! empty( $members ) ) :
 										<?php endif; ?>
 									</div>
 									<?php if ( $bio ) : ?>
-										<button type="button" class="card-team__more" data-toggle="modal" data-target="#<?php echo esc_attr( $modal_id ); ?>">
+										<button type="button" class="card-team__more" data-bs-toggle="modal" data-bs-target="#<?php echo esc_attr( $modal_id ); ?>">
 											<?php esc_html_e( 'See Info', 'shopperexpress' ); ?>
 											<svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" height="16px" viewBox="0 -960 960 960" width="16px" fill="currentColor">
 												<path d="M647-440H160v-80h487L423-744l57-56 320 320-320 320-57-56 224-224Z" />
@@ -128,7 +128,7 @@ if ( ! empty( $members ) ) :
 								</div>
 							<?php elseif ( $bio ) : ?>
 								<div class="card-team__hover">
-									<button type="button" class="card-team__more" data-toggle="modal" data-target="#<?php echo esc_attr( $modal_id ); ?>">
+									<button type="button" class="card-team__more" data-bs-toggle="modal" data-bs-target="#<?php echo esc_attr( $modal_id ); ?>">
 										<?php esc_html_e( 'See Info', 'shopperexpress' ); ?>
 										<svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" height="16px" viewBox="0 -960 960 960" width="16px" fill="currentColor">
 											<path d="M647-440H160v-80h487L423-744l57-56 320 320-320 320-57-56 224-224Z" />
@@ -150,7 +150,7 @@ if ( ! empty( $members ) ) :
 							<div class="modal fade team-modal" id="<?php echo esc_attr( $modal_id ); ?>" tabindex="-1" aria-labelledby="<?php echo esc_attr( $modal_id ); ?>-label" aria-hidden="true">
 								<div class="modal-dialog modal-lg modal-dialog-centered">
 									<div class="modal-content">
-										<button type="button" class="close" data-dismiss="modal" aria-label="Close">
+										<button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close">
 											<svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" height="24px" viewBox="0 -960 960 960" width="24px" fill="currentColor">
 												<path
 													d="M480-424 284-228q-11 11-28 11t-28-11q-11-11-11-28t11-28l196-196-196-196q-11-11-11-28t11-28q11-11 28-11t28 11l196 196 196-196q11-11 28-11t28 11q11 11 11 28t-11 28L536-480l196 196q11 11 11 28t-11 28q-11 11-28 11t-28-11L480-424Z" />

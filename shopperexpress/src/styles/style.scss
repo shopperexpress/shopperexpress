@@ -7,17 +7,17 @@
 // -----------------------------------------------------------------------------
 
 // 1. Settings and Bootstrap
-@import 'abstracts/config';
-@import 'vendors/include-media';
+@import 'abstracts/variables';
 @import 'vendors/bootstrap-utilities';
-@import 'vendors-extensions/bootstrap';
 @import 'vendors/bootstrap';
 
 // 2. Vendors
 @import 'vendors/fonts';
-@import 'vendors/jcf';
-@import 'vendors/fancybox';
-@import 'vendors/slick';
+@import 'tom-select/dist/css/tom-select.default';
+@import 'simplebar/dist/simplebar.css';
+@import 'nouislider/dist/nouislider';
+@import '@fancyapps/ui/dist/fancybox/fancybox.css';
+@import 'slick-carousel/slick/slick.css';
 
 // 3. Theme abstracts and base
 @import 'abstracts/mixins';
@@ -30,12 +30,15 @@
 @import 'components/card';
 @import 'components/pagination';
 @import 'components/modals';
+@import 'components/breadcrumbs';
 @import 'components/countdown';
 @import 'components/search-panel';
 @import 'components/search-bar';
+@import 'components/aside';
 @import 'components/search-modal';
 @import 'components/shop-by-payment';
 @import 'components/modal-filters';
+@import 'components/fancybox';
 @import 'components/modal-info';
 @import 'components/accordion-detail';
 @import 'components/accordion-content';
@@ -52,10 +55,13 @@
 @import 'components/review-section';
 @import 'components/compare-block';
 @import 'components/intice-guard';
+@import 'components/shop-section';
+@import 'components/custom-select';
 
 // 5. Pages
 @import 'pages/new-landing';
 @import 'pages/section-404';
+@import 'pages/vdp';
 
 // 6. Layout
 @import 'layout/common';

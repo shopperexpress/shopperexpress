@@ -349,7 +349,7 @@ export default class GoogleReviews {
       button.hidden = textElement.scrollHeight <= textElement.clientHeight + 1;
 
       // Bootstrap's data-api already opens the modal on click for these.
-      if (button.dataset.toggle === 'modal') return;
+      if (button.dataset.bsToggle === 'modal') return;
 
       if (button.dataset.bound) return;
       button.dataset.bound = '1';

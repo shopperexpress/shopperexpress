@@ -21,7 +21,7 @@ if ( have_rows( $post_type . 'menu', 'options' ) ) : ?>
 				$event   = get_event_script( get_sub_field( 'event' ), $location, $vin_number );
 				$tooltip = get_sub_field( 'tooltip' ) ? get_sub_field( 'tooltip' ) : $image['alt'];
 				?>
-				<li><a href="#" aria-label="<?php echo $tooltip; ?>" onclick="javascript:inticeAllEvents.<?php echo $event; ?>" data-toggle="tooltip" data-placement="top" title="<?php echo $tooltip; ?>"><?php echo wp_get_attachment_image( $image['id'], 'full' ); ?><span class="decor-line"></span></a></li>
+				<li><a href="#" aria-label="<?php echo $tooltip; ?>" onclick="javascript:inticeAllEvents.<?php echo $event; ?>" data-bs-toggle="tooltip" data-bs-placement="top" title="<?php echo $tooltip; ?>"><?php echo wp_get_attachment_image( $image['id'], 'full' ); ?><span class="decor-line"></span></a></li>
 				<?php
 			endif;
 		endwhile;

@@ -16,7 +16,7 @@
         align-items: center;
         justify-content: space-between;
 
-        @include media('>=widescreen') {
+        @include media-breakpoint-up(xl) {
           padding-left: 15px;
         }
       }
@@ -73,7 +73,7 @@
     justify-content: space-between;
     flex-wrap: wrap;
 
-    @include media('>=tablet') {
+    @include media-breakpoint-up(md) {
       flex-wrap: nowrap;
     }
   }
@@ -88,7 +88,7 @@
     font-family: $font-family-roboto;
     text-overflow: ellipsis;
 
-    // @include media('<tablet') {
+    // @include media-breakpoint-down(md) {
     //   font-size: 13px;
     // }
 
@@ -112,7 +112,7 @@
     max-width: 100%;
     width: 100%;
 
-    @include media('>=tablet') {
+    @include media-breakpoint-up(md) {
       width: auto;
       max-width: 400px;
       justify-content: flex-end;
@@ -127,7 +127,7 @@
       flex-shrink: 0;
       margin: 0;
 
-      @include media('>=tablet') {
+      @include media-breakpoint-up(md) {
         font-size: 18px;
       }
     }
@@ -151,7 +151,7 @@
     max-height: 400px;
     overflow-y: auto;
 
-    @include media('>=tablet') {
+    @include media-breakpoint-up(md) {
       font-size: 16px;
     }
 
@@ -301,114 +301,6 @@
   }
 }
 
-.jcf-select {
-  &.jcf-select-sort {
-    border: 0;
-    background-color: transparent;
-    color: var(--primary);
-    font-weight: 600;
-    margin: 0;
-    min-width: 0;
-    height: auto;
-    width: auto !important;
-    display: block !important;
-
-    &.jcf-drop-active {
-      .jcf-select-opener {
-        &::before {
-          transform: translateY(-50%) rotate(-180deg);
-        }
-      }
-    }
-
-    .jcf-opener-holder {
-      display: block;
-      max-width: 100%;
-    }
-
-    .jcf-select-text {
-      margin: 0 16px 0 0;
-      font-size: 16px;
-      line-height: 1.4;
-
-      @include media('>=tablet') {
-        font-size: 18px;
-      }
-    }
-
-    .jcf-select-opener {
-      width: 16px;
-
-      &::before {
-        @include triangle(10px, var(--primary), down);
-        background-image: none;
-        top: 50%;
-        left: auto;
-        right: 4px;
-        bottom: auto;
-        transform: translateY(-50%);
-      }
-    }
-
-    .jcf-select-drop {
-      min-width: 200px;
-      max-width: 300px;
-      left: auto;
-      right: 0;
-      cursor: default;
-
-      .jcf-select-drop-content {
-        border-color: $black;
-      }
-
-      .jcf-list {
-        font-size: 16px;
-        line-height: 1.2;
-        padding: 10px 0;
-
-        ul {
-          font-size: 15px;
-          line-height: 1.2;
-        }
-
-        .jcf-option {
-          @include animate(color);
-          text-transform: uppercase;
-          font-weight: 600;
-          padding: 9px 15px 8px 30px;
-          color: $black;
-          position: relative;
-
-          &.jcf-selected,
-          &.jcf-hover {
-            color: var(--primary);
-            background-color: transparent;
-          }
-
-          &.jcf-selected {
-            &::before {
-              opacity: 1;
-            }
-          }
-
-          &::before {
-            width: 14px;
-            height: 8px;
-            content: '';
-            position: absolute;
-            left: 8px;
-            top: 12px;
-            opacity: 0;
-            border: solid var(--primary);
-            border-width: 0 0 3px 3px;
-            transform: rotate(-45deg);
-          }
-        }
-      }
-    }
-  }
-}
-
 .selected-filters-list {
   @extend %listreset;
   display: flex;
@@ -419,7 +311,7 @@
   width: 100%;
   margin-bottom: 10px;
 
-  @include media('>=tablet') {
+  @include media-breakpoint-up(md) {
     width: auto;
     margin-bottom: 0;
   }

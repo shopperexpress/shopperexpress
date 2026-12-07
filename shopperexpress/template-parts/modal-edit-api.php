@@ -637,17 +637,17 @@ $tabs = array(
 );
 ?>
 <!-- Edit Modal (API mode) -->
-<div class="modal fade modal-edit" id="editModal" data-backdrop="static" data-keyboard="false" tabindex="-1" aria-labelledby="editModalApiLabel" aria-hidden="true">
+<div class="modal fade modal-edit" id="editModal" data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1" aria-labelledby="editModalApiLabel" aria-hidden="true">
 	<div class="modal-dialog modal-xl modal-dialog-scrollable modal-dialog-centered">
 		<div class="modal-content">
 			<div class="modal-header">
 				<h5 class="modal-title" id="editModalApiLabel"><?php echo esc_html( $title ); ?></h5>
 				<div class="btn-row">
-					<button type="button" class="btn btn-secondary" data-dismiss="modal" aria-label="Close">
+					<button type="button" class="btn btn-secondary" data-bs-dismiss="modal" aria-label="Close">
 						<svg xmlns="http://www.w3.org/2000/svg" height="24px" viewBox="0 -960 960 960" width="24px" fill="#ffffff"><path d="M200-120q-33 0-56.5-23.5T120-200v-120q0-17 11.5-28.5T160-360q17 0 28.5 11.5T200-320v120h560v-560H200v120q0-17-11.5-28.5T160-600q-17 0-28.5-11.5T120-640v-120q0-33 23.5-56.5T200-840h560q33 0 56.5 23.5T840-760v560q0 33-23.5 56.5T760-120H200Zm266-320H160q-17 0-28.5-11.5T120-480q0-17 11.5-28.5T160-520h306l-74-74q-12-12-11.5-28t11.5-28q12-12 28.5-12.5T449-651l143 143q6 6 8.5 13t2.5 15q0 8-2.5 15t-8.5 13L449-309q-12 12-28.5 11.5T392-310q-11-12-11.5-28t11.5-28l74-74Z"/></svg>
 						<?php esc_html_e( 'exit', 'shopperexpress' ); ?>
 					</button>
-					<button type="button" class="btn btn-danger" aria-label="Trash" data-toggle="modal" data-target="#confirmDelete">
+					<button type="button" class="btn btn-danger" aria-label="Trash" data-bs-toggle="modal" data-bs-target="#confirmDelete">
 						<svg xmlns="http://www.w3.org/2000/svg" height="24px" viewBox="0 -960 960 960" width="24px" fill="#ffffff">
 							<path d="M280-120q-33 0-56.5-23.5T200-200v-520q-17 0-28.5-11.5T160-760q0-17 11.5-28.5T200-800h160q0-17 11.5-28.5T400-840h160q17 0 28.5 11.5T600-800h160q17 0 28.5 11.5T800-760q0 17-11.5 28.5T760-720v520q0 33-23.5 56.5T680-120H280Zm400-600H280v520h400v-520ZM400-280q17 0 28.5-11.5T440-320v-280q0-17-11.5-28.5T400-640q-17 0-28.5 11.5T360-600v280q0 17 11.5 28.5T400-280Zm160 0q17 0 28.5-11.5T600-320v-280q0-17-11.5-28.5T560-640q-17 0-28.5 11.5T520-600v280q0 17 11.5 28.5T560-280ZM280-720v520-520Z"/>
 						</svg>
@@ -666,11 +666,11 @@ $tabs = array(
 				</div>
 				<div class="alert bg-danger text-white alert-dismissible fade" role="alert">
 					<strong><?php esc_html_e( 'Please check the form - one or more fields are filled in incorrectly.', 'shopperexpress' ); ?></strong>
-					<button type="button" class="close close-alert" aria-label="Close"><span aria-hidden="true">&times;</span></button>
+					<button type="button" class="btn-close close-alert" aria-label="Close"><span aria-hidden="true">&times;</span></button>
 				</div>
 				<div class="alert bg-success text-white alert-dismissible fade" role="alert">
 					<strong><?php esc_html_e( 'Data saved successfully!', 'shopperexpress' ); ?></strong>
-					<button type="button" class="close close-alert" aria-label="Close"><span aria-hidden="true">&times;</span></button>
+					<button type="button" class="btn-close close-alert" aria-label="Close"><span aria-hidden="true">&times;</span></button>
 				</div>
 			</div>
 			<div class="modal-body">
@@ -713,8 +713,8 @@ $tabs = array(
 										<button
 											class="<?php echo $first ? 'active' : ''; ?>"
 											id="api-info-<?php echo esc_attr( $key ); ?>-tab"
-											data-toggle="tab"
-											data-target="#api-info-<?php echo esc_attr( $key ); ?>"
+											data-bs-toggle="tab"
+											data-bs-target="#api-info-<?php echo esc_attr( $key ); ?>"
 											type="button"
 											role="tab">
 											<?php echo esc_html( $tab['label'] ); ?>
@@ -785,14 +785,14 @@ endforeach;
 	</div>
 </div>
 <!-- Confirm delete Modal (API mode) -->
-<div class="modal fade modal-confirm" data-backdrop="static" data-keyboard="false" id="confirmDelete" tabindex="-1" aria-hidden="true">
+<div class="modal fade modal-confirm" data-bs-backdrop="static" data-bs-keyboard="false" id="confirmDelete" tabindex="-1" aria-hidden="true">
 	<div class="modal-dialog modal-sm modal-dialog-scrollable modal-dialog-centered">
 		<div class="modal-content">
 			<div class="modal-body">
 				<p class="text-center mb-0"><?php esc_html_e( 'Are you sure you want to delete the data?', 'shopperexpress' ); ?></p>
 			</div>
 			<div class="modal-footer">
-				<button class="btn btn-secondary" type="button" data-dismiss="modal"><?php esc_html_e( 'no', 'shopperexpress' ); ?></button>
+				<button class="btn btn-secondary" type="button" data-bs-dismiss="modal"><?php esc_html_e( 'no', 'shopperexpress' ); ?></button>
 				<button class="btn btn-danger" data-vin="<?php echo esc_attr( $vin ); ?>" type="button" id="confirmYes"><?php esc_html_e( 'yes', 'shopperexpress' ); ?></button>
 			</div>
 		</div>

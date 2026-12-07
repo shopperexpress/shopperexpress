@@ -9,6 +9,7 @@ export default function initOpenPdfInNewTab() {
         e.preventDefault();
 
         const gaLabel = link.getAttribute('data-ga-label');
+
         if (gaLabel && typeof gtag === 'function') {
           gtag('event', 'vdr_download', {
             event_category: 'VDR',
@@ -17,6 +18,7 @@ export default function initOpenPdfInNewTab() {
         }
 
         const url = link.getAttribute('href');
+
         sendRequest(url, link);
       });
     });
@@ -54,11 +56,13 @@ export default function initOpenPdfInNewTab() {
 
     function showVdrError(link) {
       const li = link.closest('li');
+
       if (li) li.style.display = 'none';
 
       const errorMessage = link.getAttribute('data-error-message') || 'Sorry, we could not generate the vehicle report at this time. Please try again later.';
 
       let modal = document.getElementById('vdrErrorModal');
+
       if (!modal) {
         modal = document.createElement('div');
         modal.id = 'vdrErrorModal';
@@ -70,7 +74,7 @@ export default function initOpenPdfInNewTab() {
           '<div class="modal-dialog modal-dialog-centered" role="document">' +
           '<div class="modal-content">' +
           '<div class="modal-header">' +
-          '<button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>' +
+          '<button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>' +
           '</div>' +
           '<div class="modal-body" id="vdrErrorModalBody"></div>' +
           '</div></div>';

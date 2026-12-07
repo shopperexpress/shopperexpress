@@ -72,8 +72,8 @@ if ( $accordion ) :
 										?>
 										collapsed<?php endif; ?>"
 										type="button"
-										data-toggle="collapse"
-										data-target="#collapse<?php echo esc_attr( $row ); ?>"
+										data-bs-toggle="collapse"
+										data-bs-target="#collapse<?php echo esc_attr( $row ); ?>"
 										aria-expanded="
 									<?php if ( 0 !== $row ) : ?>
 										true
@@ -101,7 +101,7 @@ if ( $accordion ) :
 								?>
 								show<?php endif; ?>"
 								aria-labelledby="heading<?php echo esc_attr( $row ); ?>"
-								data-parent="#accordionInfo">
+								data-bs-parent="#accordionInfo">
 								<div itemprop="text" class="accordion-info-body">
 									<?php echo ! empty( $item['rendered'] ) ? $get_text : wp_kses_post( do_shortcode( $get_text ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- rendered = Faq::render_answer(), already wp_kses_post(). ?>
 								</div>

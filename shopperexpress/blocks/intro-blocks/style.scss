@@ -11,19 +11,19 @@
 		text-align: center;
 		padding-top: 100px;
 
-		@include media ('>=tablet') {
+		@include media-breakpoint-up(md) {
 			font-size: 28px;
 			text-align: left;
 		}
 
-		@include media ('>=desktop') {
+		@include media-breakpoint-up(lg) {
 			font-size: 35px;
 			padding-top: 170px;
 		}
 		.row {
 			margin-bottom: 40px;
 
-			@include media ('>=tablet') {
+			@include media-breakpoint-up(md) {
 				margin-bottom: 0;
 			}
 			p {
@@ -31,21 +31,21 @@
 				font-weight: 500;
 			}
 			&:last-child {
-				@include media ('>=desktop') {
+				@include media-breakpoint-up(lg) {
 					margin-top: -57px;
 				}
 				img {
-					@include media('>=tablet') {
+					@include media-breakpoint-up(md) {
 						max-width: 104%;
 						margin-right: -4%;
 					}
 
-					@include media ('>=desktop') {
+					@include media-breakpoint-up(lg) {
 						position: relative;
 						margin-left: 8px;
 					}
 
-					@include media('>=widescreen') {
+					@include media-breakpoint-up(xl) {
 						max-width: 109%;
 						margin-right: -9%;
 					}
@@ -53,17 +53,17 @@
 				.text-col {
 					margin-bottom: 30px;
 
-					@include media ('>=tablet') {
+					@include media-breakpoint-up(md) {
 						padding-left: 50px;
 						padding-top: 47px;
 						margin-bottom: 0;
 					}
 
-					@include media('>=desktop') {
+					@include media-breakpoint-up(lg) {
 						padding-left: 50px;
 					}
 
-					@include media('>=widescreen') {
+					@include media-breakpoint-up(xl) {
 						padding-left: 67px;
 					}
 				}
@@ -72,25 +72,25 @@
 				.text-col {
 					margin-bottom: 30px;
 
-					@include media ('>=tablet') {
+					@include media-breakpoint-up(md) {
 						padding: 10px 70px 0 30px;
 						margin-bottom: 0;
 					}
 
-					@include media ('>=desktop') {
+					@include media-breakpoint-up(lg) {
 						padding: 10px 163px 50px 60px;
 					}
 				}
 
 				.img-col {
-					@include media('>=desktop') {
+					@include media-breakpoint-up(lg) {
 						padding-top: 16px;
 					}
 				}
 			}
 
 			img {
-				@include media ('<tablet') {
+				@include media-breakpoint-down(md) {
 					max-width: 450px;
 					width: 100%;
 				}

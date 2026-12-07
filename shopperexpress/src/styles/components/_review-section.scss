@@ -12,7 +12,7 @@
     scrollbar-width: thin;
   }
 
-  .close {
+  .btn-close {
     @include animate(color background-color);
     position: absolute;
     top: 6px;

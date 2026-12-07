@@ -1,25 +1,9 @@
-@use "sass:color";
 @use "sass:list";
 @use "sass:math";
 
 //
 // @functions
 //
-
-// Color contrast
-@function color-yiq($color, $dark: $yiq-text-dark, $light: $yiq-text-light) {
-  $r: color.red($color);
-  $g: color.green($color);
-  $b: color.blue($color);
-
-  $yiq: (($r * 299) + ($g * 587) + math.div(($b * 114)), 1000);
-
-  @if ($yiq >= $yiq-contrasted-threshold) {
-    @return $dark;
-  } @else {
-    @return $light;
-  }
-}
 
 // STRIP UNIT
 // It strips the unit of measure and returns it

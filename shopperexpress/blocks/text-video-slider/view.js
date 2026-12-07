@@ -6,9 +6,9 @@ document.addEventListener('DOMContentLoaded', () => {
 function initSwitchModalText() {
   let currID = null;
 
-  jQuery('.section-specials .payment-info a[data-target]').each(function () {
+  jQuery('.section-specials .payment-info a[data-bs-target]').each(function () {
     const link = jQuery(this);
-    const modal = jQuery(link.data('target'));
+    const modal = jQuery(link.data('bs-target'));
     const ID = link.data('vehicle-id');
 
     link.on('click', () => {
@@ -23,8 +23,6 @@ function initSwitchModalText() {
         if (currID !== null) {
           jQuery('#' + currID).show();
         }
-
-        jcf.refresh(textHolder);
       }
     });
   });

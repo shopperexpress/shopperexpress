@@ -1,13 +1,17 @@
+import FilteringItems from 'Plugins/filteringItemsPlugin';
+
 document.addEventListener('DOMContentLoaded', () => {
   initTeamFilter();
   initHoverClass();
 });
 
 function initTeamFilter() {
-  jQuery('.team-section').filteringItems({
-    items: '.card-team',
-    filterHolder: '.team-filters',
-    filterItems: 'button[data-filter]',
+  document.querySelectorAll('.team-section').forEach((holder) => {
+    new FilteringItems(holder, {
+      items: '.card-team',
+      filterHolder: '.team-filters',
+      filterItems: 'button[data-filter]',
+    });
   });
 }
 

@@ -141,7 +141,7 @@ $anchor          = $args['anchor'] ?? '';
 								$active    = 0 === $ti ? 'true' : 'false';
 								?>
 								<li role="presentation">
-									<button class="nav-link<?php echo 0 === $ti ? ' active' : ''; ?>" id="<?php echo esc_attr( $tab_index ); ?>tab" data-toggle="tab" data-target="#tab<?php echo esc_attr( $tab_index ); ?>" type="button" role="tab" aria-controls="tab<?php echo esc_attr( $tab_index ); ?>" aria-selected="<?php echo esc_attr( $active ); ?>">
+									<button class="nav-link<?php echo 0 === $ti ? ' active' : ''; ?>" id="<?php echo esc_attr( $tab_index ); ?>tab" data-bs-toggle="tab" data-bs-target="#tab<?php echo esc_attr( $tab_index ); ?>" type="button" role="tab" aria-controls="tab<?php echo esc_attr( $tab_index ); ?>" aria-selected="<?php echo esc_attr( $active ); ?>">
 										<?php echo $tab['tab_title'] ?? ''; ?>
 									</button>
 								</li>

@@ -14,6 +14,7 @@ export default function initFavoriteButtonSync() {
       if (other.classList.contains(activeClass) === isActive) return;
 
       other.classList.toggle(activeClass, isActive);
+
       other.querySelectorAll('i').forEach((icon) => {
         icon.classList.toggle(emptyIconClass, !isActive);
         icon.classList.toggle(fullIconClass, isActive);

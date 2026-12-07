@@ -146,18 +146,18 @@ export default class CompareProducts {
   updateButtonTooltip(button, isSelected) {
     const label = isSelected ? this.options.tooltipRemoveLabel : this.options.tooltipAddLabel;
 
-    button.setAttribute('title', label);
+    const tooltip = window.bootstrap?.Tooltip?.getInstance(button);
 
-    if (!jQuery.fn.tooltip) return;
+    if (!tooltip) {
+      button.setAttribute('title', label);
+      return;
+    }
 
-    jQuery(button).attr('data-original-title', label);
-
-    // Bootstrap only reads data-original-title when the tooltip opens, so if it's already
-    // showing (e.g. clicked while hovering), the visible bubble needs its text patched directly.
-    const tooltipId = button.getAttribute('aria-describedby');
-    const tooltipInner = tooltipId && document.getElementById(tooltipId)?.querySelector('.tooltip-inner');
-
-    if (tooltipInner) tooltipInner.textContent = label;
+    // Bootstrap 5 moves `title` to data-bs-original-title on init and doesn't re-read
+    // `title` afterwards (setting it would show the native browser tooltip too).
+    // setContent() also re-renders the bubble if it's showing (e.g. clicked while hovering).
+    button.setAttribute('data-bs-original-title', label);
+    tooltip.setContent({ '.tooltip-inner': label });
   }
 
   // Adds or removes an item from the compare list on grid button click

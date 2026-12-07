@@ -96,7 +96,7 @@ if ( function_exists( 'CallAPI' ) && $vin_number ) :
 						<li>
 							<div id="heading-<?php echo $i; ?>">
 								<h3>
-									<button class="accordion-detail-opener <?php echo esc_attr( $collapsed ); ?>" type="button" data-toggle="collapse" data-target="#collapse-<?php echo esc_attr( $i ); ?>" aria-expanded="<?php echo esc_attr( $aria ); ?>" aria-controls="collapse-<?php echo esc_attr( $i ); ?>">
+									<button class="accordion-detail-opener <?php echo esc_attr( $collapsed ); ?>" type="button" data-bs-toggle="collapse" data-bs-target="#collapse-<?php echo esc_attr( $i ); ?>" aria-expanded="<?php echo esc_attr( $aria ); ?>" aria-controls="collapse-<?php echo esc_attr( $i ); ?>">
 										<?php the_sub_field( 'heading' ); ?>
 										<svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" height="40px" viewBox="0 -960 960 960" width="40px" fill="#000000">
 											<path
@@ -109,7 +109,7 @@ if ( function_exists( 'CallAPI' ) && $vin_number ) :
 							<?php
 							if ( $i == 1 ) :
 								?>
-								show<?php endif; ?>" aria-labelledby="heading-<?php echo $i; ?>" data-parent="#accordionDetail">
+								show<?php endif; ?>" aria-labelledby="heading-<?php echo $i; ?>" data-bs-parent="#accordionDetail">
 								<div class="card-body">
 									<ul class="options-list">
 										<?php

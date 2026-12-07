@@ -10,7 +10,7 @@
 ?>
 <ul class="anchor-list right-list">
 	<li>
-		<a href="#" onclick="jQuery('#copyLinkModal').modal('show');" data-toggle="tooltip" data-placement="top" title="Share this vehicle" aria-label="Share this vehicle">
+		<a href="#" onclick="jQuery('#copyLinkModal').modal('show');" data-bs-toggle="tooltip" data-bs-placement="top" title="Share this vehicle" aria-label="Share this vehicle">
 			<img src="<?php echo App\asset_url( 'images/icon-share-black.svg' ); ?>" alt="image description" />
 			<span class="decor-line" data-theme></span>
 		</a>

@@ -1,0 +1,40 @@
+.breadcrumbs {
+  @extend %listreset;
+  display: flex;
+  flex-wrap: wrap;
+  font-size: 12px;
+  line-height: 1.2;
+  font-weight: 500;
+  text-transform: capitalize;
+  padding-right: 5px;
+
+  li {
+    margin: 0 5px 5px 0;
+  }
+
+  a {
+    @include animate(background-color);
+    display: flex;
+    align-items: center;
+    padding: 5px 8px;
+    color: $black;
+    background-color: $gray-200;
+    border-radius: 2px;
+
+    &:hover {
+      background-color: $gray-300;
+      color: $black;
+    }
+
+    &::before {
+      content: '';
+      width: 6px;
+      height: 6px;
+      border: solid $black;
+      border-width: 1px 1px 0 0;
+      transform: rotate(-135deg) translateZ(0);
+      margin: 1px 2px 0 0;
+      flex-shrink: 0;
+    }
+  }
+}

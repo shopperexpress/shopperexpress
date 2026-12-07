@@ -57,13 +57,13 @@ $aria_label     = array( esc_html__( 'Go to', 'shopperexpress' ), esc_html( $tit
 					<dd><?php echo get_field( 'additioninfo', $post_id ); ?></dd>
 				</dl>
 			</a>
-			<a href="<?php echo get_permalink( $post_id ); ?>" class="btn btn-primary btn-custom btn-block"><?php esc_html_e( 'Offer Details', 'shopperexpress' ); ?></a>
+			<a href="<?php echo get_permalink( $post_id ); ?>" class="btn btn-primary btn-custom d-block w-100"><?php esc_html_e( 'Offer Details', 'shopperexpress' ); ?></a>
 			<?php
 			$buttontext = get_field( 'buttontext', $post_id );
 			$buttonurl  = get_field( 'buttonurl', $post_id );
 			if ( $buttontext && $buttonurl ) :
 				?>
-				<a href="<?php echo esc_url( $buttonurl ); ?>" target="_blank" class="btn btn-primary btn-custom btn-block"><?php echo $buttontext; ?></a>
+				<a href="<?php echo esc_url( $buttonurl ); ?>" target="_blank" class="btn btn-primary btn-custom d-block w-100"><?php echo $buttontext; ?></a>
 				<?php
 			endif;
 			$loged = ! empty( $args['loged'] ) ? $args['loged'] : '';

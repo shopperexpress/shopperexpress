@@ -1,0 +1,54 @@
+// -----------------------------------------------------------------------------
+// Theme variables that are not part of Bootstrap. Bootstrap overrides live in
+// vendors-extensions/_bootstrap.scss. Nothing here depends on Bootstrap, so this
+// file can be imported before it.
+// -----------------------------------------------------------------------------
+
+// Colors
+$text-color: #4d4d4d;
+$theme-color: #d71921;
+$dark-gray: #1a1a1a;
+
+// Landing page palette
+$lp-sky: #dff2fe;
+$lp-sky-950: #052f4a;
+$lp-green: #00a63e;
+
+$lp-gray-25: #fbfdfd;
+$lp-gray-100: #f1f5f9;
+$lp-gray-200: #e2e8f0;
+$lp-gray-300: #cad5e2;
+$lp-gray-500: #62748e;
+$lp-gray-600: #45556c;
+$lp-gray-700: #314158;
+$lp-gray-800: #1d293d;
+$lp-gray-950: #020618;
+$lp-dark: #0b1233;
+
+$lp-gradient-dark: linear-gradient(0deg, #01213c, #01213c), linear-gradient(99.1deg, #01213c 7.38%, #024a70 100%);
+
+$lp-radius-sm: 10px;
+$lp-radius: 16px;
+
+// Layout
+$base-min-width: 360px;
+
+// Theme-only breakpoints (viewport width each one starts at). sm/md/lg/xl/xxl
+// come from Bootstrap's $grid-breakpoints — use media-breakpoint-up/down/only/
+// between for those. These ones are used as plain media queries:
+//   @media (min-width: $bp-desktop-c) { ... }
+//   @media (max-width: $bp-desktop-c - 0.02px) { ... }
+// A value used only once is written inline instead of getting a variable here.
+$bp-sm-phone: 480px;
+$bp-compare: 718px; // compare-block bar
+$bp-desktop-c: 1024px;
+$bp-lp-hero-wide: 1400px; // lp-hero block
+$bp-wide: 1520px; // search-bar, footer
+$bp-header-wide: 1640px; // header
+$bp-extra-wide: 1800px; // card, logo-section block
+
+// This is the default html and body font-size for the base rem value.
+$rem-base: 16px;
+
+// Typography
+$font-family-roboto: 'Roboto', 'Helvetica Neue', Arial, sans-serif;

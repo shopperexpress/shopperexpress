@@ -13,7 +13,7 @@
     max-width: 717px !important;
     margin: 0 auto 50px;
 
-    @include media('>=tablet') {
+    @include media-breakpoint-up(md) {
       margin-bottom: 62px;
     }
   }

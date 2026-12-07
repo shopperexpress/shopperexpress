@@ -10,13 +10,13 @@
   background-color: #e4e4e4;
 
   .row {
-    @include media('>=tablet') {
+    @include media-breakpoint-up(md) {
       align-items: center;
     }
   }
 
   .video-block {
-    @include media('>=widescreen') {
+    @include media-breakpoint-up(xl) {
       max-width: 776px;
       margin: 0 28px 0 auto;
     }
@@ -27,7 +27,7 @@
     margin: 0 auto 30px;
     max-width: 506px;
 
-    @include media('>=tablet') {
+    @include media-breakpoint-up(md) {
       margin-bottom: 0;
     }
 
@@ -36,7 +36,7 @@
       width: 97.4%;
       margin: 0 auto 30px;
 
-      @include media('>=desktop') {
+      @include media-breakpoint-up(lg) {
         margin-bottom: 50px;
       }
     }
@@ -49,7 +49,7 @@
       line-height: 1.0714;
       letter-spacing: -0.8px;
 
-      @include media('>=desktop') {
+      @include media-breakpoint-up(lg) {
         padding: 15px 30px 22px;
       }
     }
@@ -61,7 +61,7 @@
       text-transform: capitalize;
       letter-spacing: -0.2px;
 
-      @include media('>=desktop') {
+      @include media-breakpoint-up(lg) {
         font-size: 22px;
       }
     }
@@ -71,7 +71,7 @@
       width: 60%;
       margin: 0 auto 25px;
 
-      @include media('>=desktop') {
+      @include media-breakpoint-up(lg) {
         margin-bottom: 44px;
       }
 

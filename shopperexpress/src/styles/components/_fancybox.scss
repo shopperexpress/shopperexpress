@@ -1,0 +1,191 @@
+// Fancybox specific styles
+
+.popup-holder {
+  position: relative;
+  overflow: hidden;
+  height: 0;
+}
+
+.fancybox__container {
+  // Backdrop
+  --fancybox-backdrop-bg: rgba(30, 30, 30, 0.9);
+
+  // Thumbnails: the panel is on the right, light grey, two columns (one column on small screens)
+  --f-thumb-width: 100px;
+  --f-thumb-height: 75px;
+  --f-thumb-selected-shadow: inset 0 0 0 6px #ff5268;
+  --f-scrollbar-track-bg: #fff;
+  --f-scrollbar-thumb-bg: #2a2a2a;
+
+  &.spin-360.evo {
+    .f-html {
+      width: 100%;
+      max-width: 1100px;
+      padding: 0;
+
+      // Close button inside the content, in its top right corner
+      .f-button.is-close-button {
+        --f-button-width: 44px;
+        --f-button-height: 44px;
+        --f-button-color: currentColor;
+        --f-button-hover-color: currentColor;
+        --f-button-bg: transparent;
+        --f-button-hover-bg: transparent;
+        // The thin close icon is a filled path, not a stroke
+        --f-button-svg-fill: currentColor;
+        --f-button-svg-stroke-width: 0;
+        top: 0;
+
+        @include media-breakpoint-up(md) {
+          --f-button-width: 50px;
+          --f-button-height: 50px;
+          --f-button-svg-width: 44px;
+          --f-button-svg-height: 44px;
+        }
+
+        svg {
+          width: 100%;
+          height: 100%;
+        }
+      }
+
+      .container {
+        padding: 0;
+        max-width: none;
+      }
+
+      .evo-slider-wrapp {
+        border-top: 0;
+        padding: 0;
+
+        .heading {
+          top: 0;
+          margin: 0;
+        }
+
+        .decor-icon {
+          display: inline-block;
+
+          @include media-breakpoint-down(md) {
+            width: 30px;
+            margin-bottom: -2px;
+          }
+        }
+
+        h3 {
+          @include media-breakpoint-down(md) {
+            font-size: 1rem;
+          }
+        }
+      }
+    }
+  }
+
+  &.spin-360 {
+    &.lesa {
+      .has-iframe .f-html {
+        @include media-breakpoint-up(lg) {
+          width: 1280px;
+          height: 720px;
+        }
+      }
+    }
+
+    .has-iframe .f-html {
+      background-color: transparent;
+    }
+
+    // Cross-shaped close button in the top right corner of the screen
+    &:not(.evo) .f-button.is-close-button {
+      --f-button-width: 44px;
+      --f-button-height: 44px;
+      position: fixed;
+      top: 0;
+      right: 0;
+      transform: rotate(45deg);
+      background-color: transparent;
+      opacity: 1;
+
+      &:hover {
+        &::before,
+        &::after {
+          background-color: var(--primary);
+        }
+      }
+
+      svg {
+        display: none;
+      }
+
+      &::before,
+      &::after {
+        @include animate(background-color);
+        content: '';
+        display: block;
+        position: absolute;
+        background-color: $white;
+      }
+
+      &::before {
+        width: 5px;
+        top: 0;
+        bottom: 0;
+        left: 50%;
+        transform: translateX(-50%);
+      }
+
+      &::after {
+        height: 5px;
+        left: 0;
+        right: 0;
+        top: 50%;
+        transform: translateY(-50%);
+      }
+    }
+  }
+
+  &.has-vertical-thumbs {
+    flex-direction: row;
+  }
+
+  .fancybox__thumbs.is-scrollable {
+    --f-thumbs-cols: 2;
+    --f-thumbs-gap: 4px;
+    --f-thumbs-padding-x: 2px;
+    --f-thumbs-padding-y: 2px;
+    --f-thumbs-viewport-padding-x: 2px;
+    --f-thumbs-viewport-padding-y: 0;
+    background: #ddd;
+
+    @media (max-width: 799px) {
+      --f-thumbs-cols: 1;
+    }
+  }
+
+  // Message about content that could not be loaded
+  --f-error-color: #444;
+  --f-error-bg: #fff;
+
+  .f-html.is-error {
+    width: 100%;
+    max-width: 400px;
+    padding: 40px;
+    font-size: 16px;
+    line-height: 20px;
+    text-align: left;
+  }
+
+  // Slides: images keep 44px from the top and the bottom, iframes 44px around, inline blocks 6px
+  .fancybox__slide {
+    --f-carousel-slide-padding: 44px 0;
+
+    &.has-html {
+      padding: 6px;
+    }
+
+    &.has-iframe {
+      --f-html-padding: 0;
+      padding: 44px;
+    }
+  }
+}

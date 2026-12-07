@@ -1,5 +1,7 @@
 import 'slick-carousel';
 
+import { getRangeValues } from './customRanges';
+
 export default function initSlickCarousel() {
   const win = jQuery(window);
   const activeClass = 'active';
@@ -24,7 +26,7 @@ export default function initSlickCarousel() {
     const thumbsSlider = holder.find('.detail-slider-nav');
     const autoplay = slider.data('autoplay') || false;
     const autoplaySpeed = slider.data('autoplay-speed') || 3000;
-    const range = holder.find('.range-box input');
+    const range = holder.find('.range-box [type="range"]');
     const navPrev = holder.find('.slider-nav-prev');
     const navNext = holder.find('.slider-nav-next');
     const sliderHolder = holder.find('.slider-nav-holder');
@@ -139,7 +141,7 @@ export default function initSlickCarousel() {
     }
 
     function onChange() {
-      const value = parseFloat(range.data('jcfInstance').values[0]);
+      const value = parseFloat(getRangeValues(range)[0]);
 
       sliderHolder.css({
         marginLeft: -(diffWidth / 100) * value,

@@ -1,5 +1,5 @@
 .drop-schedule-popup {
-  @include media('>=phone') {
+  @include media-breakpoint-up(sm) {
     position: relative;
     z-index: 5;
   }
@@ -28,7 +28,7 @@
   max-height: calc(100vh - 35px);
   overflow-y: auto;
 
-  @include media('>=phone') {
+  @include media-breakpoint-up(sm) {
     right: -11px;
     left: auto;
     width: 458px;
@@ -36,16 +36,16 @@
     padding: 35px 35px 6px;
   }
 
-  @include media('>=tablet') {
+  @include media-breakpoint-up(md) {
     top: calc(100% + 10px);
     right: -9px;
   }
 
-  @include media('>=desktop') {
+  @include media-breakpoint-up(lg) {
     right: -11px;
   }
 
-  .btn-close {
+  .btn-se-close {
     position: absolute;
     top: 8px;
     right: 8px;
@@ -65,7 +65,7 @@
       margin: 0;
       fill: $white;
 
-      @include media('>=desktop') {
+      @include media-breakpoint-up(lg) {
         width: 24px;
       }
     }

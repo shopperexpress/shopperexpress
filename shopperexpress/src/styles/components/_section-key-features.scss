@@ -5,7 +5,7 @@
   .heading {
     padding: 0 10px 10px;
 
-    @include media('>=tablet') {
+    @include media-breakpoint-up(md) {
       padding: 0 20px 16px;
     }
   }
@@ -16,11 +16,11 @@
   gap: 16px;
   grid-template-columns: repeat(2, 1fr);
 
-  @include media('>=tablet') {
+  @include media-breakpoint-up(md) {
     grid-template-columns: repeat(3, 1fr);
   }
 
-  @include media('>=desktop') {
+  @include media-breakpoint-up(lg) {
     grid-template-columns: repeat(5, 1fr);
   }
 

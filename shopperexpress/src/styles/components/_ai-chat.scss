@@ -27,7 +27,7 @@
     pointer-events: initial;
   }
 
-  @include media('>=tablet') {
+  @include media-breakpoint-up(md) {
     left: auto;
   }
 
@@ -64,7 +64,7 @@
     color: $white;
     flex-shrink: 0;
 
-    @include media('>=widescreen') {
+    @include media-breakpoint-up(xl) {
       @include size(40px);
     }
 
@@ -79,7 +79,7 @@
     svg {
       width: 24px;
 
-      @include media('>=desktop') {
+      @include media-breakpoint-up(lg) {
         width: 26px;
       }
     }
@@ -108,7 +108,7 @@
     height: auto;
     z-index: 5;
 
-    @include media('>=desktop') {
+    @include media-breakpoint-up(lg) {
       width: 60px;
     }
 
@@ -136,7 +136,7 @@
     width: 100%;
     border-left: 1px solid $gray-400;
 
-    @include media('>=tablet') {
+    @include media-breakpoint-up(md) {
       width: 500px;
     }
 
@@ -151,7 +151,7 @@
     position: relative;
     min-height: 50px;
 
-    @include media('>=desktop') {
+    @include media-breakpoint-up(lg) {
       padding-inline: 16px 70px;
     }
 
@@ -363,7 +363,7 @@
     border: 0;
     padding: 16px 16px 0;
 
-    .close {
+    .btn-close {
       position: relative;
       width: 30px;
       height: 30px;

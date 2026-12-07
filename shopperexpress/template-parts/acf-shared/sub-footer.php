@@ -62,7 +62,7 @@ $anchor         = $args['anchor'] ?? '';
 						</div>
 					<?php endforeach; ?>
 				<?php endif; ?>
-				<div class="col-md-4 col-xl-3 ml-xl-auto schedule-col">
+				<div class="col-md-4 col-xl-3 ms-xl-auto schedule-col">
 					<div class="schedule-wrapp">
 						<?php
 						if ( $schedule_title ) {

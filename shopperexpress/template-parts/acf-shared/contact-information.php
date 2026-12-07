@@ -104,7 +104,7 @@ $anchor           = $args['anchor'] ?? '';
 						</ul>
 					<?php endif; ?>
 				</div>
-				<div class="col-md-4 col-xl-3 ml-xl-auto schedule-col">
+				<div class="col-md-4 col-xl-3 ms-xl-auto schedule-col">
 					<div class="schedule-wrapp">
 						<?php if ( $heading_schedule ) : ?>
 							<h3><?php echo esc_html( $heading_schedule ); ?></h3>

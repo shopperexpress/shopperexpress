@@ -1,9 +1,11 @@
-import '../plugins/filteringItemsPlugin';
+import FilteringItems from '../plugins/filteringItemsPlugin';
 
 export default function initFiltering() {
-  jQuery('.dropdown-models').filteringItems({
-    items: '.slide, .drop-model-list > li',
-    filterHolder: '.drop-model-slider',
-    filterItems: 'a[data-filter]',
+  document.querySelectorAll('.dropdown-models').forEach((holder) => {
+    new FilteringItems(holder, {
+      items: '.slide, .drop-model-list > li',
+      filterHolder: '.drop-model-slider',
+      filterItems: 'a[data-filter]',
+    });
   });
 }

@@ -40,7 +40,7 @@
     text-align: left;
     position: relative;
 
-    @include media('>=desktop') {
+    @include media-breakpoint-up(lg) {
       font-size: 20px;
       padding-right: 70px;
     }
@@ -69,7 +69,7 @@
       width: 30px;
       height: auto;
 
-      @include media('>=desktop') {
+      @include media-breakpoint-up(lg) {
         width: 38px;
         right: 25px;
       }
@@ -96,11 +96,11 @@
     display: grid;
     gap: 16px;
 
-    @include media('>=phone') {
+    @include media-breakpoint-up(sm) {
       grid-template-columns: repeat(2, 1fr);
     }
 
-    @include media('>=desktop') {
+    @include media-breakpoint-up(lg) {
       grid-template-columns: repeat(3, 1fr);
     }
 

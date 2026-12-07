@@ -12,7 +12,7 @@
     line-height: 1.4;
     padding: 50px 0;
 
-    @include media('>=tablet') {
+    @include media-breakpoint-up(md) {
       padding: 75px 0;
     }
   }
@@ -39,7 +39,7 @@
   // }
 
   .by {
-    @include media('>=phone') {
+    @include media-breakpoint-up(sm) {
       text-align: right;
     }
 
@@ -77,7 +77,7 @@
     display: block;
     margin: 0 auto 30px;
 
-    @include media('>=phone') {
+    @include media-breakpoint-up(sm) {
       margin: 0 0 18px;
     }
 
@@ -97,11 +97,11 @@
     padding-top: 8px;
     padding-bottom: 10px;
 
-    @include media('>=phone') {
+    @include media-breakpoint-up(sm) {
       text-align: left;
     }
 
-    @include media('>=desktop') {
+    @include media-breakpoint-up(lg) {
       padding-left: 28px;
       padding-bottom: 0;
     }
@@ -110,61 +110,61 @@
   .search-bar-container {
     padding: 0 0 30px;
 
-    @include media('>=tablet') {
+    @include media-breakpoint-up(md) {
       padding: 30px 0 0;
       max-width: 658px;
       margin: 0 auto;
     }
 
-    @include media('>=desktop') {
+    @include media-breakpoint-up(lg) {
       padding: 0;
     }
 
     .btn-list {
-      @include media('>=desktop', '<1480px') {
+      @include media-breakpoint-between(lg, xxl) {
         margin: 0 -6px;
       }
 
       li {
-        @include media('>=desktop', '<1480px') {
+        @include media-breakpoint-between(lg, xxl) {
           padding: 4px 6px;
         }
       }
 
       .btn-custom {
-        @include media('>=desktop') {
+        @include media-breakpoint-up(lg) {
           font-size: 10px;
           padding: 8px 10px;
         }
 
-        @include media('>=widescreen') {
+        @include media-breakpoint-up(xl) {
           font-size: 12px;
         }
 
-        @include media('>=1480px') {
+        @include media-breakpoint-up(xxl) {
           padding: 10px 15px;
         }
 
         .icon {
-          @include media('>=desktop', '<1480px') {
+          @include media-breakpoint-between(lg, xxl) {
             @include size(24px);
           }
         }
 
         .link-title {
-          @include media('>=desktop') {
+          @include media-breakpoint-up(lg) {
             font-size: 12px;
           }
 
-          @include media('>=widescreen') {
+          @include media-breakpoint-up(xl) {
             font-size: 15px;
           }
 
-          @include media('>=1480px') {
+          @include media-breakpoint-up(xxl) {
             font-size: 17px;
           }
 
-          @include media('>=1520px') {
+          @media (min-width: $bp-wide) {
             font-size: 19px;
           }
         }
@@ -175,29 +175,29 @@
   .search-bar {
     .search-bar-form {
       .icon {
-        @include media('>=desktop', '<1480px') {
+        @include media-breakpoint-between(lg, xxl) {
           @include size(20px);
           left: 18px;
         }
 
         svg {
-          @include media('>=desktop', '<1480px') {
+          @include media-breakpoint-between(lg, xxl) {
             @include size(14px);
           }
         }
       }
 
       .form-control {
-        @include media('>=desktop') {
+        @include media-breakpoint-up(lg) {
           font-size: 14px;
           padding-left: 50px;
         }
 
-        @include media('>=widescreen') {
+        @include media-breakpoint-up(xl) {
           font-size: 18px;
         }
 
-        @include media('>=1480px') {
+        @include media-breakpoint-up(xxl) {
           padding-left: 63px;
           font-size: 20px;
         }
@@ -206,7 +206,7 @@
 
     .search-row {
       .ajax-drop {
-        @include media('>=desktop', '<widescreen') {
+        @include media-breakpoint-only(lg) {
           font-size: 14px;
         }
       }
@@ -222,7 +222,7 @@
     .search-buttons-holder {
       padding: 10px 0 0;
 
-      @include media('>=desktop', '<widescreen') {
+      @include media-breakpoint-only(lg) {
         font-size: 14px;
       }
     }
@@ -248,7 +248,7 @@
   text-align: center;
   padding-bottom: 5px;
 
-  @include media('>=phone') {
+  @include media-breakpoint-up(sm) {
     text-align: left;
     padding-bottom: 0;
   }
@@ -261,7 +261,7 @@
     text-transform: uppercase;
     font-style: normal;
 
-    @include media('>=phone') {
+    @include media-breakpoint-up(sm) {
       padding-bottom: 20px;
     }
   }
@@ -288,14 +288,14 @@
   justify-content: center;
   align-items: center;
 
-  @include media('>=phone') {
+  @include media-breakpoint-up(sm) {
     justify-content: flex-start;
   }
 
   li {
     margin: 0 6px 10px;
 
-    @include media('>=phone') {
+    @include media-breakpoint-up(sm) {
       margin: 0 12px 10px 0;
     }
   }

@@ -70,7 +70,7 @@
     line-height: 1;
     font-variant-numeric: tabular-nums;
 
-    @include media('>=tablet') {
+    @include media-breakpoint-up(md) {
       font-size: 36px;
     }
   }

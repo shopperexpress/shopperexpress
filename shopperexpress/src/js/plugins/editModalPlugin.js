@@ -197,7 +197,7 @@ export default class EditModal {
 
     if (tabPane && !tabPane.classList.contains('active')) {
       const tabId = tabPane.getAttribute('id');
-      const tabTrigger = this.holder.querySelector(`[data-toggle="tab"][data-target="#${tabId}"]`);
+      const tabTrigger = this.holder.querySelector(`[data-bs-toggle="tab"][data-bs-target="#${tabId}"]`);
 
       if (tabTrigger) {
         const tab = new bootstrap.Tab(tabTrigger);

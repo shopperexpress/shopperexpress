@@ -1,31 +1,35 @@
 // checked classes when element active
 export default function initFieldsSwitcher() {
-  const holder = jQuery('.form-offer');
+  const checkedClass = 'input-checked';
 
-  holder.each(function () {
-    const checkedClass = 'input-checked';
-    const buttons = holder.find('[data-name]');
-    const fields = holder.find('[data-field]');
-
-    buttons.each(function () {
-      const button = jQuery(this);
-
-      if (button.is(':checked')) {
-        refreshState(button);
-      }
-    });
-
-    buttons.on('click', function () {
-      refreshState(jQuery(this));
-    });
+  document.querySelectorAll('.form-offer').forEach((holder) => {
+    const buttons = holder.querySelectorAll('[data-name]');
+    const fields = holder.querySelectorAll('[data-field]');
 
     function refreshState(button) {
-      fields.hide().val('');
-      buttons.parent().removeClass(checkedClass);
+      fields.forEach((field) => {
+        field.style.display = 'none';
 
-      jQuery('[data-field="' + button.data('name') + '"]').show();
+        if ('value' in field) {
+          field.value = '';
+        }
+      });
 
-      button.parent().addClass(checkedClass);
+      buttons.forEach((item) => item.parentElement.classList.remove(checkedClass));
+
+      holder.querySelectorAll(`[data-field="${button.dataset.name}"]`).forEach((field) => {
+        field.style.display = '';
+      });
+
+      button.parentElement.classList.add(checkedClass);
     }
+
+    buttons.forEach((button) => {
+      if (button.checked) {
+        refreshState(button);
+      }
+
+      button.addEventListener('click', () => refreshState(button));
+    });
   });
 }

@@ -28,7 +28,7 @@ while ( have_posts() ) :
 								<li><a href="<?php echo esc_url( get_post_type_archive_link( $post_type ) ); ?>"><?php _e( 'All Offers', 'shopperexpress' ); ?></a></li>
 							</ol>
 							<?php if ( $dept || $type ) : ?>
-								<ul class="code-list text-right text-capitalize list-unstyled">
+								<ul class="code-list text-end text-capitalize list-unstyled">
 									<?php if ( $dept ) : ?>
 										<li><?php echo $dept; ?></li>
 										<?php
@@ -90,7 +90,7 @@ while ( have_posts() ) :
 								$buttonurl  = get_sub_field( 'buttonurl' );
 								if ( $buttontext && $buttonurl ) :
 									?>
-									<a href="<?php echo esc_url( $buttonurl ); ?>" class="btn btn-primary btn-custom btn-block"><?php echo $buttontext; ?></a>
+									<a href="<?php echo esc_url( $buttonurl ); ?>" class="btn btn-primary btn-custom d-block w-100"><?php echo $buttontext; ?></a>
 									<?php
 								endif;
 							endwhile;
@@ -100,14 +100,14 @@ while ( have_posts() ) :
 						$buttonurl  = get_field( 'buttonurl' );
 						if ( $buttontext && $buttonurl ) :
 							?>
-							<a href="<?php echo esc_url( $buttonurl ); ?>" class="btn btn-primary btn-custom btn-block"><?php echo $buttontext; ?></a>
+							<a href="<?php echo esc_url( $buttonurl ); ?>" class="btn btn-primary btn-custom d-block w-100"><?php echo $buttontext; ?></a>
 						<?php endif; ?>
 						<?php
 						$print_button_title = get_field( 'print_button_title', 'option' ) ? get_field( 'print_button_title', 'option' ) : esc_html__( 'Print Special', 'shopperexpress' );
 						$email_button_title = get_field( 'email_button_title', 'option' ) ? get_field( 'email_button_title', 'option' ) : esc_html__( 'Send to Email', 'shopperexpress' );
 						?>
-						<a href="javascript:window.print()" class="btn btn-primary btn-custom btn-block"><?php echo esc_html( $print_button_title ); ?></a>
-						<a class="btn btn-primary btn-custom btn-block" href="#" data-toggle="modal" data-target="#sendtoemail"><?php echo esc_html( $email_button_title ); ?></a>
+						<a href="javascript:window.print()" class="btn btn-primary btn-custom d-block w-100"><?php echo esc_html( $print_button_title ); ?></a>
+						<a class="btn btn-primary btn-custom d-block w-100" href="#" data-bs-toggle="modal" data-bs-target="#sendtoemail"><?php echo esc_html( $email_button_title ); ?></a>
 						<div class="info-block info-block--top">
 							<?php
 							$loged = ! empty( $args['loged'] ) ? $args['loged'] : '';

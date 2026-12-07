@@ -2352,8 +2352,12 @@ class JSON_LD implements Theme_Component {
 						'url'           => esc_url( $item['link'] ),
 					);
 
-					if ( ! empty( $item['price'] ) || 0 == $item['price'] ) {
-						$offer['price'] = (string) $item['price'];
+					$wp_osub_key = 'used-listings' === $post_type ? 'srp_item_offers_sub_used_listings' : 'srp_item_offers_sub_listings';
+					$wp_osub     = self::is_builder_mode() ? ( self::get_config()[ $wp_osub_key ] ?? array() ) : array();
+					$wp_price_k  = sanitize_text_field( $wp_osub['price_key'] ?? $wp_osub['price_api'] ?? 'price' ) ?: 'price';
+					$wp_price    = $item[ $wp_price_k ] ?? ( $item['price'] ?? '' );
+					if ( ! empty( $wp_price ) || 0 == $wp_price ) {
+						$offer['price'] = self::adjust_price( $wp_price, $wp_osub );
 					}
 
 					if ( ! empty( $item['dealer_name'] ) ) {
