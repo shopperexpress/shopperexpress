@@ -12,11 +12,11 @@
   #main {
     padding-top: 35px;
 
-    @include media('>=tablet') {
+    @include media-breakpoint-up(md) {
       padding-top: 32px;
     }
 
-    @include media('>=desktop') {
+    @include media-breakpoint-up(lg) {
       padding-top: 36px;
     }
   }
@@ -30,11 +30,11 @@
   }
 
   .location-logos {
-    @include media('>=desktop') {
+    @include media-breakpoint-up(lg) {
       margin: 0 -5px;
     }
 
-    @include media('>=xxl') {
+    @include media-breakpoint-up(xxl) {
       margin: 0 -12px !important;
     }
   }

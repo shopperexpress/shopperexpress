@@ -1,13 +1,14 @@
 $vertical-rhythm: 1.2em !default;
-$btn-background: var(--primary);
-$btn-color: #fff !default;
+// Prefixed so they don't collide with Bootstrap 5's $btn-color.
+$wp-btn-background: var(--primary);
+$wp-btn-color: #fff;
 
 #main {
   @extend %clearfix;
 }
 
 #content {
-  @include media('>=desktop') {
+  @include media-breakpoint-up(lg) {
     float: left;
     width: 70%;
     padding-right: 30px;
@@ -24,20 +25,20 @@ $btn-color: #fff !default;
 #sidebar {
   padding: 40px 0;
 
-  @include media('>=desktop') {
+  @include media-breakpoint-up(lg) {
     padding: 100px 0;
   }
 }
 
 #sidebar {
-  @include media('>=desktop') {
+  @include media-breakpoint-up(lg) {
     float: right;
     width: 30%;
   }
 }
 
 #content {
-  @include media('>=desktop') {
+  @include media-breakpoint-up(lg) {
     padding-right: 50px;
   }
 }
@@ -240,7 +241,7 @@ textarea {
   .commentlist-item {
     padding: 0;
 
-    @include media('>=tablet') {
+    @include media-breakpoint-up(md) {
       padding: 0 0 0 2em;
     }
   }
@@ -285,7 +286,7 @@ textarea {
     vertical-align: middle;
     padding: 0 0.4em;
 
-    @include media('<tablet') {
+    @include media-breakpoint-down(md) {
       padding: 0;
     }
   }
@@ -296,12 +297,12 @@ textarea {
     display: inline-block;
     vertical-align: middle;
     max-width: 50%;
-    background: $btn-background;
-    color: $btn-color;
+    background: $wp-btn-background;
+    color: $wp-btn-color;
     padding: 0.4em;
     text-decoration: none;
 
-    @include media('<tablet') {
+    @include media-breakpoint-down(md) {
       padding: 0.2em;
     }
 
@@ -328,7 +329,7 @@ textarea {
     vertical-align: middle;
     max-width: 49%;
     background: var(--primary);
-    color: $btn-color;
+    color: $wp-btn-color;
     text-decoration: none;
 
     &:hover {
@@ -341,7 +342,7 @@ textarea {
       padding: 0.4em;
       display: block;
 
-      @include media('<tablet') {
+      @include media-breakpoint-down(md) {
         padding: 0.2em;
       }
     }
@@ -450,68 +451,6 @@ img.emoji {
       vertical-align: middle;
       width: 2rem;
       height: auto;
-    }
-  }
-}
-
-.wpforms-form {
-  .jcf-select {
-    display: block !important;
-    width: 100%;
-    border-radius: 0;
-    background-color: $white;
-    border: 1px solid $gray-500;
-    height: 42px;
-    font-size: 0.875rem;
-    color: $black;
-    font-weight: 500;
-    position: relative;
-
-    @include media('>=tablet') {
-      height: 50px;
-      font-size: 0.9375rem;
-    }
-
-    &.jcf-drop-active {
-      border-color: $black;
-      box-shadow: none;
-
-      .jcf-select-opener {
-        &::before {
-          transform: scaleY(-1);
-        }
-      }
-    }
-
-    .jcf-select-text {
-      margin: 10px 35px 10px 14px;
-      font-size: 0.875rem;
-
-      @include media('>=tablet') {
-        margin-block: 13px;
-        font-size: 0.9375rem;
-      }
-    }
-
-    .jcf-select-opener {
-      &::before {
-        background-position: 0 50%;
-      }
-    }
-  }
-}
-
-.jcf-select-drop.jcf-select-wpforms-field-large {
-  .jcf-list {
-    font-size: 15px;
-    line-height: 1.2;
-
-    .jcf-option {
-      padding: 10px 14px;
-    }
-
-    .jcf-option-placeholder {
-      display: none !important;
     }
   }
 }

@@ -1,0 +1,467 @@
+@use 'sass:color';
+
+.aside {
+  @include animate(margin left, 0.3s, linear);
+  position: fixed;
+  top: 89px;
+  left: -270px;
+  bottom: 0;
+  z-index: 100;
+  background-color: $white;
+  width: 270px;
+  padding: 20px 15px 40px;
+  max-height: calc(100vh - 89px);
+  overflow-y: auto;
+  border-right: 1px solid $gray-300;
+  border-top: 1px solid $gray-300;
+
+  @include media-breakpoint-up(md) {
+    top: 87px;
+    max-height: calc(100vh - 87px);
+  }
+
+  @include media-breakpoint-up(lg) {
+    top: 91px;
+    max-height: calc(100vh - 91px);
+  }
+
+  @include media-breakpoint-up(xl) {
+    flex-shrink: 0;
+    position: static;
+    top: auto;
+    bottom: auto;
+    left: auto;
+    z-index: 1;
+    border: 0;
+    max-height: none;
+    overflow-y: visible;
+    margin-left: 0;
+    padding-top: 25px;
+    border-top: 0;
+  }
+
+  .filter-active & {
+    @include media-breakpoint-down(xl) {
+      left: 0;
+    }
+  }
+
+  .sticky-search & {
+    top: 155px;
+    max-height: calc(100vh - 139px);
+
+    @include media-breakpoint-up(md) {
+      top: 153px;
+      max-height: calc(100vh - 153px);
+    }
+
+    @include media-breakpoint-up(lg) {
+      top: 157px;
+      max-height: calc(100vh - 157px);
+    }
+
+    @include media-breakpoint-up(xl) {
+      max-height: none;
+      overflow-y: visible;
+    }
+  }
+
+  .nav-active & {
+    @include media-breakpoint-up(xxl) {
+      margin-left: -270px;
+    }
+  }
+}
+
+.filter-opener {
+  @include animate(color background-color left, 0.3s, linear);
+  @include size(90px, 46px);
+  position: fixed;
+  top: 105px;
+  left: 0;
+  z-index: 97;
+  background-color: $white;
+  border: 1px solid var(--primary);
+  color: var(--primary);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-left: -1px;
+
+  @include media-breakpoint-up(md) {
+    top: 140px;
+  }
+
+  @include media-breakpoint-up(xl) {
+    display: none !important;
+  }
+
+  &:focus {
+    outline: none;
+  }
+
+  .sticky-search & {
+    @include animate(color background-color, 0.3s, linear);
+
+    left: 10px !important;
+    top: 99px;
+    border-radius: 0;
+    margin-left: 0;
+    z-index: 101;
+
+    @include media-breakpoint-up(md) {
+      // @include size(46px);
+      top: 97px;
+      left: 15px !important;
+    }
+
+    @include media-breakpoint-up(lg) {
+      top: 101px;
+    }
+  }
+
+  .filter-active & {
+    left: 270px;
+    background-color: var(--primary);
+    color: $white;
+    margin-left: 0;
+
+    svg {
+      fill: $white;
+    }
+
+    span {
+      color: $white;
+    }
+  }
+
+  &:hover {
+    background-color: var(--primary);
+    color: $white;
+
+    span {
+      color: $white;
+    }
+
+    svg {
+      fill: $white;
+    }
+  }
+
+  &.active {
+    opacity: 1;
+    visibility: visible;
+  }
+
+  span {
+    @include animate(color);
+    color: $black;
+    font-weight: 500;
+  }
+
+  svg {
+    width: 24px;
+    height: auto;
+    fill: var(--primary);
+    margin-right: 5px;
+  }
+
+  i {
+    // font-size: 20px;
+    margin-right: 5px;
+  }
+}
+
+.offer-categories {
+  @extend %listreset;
+  display: flex;
+  flex-direction: column;
+  margin: 0 -15px 30px;
+  padding: 0 15px 20px;
+  border-bottom: 1px solid $gray-400;
+
+  li {
+    &.active {
+      .btn {
+        background-color: var(--primary);
+        color: $white;
+      }
+    }
+  }
+
+  li + li {
+    margin-top: 10px;
+  }
+
+  .btn {
+    background-color: $gray-200;
+    border-color: $gray-200;
+    text-transform: uppercase;
+    color: $black;
+    font-size: 16px;
+    line-height: 1;
+    padding: 10px;
+    font-weight: 700;
+
+    &:hover {
+      background-color: var(--primary);
+      color: $white;
+    }
+
+    &:active {
+      background-color: var(--primary);
+      color: $white;
+    }
+  }
+}
+
+.filter-result {
+  margin: 0 -15px 16px;
+  padding: 0 15px 16px;
+  border-bottom: 1px solid $gray-400;
+
+  .result-detail {
+    font-size: 13px;
+    font-weight: 500;
+    display: block;
+    margin-bottom: 10px;
+  }
+
+  strong {
+    font-weight: 700;
+  }
+
+  .btn.btn-secondary {
+    background-color: $gray-200;
+    border-color: $gray-200;
+    text-transform: uppercase;
+    color: $black;
+    font-size: 16px;
+    line-height: 1;
+    padding: 10px 15px;
+    font-weight: 700;
+
+    &:hover {
+      background-color: color.adjust($gray-200, $lightness: -10%);
+      border-color: color.adjust($gray-200, $lightness: -10%);
+    }
+
+    &:active {
+      background-color: color.adjust($gray-200, $lightness: -15%);
+      border-color: color.adjust($gray-200, $lightness: -15%);
+      color: $black;
+    }
+  }
+}
+
+.filter-list {
+  margin: 0 -5px;
+  display: flex;
+  flex-wrap: wrap;
+
+  li {
+    padding: 0 5px 10px;
+    width: 50%;
+  }
+
+  a {
+    @include animate(box-shadow background-color color);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+    text-transform: capitalize;
+    background-color: $gray-200;
+    padding: 5px;
+    color: $black;
+    font-weight: 500;
+    font-size: 14px;
+    line-height: 1.2;
+    min-height: 100px;
+
+    &:hover {
+      box-shadow: 0 3px 7px -4px rgba($black, 0.5);
+    }
+
+    &.active {
+      background-color: var(--primary);
+      box-shadow: 0 3px 7px -4px rgba($black, 0.5);
+      color: $white;
+
+      svg {
+        fill: $white;
+      }
+    }
+
+    svg {
+      @include animate(fill);
+      display: block;
+      width: 24px;
+      height: 24px;
+      margin-bottom: 5px;
+      fill: $black;
+    }
+  }
+}
+
+.filter-row {
+  display: flex;
+  align-items: stretch;
+  justify-content: space-between;
+  padding: 0 0 15px;
+
+  @include media-breakpoint-up(md) {
+    padding: 0 0 11px 4px;
+  }
+
+  &.range-row {
+    flex-wrap: wrap;
+    padding-left: 0;
+    padding-bottom: 20px;
+  }
+}
+
+.range-box {
+  width: 100%;
+  padding-top: 3px;
+  position: relative;
+
+  .value-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    padding-top: 6px;
+    position: relative;
+  }
+
+  .sep {
+    width: 10px;
+    height: 3px;
+    background-color: $gray-600;
+  }
+
+  .range-error {
+    width: 100%;
+    flex-shrink: 0;
+    padding-top: 5px;
+    color: #f00;
+    font-size: 13px;
+    font-weight: 500;
+    font-family: $font-family-roboto;
+  }
+
+  .range-input {
+    text-align: center;
+    font-size: 12px;
+    line-height: 1;
+    width: calc(50% - 16px);
+    padding: 5px;
+  }
+
+  .range-value {
+    display: block;
+    font-weight: 400;
+    color: #323232;
+
+    &.value-min {
+      padding-right: 5px;
+    }
+
+    &.value-max {
+      padding-left: 5px;
+    }
+  }
+}
+
+.range-slider {
+  display: inline-block;
+  min-width: 200px;
+  width: 100%;
+  margin: 0;
+
+  .noUi-target {
+    height: 2px;
+    margin: 15px 0;
+    border: 0;
+    border-radius: 0;
+    background-color: $gray-400;
+    box-shadow: none;
+
+    &[disabled] {
+      opacity: 0.3;
+    }
+  }
+
+  // handles are placed by their left edge, the base is shorter by the handle width
+  .noUi-base {
+    width: auto;
+    margin-right: 30px;
+  }
+
+  .noUi-connects {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: calc(100% + 30px);
+    height: 2px;
+    border-radius: 0;
+  }
+
+  .noUi-connect {
+    background-color: #333;
+  }
+
+  .noUi-handle {
+    @include animate(background-color);
+    cursor: pointer;
+    width: 30px;
+    height: 30px;
+    right: -30px;
+    top: -14px;
+    border-radius: 0;
+    background-color: $white;
+    border: 1px solid $gray-600;
+    box-shadow: none;
+
+    &:focus {
+      outline: none;
+      border-color: var(--primary);
+    }
+
+    &:hover {
+      background-color: var(--primary);
+      border-color: var(--primary);
+
+      &::before {
+        border-color: $white;
+      }
+
+      &::after {
+        background-color: $white;
+      }
+    }
+
+    &::after,
+    &::before {
+      @include animate(background-color border-color);
+      content: '';
+      height: 17px;
+      width: 15px;
+      border: solid $gray-600;
+      border-width: 0 1px;
+      background: none;
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+    }
+
+    &::after {
+      width: 1px;
+      background-color: $gray-600;
+      border: 0;
+    }
+  }
+}

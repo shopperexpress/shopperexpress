@@ -7,7 +7,7 @@
 .section-html {
   padding: 50px 0;
 
-  @include media('>=tablet') {
+  @include media-breakpoint-up(md) {
     padding: 67px 0 55px;
   }
 
@@ -23,7 +23,7 @@
     .container {
       max-width: 1744px;
 
-      @include media('>=desktop') {
+      @include media-breakpoint-up(lg) {
         padding-left: 12px;
       }
     }
@@ -50,7 +50,7 @@
   }
 
   &.eco-banner {
-    @include media('>=tablet') {
+    @include media-breakpoint-up(md) {
       padding: 18px 0 55px;
     }
 
@@ -62,7 +62,7 @@
 
 .section-html {
   .for-mobile {
-    @include media('>=tablet') {
+    @include media-breakpoint-up(md) {
       display: none !important;
     }
 
@@ -72,11 +72,11 @@
   }
 
   .for-tablet {
-    @include media('<tablet') {
+    @include media-breakpoint-down(md) {
       display: none !important;
     }
 
-    @include media('>=desktop') {
+    @include media-breakpoint-up(lg) {
       display: none !important;
     }
 
@@ -86,7 +86,7 @@
   }
 
   .for-desktop {
-    @include media('<desktop') {
+    @include media-breakpoint-down(lg) {
       display: none !important;
     }
 

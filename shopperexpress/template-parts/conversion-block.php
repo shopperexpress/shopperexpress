@@ -140,7 +140,7 @@ if ( have_rows( $location . 'buttons_conversion', 'options' ) ) :
 									?>
 									<a
 										<?php if ( $button_type == 'form' ) : ?>
-										data-target="#buttonModal" data-post="<?php echo $identifier; ?>" data-toggle="modal" data-form="<?php echo $form_id; ?>"
+										data-bs-target="#buttonModal" data-post="<?php echo $identifier; ?>" data-bs-toggle="modal" data-form="<?php echo $form_id; ?>"
 										<?php endif; ?>
 										<?php
 										echo $url_1;
@@ -168,7 +168,7 @@ if ( have_rows( $location . 'buttons_conversion', 'options' ) ) :
 									?>
 									<a
 										<?php if ( $button_type == 'form' ) : ?>
-										data-target="#buttonModal" data-post="<?php echo $identifier; ?>" data-toggle="modal" data-form="<?php echo $form_id; ?>"
+										data-bs-target="#buttonModal" data-post="<?php echo $identifier; ?>" data-bs-toggle="modal" data-form="<?php echo $form_id; ?>"
 										<?php endif; ?>
 										<?php
 										echo $url_2;
@@ -193,7 +193,7 @@ if ( have_rows( $location . 'buttons_conversion', 'options' ) ) :
 									?>
 									<a
 										<?php if ( $button_type == 'form' ) : ?>
-										data-target="#buttonModal" data-post="<?php echo $identifier; ?>" data-toggle="modal" data-form="<?php echo $form_id; ?>"
+										data-bs-target="#buttonModal" data-post="<?php echo $identifier; ?>" data-bs-toggle="modal" data-form="<?php echo $form_id; ?>"
 										<?php endif; ?>
 										<?php
 										echo $url;

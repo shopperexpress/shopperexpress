@@ -65,7 +65,7 @@
     color: $black !important;
     margin-bottom: .5rem !important;
 
-    @include media('>=desktop') {
+    @include media-breakpoint-up(lg) {
       font-size: 32px !important;
     }
   }
@@ -133,22 +133,22 @@
   gap: 24px;
   position: relative;
 
-  @include media('>=tablet') {
+  @include media-breakpoint-up(md) {
     grid-template-columns: repeat(2, 1fr);
   }
 
-  @include media('>=desktop') {
+  @include media-breakpoint-up(lg) {
     grid-template-columns: repeat(3, 1fr);
   }
 
   &--cols-4 {
-    @include media('>=desktop') {
+    @include media-breakpoint-up(lg) {
       grid-template-columns: repeat(4, 1fr);
     }
   }
 
   &--cols-5 {
-    @include media('>=desktop') {
+    @include media-breakpoint-up(lg) {
       grid-template-columns: repeat(5, 1fr);
     }
 
@@ -343,13 +343,13 @@
     overflow: hidden;
     clip-path: inset(0 round 16px);
 
-    @include media('>=tablet') {
+    @include media-breakpoint-up(md) {
       flex-direction: row;
       max-height: 650px;
     }
   }
 
-  .close {
+  .btn-close {
     @include animate(color);
     position: absolute;
     top: 12px;
@@ -377,7 +377,7 @@
   &__media {
     width: 100%;
 
-    @include media('>=tablet') {
+    @include media-breakpoint-up(md) {
       width: 50%;
       flex-shrink: 0;
     }
@@ -391,7 +391,7 @@
   }
 
   &__body {
-    @include media('>=tablet') {
+    @include media-breakpoint-up(md) {
       flex-grow: 1;
     }
   }

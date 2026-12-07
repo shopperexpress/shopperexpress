@@ -1,19 +1,17 @@
 // initialize sticky class
 export default function initStickyClass() {
-  const win = jQuery(window);
-  const page = jQuery('body');
-  const searchPanel = page.find('.sticky-wrap-sticky-panel');
+  const page = document.body;
+  const searchPanel = page.querySelector('.sticky-wrap-sticky-panel');
   const activeClass = 'sticky-search';
   const fixedClass = 'fixed-position';
 
   function scrollHandler() {
-    if (searchPanel.hasClass(fixedClass)) {
-      page.addClass(activeClass);
-    } else {
-      page.removeClass(activeClass);
-    }
+    page.classList.toggle(activeClass, Boolean(searchPanel?.classList.contains(fixedClass)));
   }
 
   scrollHandler();
-  win.on('load resize orientationchange scroll', scrollHandler);
+
+  ['load', 'resize', 'orientationchange', 'scroll'].forEach((eventName) => {
+    window.addEventListener(eventName, scrollHandler, { passive: true });
+  });
 }

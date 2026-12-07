@@ -1,5 +1,6 @@
-import '@fancyapps/fancybox';
-import './responsiveHelperPlugin';
+import { Fancybox } from '@fancyapps/ui/dist/fancybox/';
+import { closeSmallButtonTpl, fancyboxOptions } from '../components/fancybox';
+import '../utils/responsiveHelper';
 
 /*
  * SpinPopup module
@@ -32,23 +33,21 @@ export default class SpinPopup {
   }
 
   bindEvents() {
-    this.btnSpin.fancybox({
-      parentEl: 'body',
-      margin: [50, 0],
-      backFocus: false,
-      iframe: {
-        tpl: '<iframe id="fancybox-frame{rnd}" name="fancybox-frame{rnd}" class="fancybox-iframe" allow="autoplay; fullscreen" src=""></iframe>',
-        preload: false,
-      },
-      beforeShow: () => {
-        jQuery('.fancybox-container').addClass(`spin-360 ${this.additionalClass}`);
-      },
-      afterShow: function () {
-        // Trigger window resize for update iframes
-        setTimeout(() => {
-          jQuery(window).trigger('resize');
-        }, 200);
-      },
+    this.btnSpin.on('click', (event) => {
+      event.preventDefault();
+
+      Fancybox.fromNodes(this.btnSpin.get(), {
+        ...fancyboxOptions,
+        mainClass: `spin-360 ${this.additionalClass}`.trim(),
+        ...(this.additionalClass === 'evo' ? { closeButtonTpl: closeSmallButtonTpl } : {}),
+        on: {
+          ...fancyboxOptions.on,
+          ready: () => {
+            // Trigger window resize for update iframes
+            setTimeout(() => window.dispatchEvent(new Event('resize')), 200);
+          },
+        },
+      });
     });
   }
 

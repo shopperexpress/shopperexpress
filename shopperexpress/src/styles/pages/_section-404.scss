@@ -8,11 +8,11 @@
   }
 
   .location-logos {
-    @include media('>=desktop') {
+    @include media-breakpoint-up(lg) {
       margin: 0 -5px;
     }
 
-    @include media('>=xxl') {
+    @include media-breakpoint-up(xxl) {
       margin: 0 -12px !important;
     }
   }

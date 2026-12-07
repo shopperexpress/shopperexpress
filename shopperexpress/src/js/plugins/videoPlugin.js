@@ -8,7 +8,7 @@ import $ from 'jquery';
         containerClass: 'js-video',
         btnPlay: '.btn-play',
         btnPause: '.btn-pause',
-        popupBtnClose: '<a href="#" class="close"></a>',
+        popupBtnClose: '<a href="#" class="btn-close"></a>',
         loadedClass: 'video-loaded',
         playingClass: 'playing',
         pausedClass: 'paused',

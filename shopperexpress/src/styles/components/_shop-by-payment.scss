@@ -7,7 +7,7 @@ $sbp-gray: #999;
   font-family: $font-family-sans-serif;
   padding: 15px 8px;
 
-  @include media('>=tablet') {
+  @include media-breakpoint-up(md) {
     padding: 25px 15px 30px;
   }
 
@@ -51,7 +51,7 @@ $sbp-gray: #999;
     max-width: 2000px;
     margin: 0 auto;
 
-    @include media('>=desktop') {
+    @include media-breakpoint-up(lg) {
       border-radius: 10px;
     }
   }
@@ -64,7 +64,7 @@ $sbp-gray: #999;
     flex-direction: column;
     align-items: flex-start;
 
-    @include media('>=tablet') {
+    @include media-breakpoint-up(md) {
       flex-direction: row;
       align-items: center;
       justify-content: space-between;
@@ -79,7 +79,7 @@ $sbp-gray: #999;
       justify-content: space-between;
       padding-bottom: 10px;
 
-      @include media('>=tablet') {
+      @include media-breakpoint-up(md) {
         padding-right: 15px;
         padding-bottom: 0;
       }
@@ -110,7 +110,7 @@ $sbp-gray: #999;
     font-weight: 600;
     padding-bottom: 4px;
 
-    @include media('>=desktop') {
+    @include media-breakpoint-up(lg) {
       font-size: 23px;
       padding-bottom: 7px;
     }
@@ -122,7 +122,7 @@ $sbp-gray: #999;
     font-weight: 500;
     font-family: $font-family-roboto;
 
-    @include media('>=desktop') {
+    @include media-breakpoint-up(lg) {
       font-size: 14px;
     }
   }
@@ -136,7 +136,7 @@ $sbp-gray: #999;
     color: $black;
     flex-shrink: 0;
 
-    @include media('>=tablet', '<desktop') {
+    @include media-breakpoint-only(md) {
       font-size: 11px;
     }
 
@@ -167,17 +167,17 @@ $sbp-gray: #999;
   &__range {
     padding: 0 0 20px;
 
-    @include media('>=tablet') {
+    @include media-breakpoint-up(md) {
       flex-grow: 1;
       padding-right: 15px;
       padding-bottom: 0;
     }
 
-    @include media('>=desktop') {
+    @include media-breakpoint-up(lg) {
       padding-right: 30px;
     }
 
-    @include media('>=xxl') {
+    @include media-breakpoint-up(xxl) {
       padding-left: 32px;
     }
 
@@ -187,7 +187,7 @@ $sbp-gray: #999;
       align-items: center;
       padding: 0 5px 9px;
 
-      @include media('>=tablet') {
+      @include media-breakpoint-up(md) {
         flex-direction: row;
         justify-content: space-between;
       }
@@ -199,7 +199,7 @@ $sbp-gray: #999;
       margin: 0 0 15px;
       font-weight: 700;
 
-      @include media('>=tablet') {
+      @include media-breakpoint-up(md) {
         margin: 0 10px 0 0;
       }
     }
@@ -220,7 +220,7 @@ $sbp-gray: #999;
         color: $black;
       }
 
-      @include media('>=tablet') {
+      @include media-breakpoint-up(md) {
         text-align: right;
       }
 
@@ -231,11 +231,11 @@ $sbp-gray: #999;
   }
 
   .se-sbp-widget__btn-holder {
-    @include media('>=tablet') {
+    @include media-breakpoint-up(md) {
       min-width: 240px;
     }
 
-    @include media('>=desktop') {
+    @include media-breakpoint-up(lg) {
       margin-top: auto;
       min-width: 306px;
       padding-bottom: 6px;
@@ -272,14 +272,14 @@ $sbp-gray: #999;
   .se-sbp-widget__body {
     padding: 13px 13px 10px;
 
-    @include media('>=tablet') {
+    @include media-breakpoint-up(md) {
       display: flex;
       flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
     }
 
-    @include media('>=xxl') {
+    @include media-breakpoint-up(xxl) {
       align-items: flex-start;
       flex-wrap: nowrap;
       padding: 12px 8px 10px 16px;
@@ -296,13 +296,13 @@ $sbp-gray: #999;
     font-family: $font-family-roboto;
     padding-bottom: 10px;
 
-    @include media('>=tablet') {
+    @include media-breakpoint-up(md) {
       text-align: right;
       margin-top: -14px;
       padding: 0 10px 5px;
     }
 
-    @include media('>=desktop') {
+    @include media-breakpoint-up(lg) {
       padding-bottom: 2px;
     }
 
@@ -325,16 +325,16 @@ $sbp-gray: #999;
     border: 1px solid #d8d8d8;
     margin-bottom: 15px;
 
-    @include media('>=tablet') {
+    @include media-breakpoint-up(md) {
       width: 100%;
     }
 
-    @include media('>=desktop') {
+    @include media-breakpoint-up(lg) {
       padding-top: 10px;
       justify-content: center;
     }
 
-    @include media('>=xxl') {
+    @include media-breakpoint-up(xxl) {
       max-width: 378px;
       margin-bottom: 0;
       padding-top: 8px;
@@ -348,20 +348,20 @@ $sbp-gray: #999;
       display: flex;
       justify-content: flex-start;
 
-      @include media('>=sm-phone') {
+      @media (min-width: $bp-sm-phone) {
         width: 33.33%;
       }
 
-      @include media('>=tablet') {
+      @include media-breakpoint-up(md) {
         width: 20%;
       }
 
-      @include media('>=desktop') {
+      @include media-breakpoint-up(lg) {
         width: auto;
         padding-right: 20px;
       }
 
-      @include media('>=xxl') {
+      @include media-breakpoint-up(xxl) {
         width: 33.33%;
         padding-right: 10px;
       }
@@ -386,7 +386,7 @@ $sbp-gray: #999;
     margin: 1px 5px 0 0;
     flex-shrink: 0;
 
-    @include media('>=desktop') {
+    @include media-breakpoint-up(lg) {
       margin-top: 0;
     }
 
@@ -396,81 +396,97 @@ $sbp-gray: #999;
     }
   }
 
-  .jcf-range {
-    .jcf-range-track {
-      margin-right: 35px;
-      margin-left: -3px;
-
-      @include media('>=desktop') {
-        margin-right: 45px;
-      }
-    }
-
-    .jcf-range-wrapper {
+  .range-slider {
+    .noUi-target {
       margin: 7px 0;
       height: 24px;
       border-radius: 50rem;
       border: 3px solid $sbp-gray;
       background-color: #b2b2b2;
 
-      @include media('>=desktop') {
+      @include media-breakpoint-up(lg) {
         height: 34px;
       }
+    }
 
-      .jcf-range-display-wrapper {
-        height: calc(100% + 2px);
-        border-radius: 50rem;
-        overflow: hidden;
-        left: -1px;
-        top: -1px;
-        bottom: -1px;
+    // the base is shifted over the border to align the handle with the outer edge
+    .noUi-base {
+      margin-right: 35px;
+      margin-left: -3px;
+
+      @include media-breakpoint-up(lg) {
+        margin-right: 45px;
+      }
+    }
+
+    .noUi-connects {
+      top: -1px;
+      bottom: -1px;
+      left: 2px;
+      width: calc(100% + 33px);
+      height: auto;
+      border-radius: 50rem;
+
+      @include media-breakpoint-up(lg) {
+        width: calc(100% + 43px);
+      }
+    }
+
+    .noUi-connect {
+      background-color: var(--primary);
+    }
+
+    .noUi-handle {
+      @include size(38px);
+      right: -38px;
+      top: -10px;
+      border: 0;
+      border-radius: 0;
+      background-color: transparent;
+
+      @include media-breakpoint-up(lg) {
+        @include size(48px);
+        right: -48px;
       }
 
-      .jcf-range-display {
-        position: absolute;
+      // fill under the left half of the handle, so there is no gap near the round edge
+      &::before {
+        display: block;
+        top: 50%;
+        left: 8px;
+        width: calc(50% - 8px);
+        height: 18px;
+        border: 0;
         background-color: var(--primary);
-        height: 100%;
+        transform: translateY(-50%);
 
-        &.half-path {
-          &::before {
-            display: block;
-          }
+        @include media-breakpoint-up(lg) {
+          height: 28px;
         }
+      }
 
-        &::before {
-          display: none;
-          content: '';
-          position: absolute;
-          left: 100%;
-          top: 0;
-          bottom: 0;
-          width: 15px;
-          background-color: var(--primary);
+      &::after {
+        display: none;
+      }
+
+      &:hover,
+      &:focus {
+        background-color: transparent;
+        border-color: transparent;
+
+        .noUi-touch-area {
+          background-color: $white;
+          border-color: var(--primary);
         }
       }
     }
 
-    .jcf-range-handle {
+    .noUi-touch-area {
       @include animate(border-color background-color);
-      @include size(38px);
+      position: relative;
       border: 2px solid $sbp-gray;
       border-radius: 50%;
       background-color: #f1f1f1;
-      margin-top: -10px;
-
-      @include media('>=desktop') {
-        @include size(48px);
-      }
-
-      &:hover {
-        background-color: $white;
-        border-color: var(--primary);
-      }
-
-      &::after,
-      &::before {
-        display: none !important;
-      }
     }
   }
 }
@@ -492,7 +508,7 @@ $sbp-gray: #999;
       background-color: transparent;
     }
 
-    .close {
+    .btn-close {
       @include animate(color);
       opacity: 1;
       text-shadow: none;

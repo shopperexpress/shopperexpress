@@ -1,0 +1,568 @@
+// -----------------------------------------------------------------------------
+// FAQ Hub page (pages/template-faq-hub.php): compiled to assets/css/faq-hub.css
+// and loaded on that template only (App\Components\Base\Faq::enqueue_hub_assets).
+//
+// A one-to-one port of the client's Bay Ridge Honda FAQ Hub prototype (values,
+// colors and the 1040 / 800 / 590px breakpoints are the prototype's). Selectors
+// are scoped to .faq-hub — some doubled — to win over the theme's base input,
+// heading and button rules.
+// -----------------------------------------------------------------------------
+
+.faq-hub {
+  --faq-hub-blue: #306da5;
+  --faq-hub-blue-dark: #214b72;
+  --faq-hub-ink: #121212;
+  --faq-hub-muted: #505050;
+  --faq-hub-line: #dedede;
+  --faq-hub-surface: #f4f4f4;
+  --faq-hub-tile: #efefef;
+  --faq-hub-paper: #fff;
+  background: var(--faq-hub-surface);
+  color: var(--faq-hub-ink);
+  font-family: Montserrat, 'Helvetica Neue', Arial, sans-serif;
+  font-size: 1rem;
+  line-height: 1.5;
+
+  *,
+  *::before,
+  *::after {
+    box-sizing: border-box;
+  }
+
+  a {
+    color: inherit;
+  }
+
+  button,
+  input,
+  select {
+    font: inherit;
+  }
+
+  button,
+  summary {
+    cursor: pointer;
+  }
+
+  :focus-visible {
+    outline: 3px solid #0074b3;
+    outline-offset: 3px;
+  }
+
+  [hidden] {
+    display: none !important;
+  }
+
+  &__sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  &__layout {
+    display: grid;
+    grid-template-columns: 270px minmax(0, 1fr);
+    min-height: calc(100vh - 180px);
+  }
+
+  // ── Category sidebar ──────────────────────────────────────────────────────
+  &__side {
+    padding: 20px 15px 2rem;
+    background: #fff;
+  }
+
+  & &__side-title {
+    margin: 0 0 0.65rem;
+    font-family: inherit;
+    font-size: 0.88rem;
+    font-weight: 700;
+    line-height: 1.5;
+    letter-spacing: normal;
+    text-transform: none;
+  }
+
+  &__categories {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  & &__category {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 0.28rem;
+    align-items: center;
+    justify-content: center;
+    min-height: 98px;
+    margin: 0;
+    padding: 0.65rem 0.25rem;
+    border: 1px solid transparent;
+    border-radius: 0;
+    background: var(--faq-hub-tile);
+    box-shadow: none;
+    color: var(--faq-hub-ink);
+    font-size: 0.81rem;
+    font-weight: 550;
+    line-height: 1.25;
+    text-align: center;
+    text-transform: none;
+
+    &:hover {
+      border-color: #8eaac4;
+      background: #e7edf3;
+    }
+
+    &[aria-pressed='true'] {
+      border-color: var(--faq-hub-blue);
+      background: #e4eef8;
+      color: #174c77;
+      font-weight: 700;
+    }
+  }
+
+  &__category-count {
+    color: #505050;
+    font-size: 0.7rem;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+  }
+
+  &__icon {
+    flex: none;
+    width: 22px;
+    height: 22px;
+    object-fit: contain; // uploaded icons (Template: FAQ Hub)
+  }
+
+  // ── Main column ───────────────────────────────────────────────────────────
+  &__main {
+    min-width: 0;
+    padding: 18px clamp(18px, 2.35vw, 34px) 45px;
+  }
+
+  &__intro {
+    margin-bottom: 14px;
+    padding: 0.7rem 0.85rem;
+    border: 1px solid #e9e9e9;
+    border-radius: 8px;
+    background: var(--faq-hub-paper);
+    box-shadow: 0 1px 2px #0000000b;
+  }
+
+  & &__title {
+    margin: 0;
+    color: var(--faq-hub-ink);
+    font-family: inherit;
+    font-size: clamp(1.18rem, 2vw, 1.4rem);
+    font-weight: 700; // Prototype: 750 (variable font); the theme loads static 400/500/600/700/900, so 750 would render as 900.
+    line-height: 1.28;
+    letter-spacing: -0.023em;
+    text-transform: none;
+  }
+
+  &__crumb {
+    margin: 0.2rem 0 0.35rem;
+    color: #444;
+    font-size: 0.75rem;
+
+    a {
+      text-decoration: none;
+
+      &:hover {
+        text-decoration: underline;
+      }
+    }
+
+    span {
+      margin-inline: 0.32rem;
+      color: #656565;
+    }
+  }
+
+  &__lead {
+    margin: 0.2rem 0 0;
+    color: #242424;
+    font-size: 0.84rem;
+    line-height: 1.45;
+
+    p {
+      margin: 0;
+    }
+
+    p + p {
+      margin-top: 0.4rem;
+    }
+  }
+
+  // ── Search ────────────────────────────────────────────────────────────────
+  &__search {
+    display: flex;
+    gap: 0.7rem;
+    align-items: center;
+    margin-bottom: 14px;
+    padding: 0 0.7rem;
+    border: 1px solid #171717;
+    background: #fff;
+    color: var(--faq-hub-ink);
+
+    &:focus-within {
+      outline: 2px solid #0074b3;
+      outline-offset: 2px;
+    }
+
+    svg {
+      flex: none;
+      width: 23px;
+      height: 23px;
+      color: #151515;
+    }
+  }
+
+  // Doubled class: the theme's input[type='search'] rule (0,1,1) would win otherwise.
+  & &__search-input {
+    width: 100%;
+    min-width: 0;
+    height: 44px;
+    min-height: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    outline: 0;
+    background: transparent;
+    box-shadow: none;
+    color: var(--faq-hub-ink);
+    font-family: 'Helvetica Neue', Arial, sans-serif;
+    font-size: 1.04rem;
+    appearance: none;
+
+    &::-webkit-search-cancel-button {
+      display: none;
+    }
+  }
+
+  & &__search-clear {
+    padding: 0.3rem;
+    border: 0;
+    background: transparent;
+    color: var(--faq-hub-blue-dark);
+    font-size: 0.875rem;
+    font-weight: 650;
+  }
+
+  // Category picker for narrow screens (the sidebar is hidden there).
+  &__mobile-cats {
+    display: none;
+  }
+
+  // ── Results ───────────────────────────────────────────────────────────────
+  &__results-head {
+    display: flex;
+    gap: 1rem;
+    align-items: baseline;
+    justify-content: space-between;
+    margin: 0 0 0.6rem;
+  }
+
+  & &__results-title {
+    margin: 0;
+    color: var(--faq-hub-ink);
+    font-family: inherit;
+    font-size: 1rem;
+    font-weight: 700;
+    line-height: 1.3;
+    letter-spacing: normal;
+    text-transform: none;
+
+    &:focus {
+      outline: none;
+    }
+  }
+
+  &__results-count {
+    margin: 0;
+    color: var(--faq-hub-blue-dark);
+    font-size: 0.81rem;
+    font-weight: 650;
+    white-space: nowrap;
+  }
+
+  // Hidden items stay in the DOM, so :first/:last-child can't pick the visible edges:
+  // each item draws its top divider 1px above itself and the list clips the first one.
+  &__list {
+    overflow: hidden;
+    border: 1px solid #e1e1e1;
+    border-radius: 4px;
+    background: #fff;
+  }
+
+  &__item {
+    margin-top: -1px;
+    border: 0;
+    border-top: 1px solid #dedede;
+    background: var(--faq-hub-paper);
+  }
+
+  &__summary {
+    display: flex;
+    gap: 1rem;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0.88rem 1rem;
+    line-height: 1.35;
+    list-style: none;
+
+    &::-webkit-details-marker {
+      display: none;
+    }
+
+    &::marker {
+      content: '';
+    }
+
+    &:focus-visible {
+      outline-offset: -4px;
+    }
+
+    &:hover {
+      background: #f3f7fa;
+    }
+  }
+
+  &__item[open] &__summary {
+    background: #f3f7fa;
+  }
+
+  &__question {
+    font-size: 0.98rem;
+    font-weight: 650;
+  }
+
+  &__eyebrow {
+    display: block;
+    margin-bottom: 0.19rem;
+    color: var(--faq-hub-blue-dark);
+    font-size: 0.68rem;
+    font-weight: 700;
+    letter-spacing: 0.03em;
+    text-transform: uppercase;
+  }
+
+  &__toggle {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 24px;
+    height: 24px;
+    color: var(--faq-hub-blue-dark);
+
+    &::before {
+      content: '';
+      width: 0.53rem;
+      height: 0.53rem;
+      border-right: 2px solid currentcolor;
+      border-bottom: 2px solid currentcolor;
+      transform: rotate(45deg) translate(-2px, -2px);
+    }
+  }
+
+  &__item[open] &__toggle::before {
+    transform: rotate(225deg);
+  }
+
+  &__answer {
+    max-width: 76ch;
+    padding: 0.75rem 1rem 1rem;
+    color: #303030;
+    font-size: 0.92rem;
+
+    p {
+      margin: 0.15rem 0 0.65rem;
+    }
+
+    p:last-child {
+      margin-bottom: 0;
+    }
+
+    a {
+      color: #205b93;
+      font-weight: 650;
+      text-decoration: underline;
+      text-decoration-thickness: 1px;
+      text-underline-offset: 2px;
+    }
+  }
+
+  // ── Empty state & pagination ──────────────────────────────────────────────
+  &__empty {
+    padding: 1.25rem;
+    background: #fff;
+
+    p {
+      margin: 0 0 0.65rem;
+    }
+  }
+
+  &__pagination {
+    display: flex;
+    gap: 1rem;
+    align-items: center;
+    justify-content: space-between;
+    margin-top: 1rem;
+    color: var(--faq-hub-muted);
+    font-size: 0.85rem;
+  }
+
+  & &__button {
+    min-width: 0;
+    height: auto;
+    margin: 0;
+    padding: 0.52rem 0.82rem;
+    border: 1px solid var(--faq-hub-blue);
+    border-radius: 3px;
+    background: var(--faq-hub-paper);
+    box-shadow: none;
+    color: var(--faq-hub-blue-dark);
+    font-size: 0.85rem;
+    font-weight: 650;
+    line-height: 1.5;
+    text-transform: none;
+
+    &:hover:enabled {
+      background: var(--faq-hub-blue);
+      color: #fff;
+    }
+
+    &:disabled {
+      opacity: 0.47;
+      cursor: default;
+    }
+  }
+
+  // ── Breakpoints (the prototype's) ─────────────────────────────────────────
+  @media (width <= 1040px) {
+    &__layout {
+      grid-template-columns: 220px minmax(0, 1fr);
+    }
+  }
+
+  @media (width <= 800px) {
+    &__layout {
+      grid-template-columns: 190px minmax(0, 1fr);
+    }
+
+    &__side {
+      padding-inline: 10px;
+    }
+
+    &__categories {
+      gap: 7px;
+    }
+
+    & &__category {
+      min-height: 84px;
+      font-size: 0.72rem;
+    }
+
+    &__icon {
+      width: 18px;
+      height: 18px;
+    }
+  }
+
+  @media (width <= 590px) {
+    &__layout {
+      display: block;
+    }
+
+    &__side {
+      display: none;
+    }
+
+    &__main {
+      padding: 12px 12px 28px;
+    }
+
+    &__mobile-cats {
+      display: block;
+      margin-bottom: 0.72rem;
+    }
+
+    select.faq-hub__select {
+      width: 100%;
+      padding: 0.54rem 0.7rem;
+      border: 1px solid #777;
+      border-radius: 3px;
+      background: var(--faq-hub-paper);
+      color: var(--faq-hub-ink);
+    }
+
+    &__intro {
+      margin-bottom: 10px;
+    }
+
+    & &__title {
+      font-size: 1.11rem;
+    }
+
+    &__lead {
+      font-size: 0.78rem;
+    }
+
+    &__search {
+      margin-bottom: 10px;
+    }
+
+    & &__search-input {
+      font-size: 0.95rem;
+    }
+
+    &__results-count {
+      font-size: 0.74rem;
+    }
+
+    &__summary {
+      padding: 0.76rem 0.72rem;
+    }
+
+    &__question {
+      font-size: 0.89rem;
+    }
+
+    &__answer {
+      padding: 0.65rem 0.75rem 0.8rem;
+    }
+  }
+
+  // The theme turns every <select> into TomSelect and copies the select's classes onto
+  // its wrapper; match the prototype's plain select box.
+  .ts-wrapper.faq-hub__select {
+    width: 100%;
+    padding: 0;
+    border: 0;
+    background: none;
+
+    .ts-control {
+      min-height: 0;
+      padding: 0.54rem 0.7rem;
+      border: 1px solid #777;
+      border-radius: 3px;
+      background: var(--faq-hub-paper);
+      box-shadow: none;
+      color: var(--faq-hub-ink);
+      font-size: 1rem;
+    }
+  }
+}
+
+// TomSelect's dropdown gets z-index 9999 globally (to clear modals); keep it lower on the FAQ Hub.
+.page-template-template-faq-hub {
+  .ts-dropdown,
+  .ts-dropdown.single {
+    z-index: 100;
+  }
+}

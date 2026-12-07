@@ -76,7 +76,7 @@ while ( have_posts() ) :
 								<li><a href="<?php echo add_query_arg( array( 'model' => $model_slug ), $archive_link ); ?>"><?php echo strlen( $model ) >= 15 ? mb_strimwidth( $model, 0, 15, '...' ) : $model; ?></a></li>
 							</ol>
 							<?php if ( have_rows( 'text_list', 'options' ) ) : ?>
-								<ul class="code-list text-right list-unstyled text-capitalize">
+								<ul class="code-list text-end list-unstyled text-capitalize">
 									<?php
 									while ( have_rows( 'text_list', 'options' ) ) :
 										the_row();
@@ -111,7 +111,7 @@ while ( have_posts() ) :
 								</div>
 							<?php endif; ?>
 							<?php if ( wps_check_current_usser() ) : ?>
-								<button class="btn btn-primary btn-edit" type="button" data-toggle="modal" data-target="#editModal">
+								<button class="btn btn-primary btn-edit" type="button" data-bs-toggle="modal" data-bs-target="#editModal">
 									<svg xmlns="http://www.w3.org/2000/svg" height="24px" viewBox="0 -960 960 960" width="24px" fill="#ffffff">
 										<path
 											d="M200-200h57l391-391-57-57-391 391v57Zm-40 80q-17 0-28.5-11.5T120-160v-97q0-16 6-30.5t17-25.5l505-504q12-11 26.5-17t30.5-6q16 0 31 6t26 18l55 56q12 11 17.5 26t5.5 30q0 16-5.5 30.5T817-647L313-143q-11 11-25.5 17t-30.5 6h-97Zm600-584-56-56 56 56Zm-141 85-28-29 57 57-29-28Z" />
@@ -387,8 +387,8 @@ while ( have_posts() ) :
 						);
 						?>
 						<ul class="details-list list-inline">
-							<li class="list-inline-item"><a href="#" data-toggle="modal" data-target="#overviewModal">+<?php esc_html_e( 'See Details', 'shopperexpress' ); ?></a></li>
-							<li class="list-inline-item"><a href="#" data-toggle="modal" data-target="#featuresAndOptionsModal">+<?php esc_html_e( 'Features & Options', 'shopperexpress' ); ?></a></li>
+							<li class="list-inline-item"><a href="#" data-bs-toggle="modal" data-bs-target="#overviewModal">+<?php esc_html_e( 'See Details', 'shopperexpress' ); ?></a></li>
+							<li class="list-inline-item"><a href="#" data-bs-toggle="modal" data-bs-target="#featuresAndOptionsModal">+<?php esc_html_e( 'Features & Options', 'shopperexpress' ); ?></a></li>
 						</ul>
 					</div>
 				</div>
@@ -410,7 +410,7 @@ while ( have_posts() ) :
 					<h2><?php echo implode( ' ', array_filter( array( $year, $make, $model, $drivetrain, $trim ) ) ); ?></h2>
 					<div class="detail-info-row">
 						<?php if ( get_field( 'comment_footer', 'options' ) && ! get_field( 'hide_disclosure_vdp', 'option' ) ) : ?>
-							<button class="btn-disclosure" data-toggle="modal" data-target="#detailModal">
+							<button class="btn-disclosure" data-bs-toggle="modal" data-bs-target="#detailModal">
 								<svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" height="24px" viewBox="0 -960 960 960" width="24px" fill="#FFFFFF">
 									<path
 										d="M480-280q17 0 28.5-11.5T520-320v-160q0-17-11.5-28.5T480-520q-17 0-28.5 11.5T440-480v160q0 17 11.5 28.5T480-280Zm0-320q17 0 28.5-11.5T520-640q0-17-11.5-28.5T480-680q-17 0-28.5 11.5T440-640q0 17 11.5 28.5T480-600Zm0 520q-83 0-156-31.5T197-197q-54-54-85.5-127T80-480q0-83 31.5-156T197-763q54-54 127-85.5T480-880q83 0 156 31.5T763-763q54 54 85.5 127T880-480q0 83-31.5 156T763-197q-54 54-127 85.5T480-80Zm0-80q134 0 227-93t93-227q0-134-93-227t-227-93q-134 0-227 93t-93 227q0 134 93 227t227 93Zm0-320Z" />
@@ -574,7 +574,7 @@ while ( have_posts() ) :
 													</div>
 													<?php
 													if ( ! wps_auth() ) :
-														echo '<span class="unlock-item" data-toggle="modal" data-target="#unlockSavingsModal"><svg xmlns="http://www.w3.org/2000/svg" height="24px" viewBox="0 -960 960 960" width="24px" fill="#FFFFFF">
+														echo '<span class="unlock-item" data-bs-toggle="modal" data-bs-target="#unlockSavingsModal"><svg xmlns="http://www.w3.org/2000/svg" height="24px" viewBox="0 -960 960 960" width="24px" fill="#FFFFFF">
 														<path
 															d="M840-640q32 0 56 24t24 56v80q0 7-1.5 15t-4.5 15L794-168q-9 20-30 34t-44 14H400q-33 0-56.5-23.5T320-200v-407q0-16 6.5-30.5T344-663l217-216q15-14 35.5-17t39.5 7q19 10 27.5 28t3.5 37l-45 184h218ZM160-120q-33 0-56.5-23.5T80-200v-360q0-33 23.5-56.5T160-640q33 0 56.5 23.5T240-560v360q0 33-23.5 56.5T160-120Z"
 														/></svg>' . __( 'UNLOCK PAYMENT', 'shopperexpress' ) . '</span>';

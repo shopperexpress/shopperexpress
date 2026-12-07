@@ -1,30 +1,13 @@
-// custom variables and override bootstrap variables
+// -----------------------------------------------------------------------------
+// Bootstrap 5 variable overrides. Loaded after bootstrap/functions and before
+// bootstrap/variables (see vendors/_bootstrap-utilities.scss), so Bootstrap's
+// derived variables and maps are built from these values.
+// Only Bootstrap variables belong here; theme-only variables live in
+// abstracts/_variables.scss.
+// -----------------------------------------------------------------------------
 @use 'sass:color';
-@use 'sass:map';
 
-$text-color: #4d4d4d;
-$theme-color: #d71921;
-$dark-gray: #1a1a1a;
-
-$lp-sky: #dff2fe;
-$lp-sky-950: #052f4a;
-$lp-green: #00a63e;
-
-$lp-gray-25: #fbfdfd;
-$lp-gray-100: #f1f5f9;
-$lp-gray-200: #e2e8f0;
-$lp-gray-300: #cad5e2;
-$lp-gray-500: #62748e;
-$lp-gray-600: #45556c;
-$lp-gray-700: #314158;
-$lp-gray-800: #1d293d;
-$lp-gray-950: #020618;
-$lp-dark: #0b1233;
-
-$lp-gradient-dark: linear-gradient(0deg, #01213c, #01213c), linear-gradient(99.1deg, #01213c 7.38%, #024a70 100%);
-
-$lp-radius-sm: 10px;
-$lp-radius: 16px;
+// Colors
 
 $white: #fff;
 $gray-100: #f8f6f6;
@@ -38,109 +21,33 @@ $gray-800: #343a40;
 $gray-900: #212529;
 $black: #000;
 
-$grays: ();
-
-$blue: #007bff !default;
-$indigo: #6610f2 !default;
-$purple: #6f42c1 !default;
-$pink: #e83e8c !default;
+// Bootstrap 4 palette, kept so color utilities don't change with Bootstrap 5.
+$blue: #007bff;
+$indigo: #6610f2;
+$purple: #6f42c1;
+$pink: #e83e8c;
 $red: #bb162b;
-$orange: #fd7e14 !default;
-$yellow: #ffc107 !default;
-$green: #28a745 !default;
-$teal: #20c997 !default;
-$cyan: #17a2b8 !default;
-
-$colors: ();
-
-$colors: map.merge(
-  (
-    'blue': $blue,
-    'indigo': $indigo,
-    'purple': $purple,
-    'pink': $pink,
-    'red': $red,
-    'orange': $orange,
-    'yellow': $yellow,
-    'green': $green,
-    'teal': $teal,
-    'cyan': $cyan,
-    'white': $white,
-    'gray': $gray-600,
-    'gray-dark': $gray-800,
-  ),
-  $colors
-);
+$orange: #fd7e14;
+$yellow: #ffc107;
+$green: #28a745;
+$teal: #20c997;
+$cyan: #17a2b8;
 
 $primary: $red;
-$secondary: $gray-600 !default;
-$success: $green !default;
-$info: $cyan !default;
-$warning: $yellow !default;
+$secondary: $gray-600;
+$success: $green;
+$info: $cyan;
+$warning: $yellow;
 $danger: $red;
 $light: $gray-200;
-$dark: $gray-800 !default;
-
-$theme-colors: ();
-
-$theme-colors: map.merge(
-  (
-    'primary': $primary,
-    'secondary': $secondary,
-    'success': $success,
-    'info': $info,
-    'warning': $warning,
-    'danger': $danger,
-    'light': $light,
-    'dark': $dark,
-  ),
-  $theme-colors
-);
+$dark: $gray-800;
 
 // Options
 
 $enable-caret: false;
 $enable-rounded: false;
-$enable-shadows: false !default;
-$enable-gradients: false !default;
-$enable-transitions: true !default;
-$enable-prefers-reduced-motion-media-query: true !default;
-$enable-hover-media-query: false !default; // Deprecated, no longer affects any compiled CSS
-$enable-grid-classes: true !default;
-$enable-pointer-cursor-for-buttons: true !default;
-$enable-print-styles: true !default;
-$enable-responsive-font-sizes: false !default;
-$enable-validation-icons: true !default;
-$enable-deprecation-messages: true !default;
-
-// Spacing
-
-$spacer: 1rem !default;
-$spacers: () !default;
-$spacers: map.merge(
-  (
-    0: 0,
-    1: (
-      $spacer * 0.25,
-    ),
-    2: (
-      $spacer * 0.5,
-    ),
-    3: $spacer,
-    4: (
-      $spacer * 1.5,
-    ),
-    5: (
-      $spacer * 3,
-    ),
-  ),
-  $spacers
-);
-
-$base-min-width: 360px;
-
-// This is the default html and body font-size for the base rem value.
-$rem-base: 16px;
+$enable-rfs: false;
+$enable-dark-mode: false;
 
 // Body
 
@@ -149,7 +56,7 @@ $body-color: $black;
 
 // Links
 
-$link-color: theme-color('primary');
+$link-color: $primary;
 $link-decoration: none;
 $link-hover-color: color.adjust($link-color, $lightness: -15%, $space: hsl);
 $link-hover-decoration: none;
@@ -157,7 +64,6 @@ $link-hover-decoration: none;
 // Typography
 
 $font-family-sans-serif: 'Montserrat', 'Helvetica Neue', Arial, sans-serif;
-$font-family-roboto: 'Roboto', 'Helvetica Neue', Arial, sans-serif;
 $font-family-base: $font-family-sans-serif;
 
 $font-size-base: 1rem; // Assumes the browser default, typically `16px`
@@ -188,9 +94,11 @@ $container-max-widths: (
   sm: 540px,
   md: 720px,
   lg: 960px,
-  xl: 1078px,
-  xxl: 1078px,
+  xl: 1078px, // no xxl: BS5 requires ascending values, and the container stays 1078px from xl up
 );
+
+// Bootstrap 4 gutter (BS5 default is 1.5rem).
+$grid-gutter-width: 30px;
 
 // Cards
 
@@ -237,14 +145,21 @@ $input-font-size-lg: 18px;
 $input-placeholder-color: $gray-600;
 $input-plaintext-color: $gray-600;
 
+// BS5 no longer applies this to .form-control/.form-select: the theme does,
+// see layout/_common.scss.
 $input-height: 50px;
-$form-group-margin-bottom: 18px;
 
 // Tooltips
 
 $tooltip-opacity: 1;
 
-// Printing
+// Close button
+// Theme close buttons carry their own inline SVG icon (or &times;), so Bootstrap's
+// background icon, fixed size and padding are turned off and the content sizes
+// the button; no focus ring, as with BS4 `.close`. See also components/_buttons.scss.
 
-$print-page-size: a4;
-$print-body-min-width: map.get($grid-breakpoints, 'lg');
+$btn-close-width: auto;
+$btn-close-padding-x: 0;
+$btn-close-color: $black;
+$btn-close-bg: none;
+$btn-close-focus-shadow: none;

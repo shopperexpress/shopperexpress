@@ -47,3 +47,188 @@
     -webkit-mask-image: url('../images/icon-favorite-fill.svg'); // stylelint-disable-line property-no-vendor-prefix
   }
 }
+
+.btn-disclosure {
+  @include animate(color box-shadow);
+  display: inline-flex;
+  align-items: center;
+  vertical-align: top;
+  color: var(--primary);
+  background-color: transparent;
+  border: 0;
+  padding: 0;
+  font-size: 12px;
+  line-height: 1.6;
+  font-weight: 500;
+  margin: 5px 0;
+  position: relative;
+  padding-left: 20px;
+
+  &:hover {
+    color: $black;
+  }
+
+  &.btn-fill {
+    border-radius: 4px;
+    background-color: $white;
+    box-shadow: 0 0 3px rgba($black, 0.5);
+    padding: 5px 10px 5px 8px;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    color: $gray-700;
+
+    &:hover {
+      color: $black;
+      box-shadow: 0 0 3px rgba($black, 0.7);
+    }
+
+    svg {
+      position: static;
+      flex-shrink: 0;
+    }
+  }
+
+  svg {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 18px;
+    height: auto;
+    fill: currentColor;
+  }
+
+  i {
+    position: absolute;
+    top: 0;
+    left: 0;
+    font-size: 18px;
+  }
+}
+
+.btn {
+  line-height: 1;
+  text-transform: uppercase;
+  font-weight: 600;
+
+  &.btn-lg {
+    padding: 15px 20px;
+  }
+
+  &:focus {
+    box-shadow: none !important;
+  }
+
+  &.btn-primary {
+    @include animate(opacity);
+    background-color: var(--primary);
+    border-color: var(--primary);
+
+    &:hover {
+      opacity: 0.8;
+    }
+
+    &:not(:disabled):active {
+      background-color: var(--primary);
+      border-color: var(--primary);
+    }
+  }
+
+  &.btn-outline-primary {
+    border-color: var(--primary);
+    color: var(--primary);
+
+    &:hover {
+      background-color: var(--primary);
+      color: $white;
+      opacity: 1;
+    }
+
+    &:not(:disabled):active {
+      background-color: var(--primary);
+      border-color: var(--primary);
+    }
+  }
+
+  &.btn-pill {
+    @include animate(color background-color border-color);
+    border-radius: 50rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    padding: 6px 15px;
+    font-size: 14px;
+    line-height: 1;
+    letter-spacing: -0.5px;
+
+    @include media-breakpoint-up(lg) {
+      padding: 12px 27px;
+    }
+
+    &.btn-primary {
+      &:hover {
+        opacity: 1;
+        background-color: $white;
+        border-color: $white;
+        color: var(--primary);
+      }
+    }
+  }
+
+  &.btn-icon {
+    display: inline-flex;
+    align-items: center;
+
+    i {
+      margin-right: 5px;
+      font-size: 21px;
+    }
+  }
+}
+
+.btn-spin {
+  &.spin-lesa {
+    .svg-video {
+      display: block;
+    }
+  }
+
+  .svg-video {
+    display: none;
+  }
+
+  &:hover {
+    opacity: 0.8;
+  }
+
+  svg {
+    fill: var(--primary);
+    position: relative;
+    width: 117px;
+    height: auto;
+    display: block;
+  }
+}
+
+.hidden-button {
+  position: absolute;
+  left: -9999px;
+  top: 0;
+}
+
+// Bootstrap 4 `.btn-block + .btn-block` spacing for full-width buttons, which
+// Bootstrap 5 dropped (markup now uses `d-block w-100`). :where() keeps BS4's
+// specificity (0,2,0), so contextual theme rules like `.card .btn + .btn` still win.
+:where(.btn.d-block.w-100) + :where(.btn).d-block.w-100 {
+  margin-top: 0.5rem;
+}
+
+// Theme close buttons were styled on top of Bootstrap 4's `.close`. These are
+// the parts of it they rely on that Bootstrap 5's `.btn-close` lacks: border-box
+// sizing (BS5 uses content-box) and the type settings for `&times;` buttons.
+.btn-close {
+  box-sizing: border-box;
+  float: right;
+  font-size: 1.5rem;
+  font-weight: 700;
+  line-height: 1;
+}

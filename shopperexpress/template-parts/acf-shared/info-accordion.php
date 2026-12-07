@@ -38,7 +38,7 @@ if ( ! empty( $accordion ) ) :
 					<li>
 						<div id="heading-<?php echo esc_attr( $row ); ?>">
 							<h3>
-								<button class="accordion-info-opener<?php echo $collapsed; ?>" type="button" data-toggle="collapse" data-target="#collapse-<?php echo esc_attr( $row ); ?>" aria-expanded="<?php echo $expanded; ?>" aria-controls="collapse-<?php echo esc_attr( $row ); ?>">
+								<button class="accordion-info-opener<?php echo $collapsed; ?>" type="button" data-bs-toggle="collapse" data-bs-target="#collapse-<?php echo esc_attr( $row ); ?>" aria-expanded="<?php echo $expanded; ?>" aria-controls="collapse-<?php echo esc_attr( $row ); ?>">
 									<?php echo esc_html( $heading ); ?>
 									<svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" height="40px" viewBox="0 -960 960 960" width="40px" fill="#000000">
 										<path
@@ -48,7 +48,7 @@ if ( ! empty( $accordion ) ) :
 								</button>
 							</h3>
 						</div>
-						<div id="collapse-<?php echo esc_attr( $row ); ?>" class="collapse<?php echo 1 === $row ? ' show' : ''; ?>" aria-labelledby="heading-<?php echo esc_attr( $row ); ?>" data-parent="#accordionInfo-<?php echo esc_attr( $section_row ); ?>">
+						<div id="collapse-<?php echo esc_attr( $row ); ?>" class="collapse<?php echo 1 === $row ? ' show' : ''; ?>" aria-labelledby="heading-<?php echo esc_attr( $row ); ?>" data-bs-parent="#accordionInfo-<?php echo esc_attr( $section_row ); ?>">
 							<div class="accordion-info-body">
 								<?php echo wp_kses_post( $text ); ?>
 							</div>

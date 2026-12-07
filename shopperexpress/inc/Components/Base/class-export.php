@@ -30,15 +30,12 @@ class Export implements Theme_Component {
 	}
 
 	/**
-	 * Register export/import meta box in page editor.
+	 * Register export/import meta box in page editor, on every page whatever its template.
 	 *
 	 * @param \WP_Post $post The current post.
 	 */
 	public function register_meta_box( $post ): void {
-		if (
-			! current_user_can( 'manage_options' ) ||
-			get_page_template_slug( $post->ID ) !== 'pages/template-flexible.php'
-		) {
+		if ( ! current_user_can( 'manage_options' ) ) {
 			return;
 		}
 

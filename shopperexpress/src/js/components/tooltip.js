@@ -1,5 +1,5 @@
 export default function initTooltip() {
-  if (jQuery('[data-toggle="tooltip"]').length && bootstrap.Tooltip) {
-    jQuery('[data-toggle="tooltip"]').tooltip();
+  if (jQuery('[data-bs-toggle="tooltip"]').length && bootstrap.Tooltip) {
+    jQuery('[data-bs-toggle="tooltip"]').tooltip();
   }
 }

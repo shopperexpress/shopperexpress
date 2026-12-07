@@ -41,13 +41,13 @@ if ( $show ) :
 	<button
 		type="button"
 		<?php echo 'data-post="' . $post_id . '"'; ?>
-		class="btn btn-primary btn-custom btn-block <?php echo $animation; ?>"
+		class="btn btn-primary btn-custom d-block w-100 <?php echo $animation; ?>"
 		<?php
 		if ( $form_id = get_sub_field( 'form_id' ) ) :
 			?>
 			data-form-id="<?php echo $form_id; ?>" <?php endif; ?>
 		<?php if ( ! $link ) : ?>
-		data-toggle="modal" data-target="#unlockSavingsModal"
+		data-bs-toggle="modal" data-bs-target="#unlockSavingsModal"
 		<?php else : ?>
 		onclick="window.location.href='<?php echo esc_url( $link ); ?>'"
 		<?php endif; ?>

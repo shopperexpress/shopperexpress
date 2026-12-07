@@ -23,7 +23,7 @@
     margin-bottom: -6px;
     margin-right: 5px;
 
-    @include media('>=tablet') {
+    @include media-breakpoint-up(md) {
       width: 76px;
       margin-bottom: -17px;
     }
@@ -34,7 +34,7 @@
     letter-spacing: -1px;
     margin: 0;
 
-    @include media('>=tablet') {
+    @include media-breakpoint-up(md) {
       font-size: 40px;
     }
   }
@@ -70,7 +70,7 @@
     background-color: var(--primary);
     pointer-events: none;
 
-    @include media('>=tablet') {
+    @include media-breakpoint-up(md) {
       width: 75px;
       height: 75px;
     }
@@ -151,7 +151,7 @@
     li {
       margin: 3px;
 
-      @include media('>=desktop') {
+      @include media-breakpoint-up(lg) {
         margin: 4px;
       }
 
@@ -183,7 +183,7 @@
         min-height: 44px;
       }
 
-      @include media('>=tablet') {
+      @include media-breakpoint-up(md) {
         @include size(16px);
 
         &::after {

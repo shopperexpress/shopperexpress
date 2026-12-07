@@ -9,11 +9,11 @@
 	.video-holder {
 		padding-top: 30px;
 
-		@include media ('>=tablet') {
+		@include media-breakpoint-up(md) {
 			padding-top: 60px;
 		}
 
-		@include media ('>=desktop') {
+		@include media-breakpoint-up(lg) {
 			padding-top: 115px;
 		}
 		.container {
@@ -22,21 +22,21 @@
 		.text-box {
 			padding-bottom: 30px;
 
-			@include media ('>=tablet') {
+			@include media-breakpoint-up(md) {
 				width: 48.5%;
 				padding: 0 10px;
 				float: left;
 			}
 		}
 		.video-box {
-			@include media ('>=tablet') {
+			@include media-breakpoint-up(md) {
 				margin-top: 82px;
 				float: right;
 				width: 51.5%;
 				padding: 0 10px;
 			}
 
-			@include media ('>=desktop') {
+			@include media-breakpoint-up(lg) {
 				margin-top: 100px;
 			}
 		}
@@ -49,7 +49,7 @@
 		line-height: 1.214;
 		padding-top: 60px;
 
-		@include media ('>=tablet') {
+		@include media-breakpoint-up(md) {
 			margin: 0 -10px;
 		}
 		h2 {
@@ -58,11 +58,11 @@
 			font-weight: 500;
 			margin-bottom: 12px;
 
-			@include media ('>=tablet') {
+			@include media-breakpoint-up(md) {
 				font-size: 28px;
 			}
 
-			@include media ('>=desktop') {
+			@include media-breakpoint-up(lg) {
 				font-size: 36px;
 			}
 		}

@@ -28,9 +28,9 @@ if ( ! empty( $rows ) && ! empty( $columns ) ) :
 		$normalized = strtolower( trim( (string) $value ) );
 
 		if ( in_array( $normalized, array( 'yes', 'true', '1' ), true ) ) {
-			echo '<span class="comparison-status">' . $check_svg . '<span class="sr-only">Available</span></span>';
+			echo '<span class="comparison-status">' . $check_svg . '<span class="visually-hidden">Available</span></span>';
 		} elseif ( in_array( $normalized, array( 'no', 'false', '0' ), true ) ) {
-			echo '<span class="comparison-status">' . $cross_svg . '<span class="sr-only">Not available</span></span>';
+			echo '<span class="comparison-status">' . $cross_svg . '<span class="visually-hidden">Not available</span></span>';
 		} elseif ( '' !== $normalized ) {
 			echo '<span class="comparison-status">' . esc_html( $value ) . '</span>';
 		}

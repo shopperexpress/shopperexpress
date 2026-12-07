@@ -1,4 +1,4 @@
-import '../plugins/responsiveHelperPlugin';
+import '../utils/responsiveHelper';
 
 // filtering modal init
 export default function initFilteringModal() {
@@ -8,8 +8,33 @@ export default function initFilteringModal() {
   const introBlock = jQuery('.intro');
   const filterList = jQuery('.filter-list');
   const filterModal = jQuery('.modal-filter');
-  const btnClose = filterModal.find('[data-dismiss="modal"]:not(.btn-back)');
+  const btnClose = filterModal.find('[data-bs-dismiss="modal"]:not(.btn-back)');
   const activeClass = 'filter-modal-active';
+  const mileageActiveClass = 'filter-mileage-active';
+  const tabActiveClass = 'active';
+  const tabHiddenClass = 'js-tab-hidden';
+  const tabs = filterModal.find('[data-id]');
+  const tabLinks = filterList.find('a[data-tab]');
+
+  // all tabs are hidden until a filter is chosen
+  tabs.addClass(tabHiddenClass);
+
+  tabLinks.on('click', function () {
+    const link = jQuery(this);
+
+    if (link.hasClass(tabActiveClass)) return;
+
+    tabLinks.removeClass(tabActiveClass);
+    link.addClass(tabActiveClass);
+
+    tabs.removeClass(tabActiveClass).addClass(tabHiddenClass);
+    tabs
+      .filter(`[data-id="${link.attr('data-tab')}"]`)
+      .removeClass(tabHiddenClass)
+      .addClass(tabActiveClass);
+
+    toggleMileageClass();
+  });
 
   jQuery('[data-modal]').on('click', function (e) {
     e.preventDefault();
@@ -87,10 +112,18 @@ export default function initFilteringModal() {
       if (modal.length) {
         modal.addClass('modal-filter-backdrop');
       }
+
+      toggleMileageClass();
     })
     .on('hidden.bs.modal', function () {
       filterList.find('.active').removeClass('active');
     });
+
+  function toggleMileageClass() {
+    const hasActiveRange = filterModal.find('.modal-range-box').closest(`[data-id].${tabActiveClass}`).length > 0;
+
+    filterModal.toggleClass(mileageActiveClass, hasActiveRange);
+  }
 
   function getWindowWidth() {
     return typeof window.innerWidth === 'number' ? window.innerWidth : document.documentElement.clientWidth;

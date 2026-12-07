@@ -1,6 +1,7 @@
 import Handlebars from 'handlebars';
 import $ from 'jquery';
-import './customFormsPlugin';
+import { getRangeValues, rebuildRange, setRangeValues } from '../components/customRanges';
+import { refreshCustomSelect } from '../components/customSelects';
 import './storageHistoryPlugin';
 
 /* Filtering Products plugin */
@@ -93,6 +94,9 @@ import './storageHistoryPlugin';
       this.defaultItemsPerPage = this.options.itemsPerPage;
       this.mileageKey = 'mileage';
 
+      this.initRangeRows();
+      this.initModalRanges();
+
       // Get extra filter type and value from holder data attributes
       this.extraFilterType = this.holder.data('key');
       this.extraFilterValue = this.holder.data('value');
@@ -158,6 +162,125 @@ import './storageHistoryPlugin';
       if (this.visualSlider.length) {
         this.initSlider();
       }
+    },
+    initRangeRows: function () {
+      this.holder.find('.range-row').each(function () {
+        const holder = $(this);
+        const field = holder.find('[type="range"]');
+        const minPrice = holder.find('.min-price');
+        const maxPrice = holder.find('.max-price');
+        const errorMessage = holder.find('.range-error').hide();
+        const minErrorMessage = holder.data('error-min') || 'Please enter a value less than';
+        const maxErrorMessage = holder.data('error-max') || 'Please enter a value greater than';
+        const hiddenField = holder.find('[type="hidden"]');
+        const defaultValues = getRangeValues(field);
+        let values = [];
+        let minValue = 0;
+        let maxValue = 0;
+
+        field.on('input', function () {
+          values = getRangeValues(field);
+
+          minValue = +field.attr('min');
+          maxValue = +field.attr('max');
+
+          updateInputValues(values);
+
+          errorMessage.hide();
+        });
+
+        minPrice
+          .add(maxPrice)
+          .on('input', function () {
+            const input = $(this);
+            const value = input.val().replace(/[^\d]/g, '');
+
+            errorMessage.hide();
+
+            if (value) {
+              input.val(transformValueToMoney(value));
+            } else {
+              input.val('');
+            }
+          })
+          .on('blur', function () {
+            const input = $(this);
+            let value = +input.val().replace(/[^\d]/g, '');
+
+            if (input.is(minPrice)) {
+              if (value < minValue || value <= 0) {
+                showErrorMessage(`${maxErrorMessage} ${minValue}`);
+                value = minValue;
+              } else if (value > values[1]) {
+                showErrorMessage(`${minErrorMessage} ${values[1]}`);
+                value = minValue;
+              }
+            }
+
+            if (input.is(maxPrice)) {
+              if (value > maxValue) {
+                showErrorMessage(`${minErrorMessage} ${maxValue}`);
+                value = maxValue;
+              } else if (value < values[0] || value <= 0) {
+                showErrorMessage(`${maxErrorMessage} ${values[0]}`);
+                value = maxValue;
+              }
+            }
+
+            if (value) {
+              input.val(transformValueToMoney(value));
+            }
+
+            const newMinValue = minPrice.val().replace(/[^\d]/g, '');
+            const newMaxValue = maxPrice.val().replace(/[^\d]/g, '');
+
+            // Update range slider values
+            setRangeValues(field, [newMinValue, newMaxValue]);
+            field.trigger('input');
+
+            // Trigger change event to filtration
+            field.trigger('change');
+          });
+
+        updateInputValues(defaultValues);
+
+        function showErrorMessage(message) {
+          setTimeout(() => {
+            errorMessage.text(message).show();
+          }, 10);
+        }
+
+        function updateInputValues(values) {
+          const minValue = (Math.round(values[0] * 100) / 100).toString().trim();
+          const maxValue = (Math.round(values[1] * 100) / 100).toString().trim();
+
+          // Update min and max price inputs
+          minPrice.val(transformValueToMoney(minValue));
+          maxPrice.val(transformValueToMoney(maxValue));
+
+          // Update hidden field with min and max values
+          hiddenField.val(values[0].toString().trim() + ',' + values[1].toString().trim());
+        }
+
+        function transformValueToMoney(value) {
+          const prefix = value > 0 ? '$' : '';
+
+          return prefix + parseInt(value, 10).toLocaleString('en-US');
+        }
+      });
+    },
+    initModalRanges: function () {
+      this.modalFilterHolder.find('.modal-range-box').each(function () {
+        const holder = $(this);
+        const field = holder.find('[type="range"]');
+        const hiddenField = holder.find('[type="hidden"]');
+
+        field.on('input', function () {
+          const values = getRangeValues(field);
+
+          hiddenField.val(values[0].toString().trim() + ',' + values[1].toString().trim());
+        });
+      });
     },
     initSlider: function () {
       if (!this.visualSlider.hasClass('slick-initialized')) {
@@ -260,14 +383,11 @@ import './storageHistoryPlugin';
         if (this.rangesMinMaxValues[name]) {
           if (this.currentFilterType === name) return;
 
-          const rangeAPI = jcf.getInstance(field);
-
           field.attr('value', this.rangesMinMaxValues[name][0] + ',' + this.rangesMinMaxValues[name][1]);
           field.attr('min', this.rangesMinMaxValues[name][0]);
           field.attr('max', this.rangesMinMaxValues[name][1]);
 
-          rangeAPI.destroy();
-          jcf.replace(field);
+          rebuildRange(field);
           field.trigger('input');
         }
       });
@@ -290,7 +410,7 @@ import './storageHistoryPlugin';
           this.sortSelect.val(getUrlAttr('sort'));
         }
 
-        jcf.refresh(this.sortSelect);
+        refreshCustomSelect(this.sortSelect);
       }
 
       // apply items per page after page loaded
@@ -328,9 +448,8 @@ import './storageHistoryPlugin';
               const rangeField = input.closest('.range-box').find('[type="range"]');
 
               rangeField.data('isChanged', true);
-              jcf.getInstance(rangeField).values = itemArr[1].split(',');
+              setRangeValues(rangeField, itemArr[1].split(','));
               rangeField.trigger('input');
-              jcf.refresh(rangeField);
               this.updateFilterStates(rangeField, true);
             }
           }
@@ -419,7 +538,7 @@ import './storageHistoryPlugin';
         if (this.ajaxBusy) {
           // revert select to the actual value
           this.perPageSelect.val(this.options.itemsPerPage);
-          jcf.refresh(this.perPageSelect);
+          refreshCustomSelect(this.perPageSelect);
 
           return;
         }
@@ -483,11 +602,7 @@ import './storageHistoryPlugin';
           input.val('');
           field.trigger('change');
 
-          jcf.getInstance(field).values = [field.attr('min'), field.attr('max')];
-
-          setTimeout(() => {
-            jcf.refresh(field);
-          }, 200);
+          setRangeValues(field, [field.attr('min'), field.attr('max')]);
         }
 
         if (!this.ajaxBusy) {
@@ -555,7 +670,7 @@ import './storageHistoryPlugin';
       this.options.itemsPerPage = isAllowed ? perPage : this.defaultItemsPerPage;
       this.perPageSelect.val(this.options.itemsPerPage);
 
-      jcf.refresh(this.perPageSelect);
+      refreshCustomSelect(this.perPageSelect);
     },
     /**
      * Limits page number to the range of available pages
@@ -1349,10 +1464,9 @@ import './storageHistoryPlugin';
           field.removeData('isChanged');
         }
 
-        field.data('jcfInstance').values = field.attr('value').split(',');
+        setRangeValues(field, field.attr('value').split(','));
         field.trigger('input');
         input.val('');
-        jcf.refresh(field);
       });
 
       // reset search and sort fields
@@ -1362,7 +1476,7 @@ import './storageHistoryPlugin';
 
       this.sortSelect.prop('selectedIndex', 0);
 
-      jcf.refresh(this.sortSelect);
+      refreshCustomSelect(this.sortSelect);
 
       this.filterCheckboxes.each((i, elem) => {
         const currCheckbox = $(elem);

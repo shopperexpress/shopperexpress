@@ -19,10 +19,10 @@ if ( have_rows( 'slider', 'options' ) ) :
 	<ul class="drop-category-holder" id="accordionCategory">
 		<?php foreach ( $type_list as $index => $type ) : ?>
 			<li>
-				<a class="drop-category-opener collapsed" data-toggle="collapse" href="#collapse-<?php echo $index; ?>"><?php echo $type; ?><svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" height="24px" viewBox="0 -960 960 960" width="24px" fill="#ffffff">
+				<a class="drop-category-opener collapsed" data-bs-toggle="collapse" href="#collapse-<?php echo $index; ?>"><?php echo $type; ?><svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" height="24px" viewBox="0 -960 960 960" width="24px" fill="#ffffff">
 						<path d="M480-344 240-584l56-56 184 184 184-184 56 56-240 240Z"></path>
 					</svg></a>
-				<ul id="collapse-<?php echo $index; ?>" class="collapse drop-category-list" data-parent="#accordionCategory">
+				<ul id="collapse-<?php echo $index; ?>" class="collapse drop-category-list" data-bs-parent="#accordionCategory">
 					<?php
 					while ( have_rows( 'slider', 'options' ) ) :
 						the_row();

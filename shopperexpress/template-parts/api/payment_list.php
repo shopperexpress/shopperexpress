@@ -105,7 +105,7 @@ while ( have_rows( 'payment_list', 'options' ) ) :
 						<strong class="price"<?php echo $style_attr; // phpcs:ignore ?>><?php echo $payment; // phpcs:ignore ?></strong>
 					</div>
 				<?php else : ?>
-					<a href="#" data-post="<?php echo esc_attr( $vin ); ?>" data-toggle="modal" data-target="#unlockSavingsModal">
+					<a href="#" data-post="<?php echo esc_attr( $vin ); ?>" data-bs-toggle="modal" data-bs-target="#unlockSavingsModal">
 						<?php if ( 'single' === $style ) : ?>
 							<div class="text-holder">
 								<h4 class="h3"><?php echo esc_html( $heading ); ?></h4>
@@ -114,7 +114,7 @@ while ( have_rows( 'payment_list', 'options' ) ) :
 							<?php if ( 'visible' === $show_payment || wps_auth() ) : ?>
 								<strong class="price"<?php echo $style_attr; // phpcs:ignore ?>><?php echo $payment; // phpcs:ignore ?></strong>
 							<?php else : ?>
-								<span class="btn btn-primary unlock-item" data-toggle="modal" data-target="#unlockSavingsModal">
+								<span class="btn btn-primary unlock-item" data-bs-toggle="modal" data-bs-target="#unlockSavingsModal">
 									<?php the_sub_field( 'lock_svg_icon' ); ?>
 									<?php the_sub_field( 'lock_text' ); ?>
 								</span>
@@ -153,7 +153,7 @@ while ( have_rows( 'payment_list', 'options' ) ) :
 		if ( ( $post_type === $vehicle_type || 'All' === $vehicle_type ) && $show && $payment ) :
 			?>
 			<li class="<?php echo ! $lock ? 'show' : ''; ?>">
-				<a href="#"<?php echo $lock ? ' data-post="' . esc_attr( $vin ) . '" data-toggle="modal" data-target="#unlockSavingsModal"' : ''; ?>>
+				<a href="#"<?php echo $lock ? ' data-post="' . esc_attr( $vin ) . '" data-bs-toggle="modal" data-bs-target="#unlockSavingsModal"' : ''; ?>>
 					<?php if ( 'single' === $style ) : ?>
 						<div class="text-holder">
 							<?php if ( $title ) : ?>
@@ -164,7 +164,7 @@ while ( have_rows( 'payment_list', 'options' ) ) :
 						<?php if ( ! $lock || wps_auth() ) : ?>
 							<strong class="price"><?php echo $payment; // phpcs:ignore ?></strong>
 						<?php else : ?>
-							<span class="btn btn-primary unlock-item" data-toggle="modal" data-target="#unlockSavingsModal">
+							<span class="btn btn-primary unlock-item" data-bs-toggle="modal" data-bs-target="#unlockSavingsModal">
 								<?php echo $lock_icon; // phpcs:ignore ?>
 								<?php echo esc_html( $lock_text ); ?>
 							</span>

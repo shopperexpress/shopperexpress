@@ -60,7 +60,7 @@
     padding: 16px;
     transform: translateY(-16px);
 
-    @include media('>=tablet') {
+    @include media-breakpoint-up(md) {
       padding: 24px;
     }
   }

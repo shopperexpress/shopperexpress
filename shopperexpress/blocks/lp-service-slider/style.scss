@@ -18,7 +18,7 @@
     margin-bottom: 24px;
     width: 100%;
 
-    @include media('>=desktop') {
+    @include media-breakpoint-up(lg) {
       border-radius: $lp-radius;
     }
 

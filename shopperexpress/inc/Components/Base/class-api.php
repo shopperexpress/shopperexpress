@@ -618,6 +618,7 @@ class Api implements Theme_Component {
 
 				// Set up vehicle data array
 				$vehicle_data = array(
+					'id'     => (int) $post_id,
 					'title'  => esc_html( get_the_title( $post_id ) ),
 					'link'   => esc_url( get_the_permalink( $post_id ) ),
 					'search' => $post_type === 'service-offers' ? wp_kses_post( get_the_content( $post_id ) ) : esc_html( get_the_title( $post_id ) ),
@@ -948,6 +949,7 @@ class Api implements Theme_Component {
 
 				// Set up vehicle data array
 				$vehicle_data = array(
+					'id'     => (int) $post_id,
 					'title'  => esc_html( get_the_title( $post_id ) ),
 					'link'   => esc_url( get_the_permalink( $post_id ) ),
 					'search' => $post_type === 'service-offers' ? wp_kses_post( get_the_content( $post_id ) ) : esc_html( get_the_title( $post_id ) ),

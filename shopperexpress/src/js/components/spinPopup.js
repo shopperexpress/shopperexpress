@@ -1,7 +1,7 @@
 import SpinPopup from '../plugins/spinPopupPlugin';
 
 export default function initSpinPopup() {
-  jQuery('a.btn-spin[data-fancybox]').each((index, element) => {
+  document.querySelectorAll('a.btn-spin[data-fancybox]').forEach((element) => {
     new SpinPopup(element);
   });
 }

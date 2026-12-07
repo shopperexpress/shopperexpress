@@ -1,5 +1,8 @@
 import EditModal from '../plugins/editModalPlugin';
 
+const activeClass = 'show';
+const loadingClass = 'loading';
+
 // Edit modal init
 export default function initEditModal() {
   document.querySelectorAll('.modal-edit').forEach((modal) => {
@@ -9,146 +12,158 @@ export default function initEditModal() {
     }
   });
 
-  // API mode edit modal — save to Intice Nexus via wps_api_save_vehicle.
-  const $apiModal = jQuery('#editModal:has(#api-edit-form)');
-  if ($apiModal.length) {
-    const $form = $apiModal.find('#api-edit-form');
-    const $errorAlert = $apiModal.find('.alert.bg-danger');
-    const $successAlert = $apiModal.find('.alert.bg-success');
+  initApiModal();
+  initConfirmDelete();
+}
 
-    $apiModal.on('click', '[data-save]', function (e) {
-      e.preventDefault();
+// API mode edit modal — save to Intice Nexus via wps_api_save_vehicle.
+function initApiModal() {
+  const apiModal = document.querySelector('#api-edit-form')?.closest('#editModal');
 
-      const formData = new FormData($form[0]);
-      formData.append('action', 'wps_api_save_vehicle');
+  if (!apiModal) return;
 
-      $form.addClass('loading');
-      $errorAlert.removeClass('show');
-      $successAlert.removeClass('show');
+  const form = apiModal.querySelector('#api-edit-form');
+  const errorAlert = apiModal.querySelector('.alert.bg-danger');
+  const successAlert = apiModal.querySelector('.alert.bg-success');
 
-      jQuery.ajax({
-        url: window.ajax.admin,
-        type: 'POST',
-        data: formData,
-        processData: false,
-        contentType: false,
-        success: function (response) {
-          $form.removeClass('loading');
-          if (response.success) {
-            $successAlert.addClass('show');
-          } else {
-            $errorAlert.addClass('show');
-            console.error(response.data?.message || 'API save error');
-          }
-        },
-        error: function (xhr) {
-          $form.removeClass('loading');
-          $errorAlert.addClass('show');
-          console.error('AJAX Error:', xhr);
-        },
-      });
-    });
-
-    $apiModal.on('click', '.close-alert', function () {
-      jQuery(this).closest('.alert').removeClass('show');
-    });
-
-    $apiModal.on('hidden.bs.modal', function () {
-      $errorAlert.removeClass('show');
-      $successAlert.removeClass('show');
-    });
-
-    // API mode: per-vehicle cache clear (same 'clear' action/handler as legacy mode).
-    $apiModal.on('click', '[data-clear]', function (e) {
-      e.preventDefault();
-
-      const postType = jQuery(this).data('clear');
-
-      $form.addClass('loading');
-      $errorAlert.removeClass('show');
-      $successAlert.removeClass('show');
-
-      jQuery.ajax({
-        url: window.ajax.admin,
-        type: 'POST',
-        data: {
-          action: 'clear',
-          post_type: postType,
-        },
-        success: function (response) {
-          $form.removeClass('loading');
-          if (response.success) {
-            $successAlert.find('strong').text(response.data.message);
-            $successAlert.addClass('show');
-          } else {
-            $errorAlert.find('strong').text(response.data?.message || 'Clear cache error');
-            $errorAlert.addClass('show');
-            console.error(response.data?.message || 'Clear cache error');
-          }
-        },
-        error: function (xhr) {
-          $form.removeClass('loading');
-          $errorAlert.find('strong').text('Clear cache request failed.');
-          $errorAlert.addClass('show');
-          console.error('AJAX Error:', xhr);
-        },
-      });
-    });
+  function hideAlerts() {
+    errorAlert?.classList.remove(activeClass);
+    successAlert?.classList.remove(activeClass);
   }
 
-  // Confirm delete button handler
-  jQuery('#confirmYes').on('click', function (e) {
+  function showAlert(alert, message) {
+    const text = alert?.querySelector('strong');
+
+    if (message && text) {
+      text.textContent = message;
+    }
+
+    alert?.classList.add(activeClass);
+  }
+
+  onClick(apiModal, '[data-save]', (e) => {
     e.preventDefault();
 
-    const $btn = jQuery(this);
-    const vin = $btn.data('vin');
+    const formData = new FormData(form);
+
+    formData.append('action', 'wps_api_save_vehicle');
+
+    form.classList.add(loadingClass);
+    hideAlerts();
+
+    post(formData).then(
+      (response) => {
+        form.classList.remove(loadingClass);
+
+        if (response.success) {
+          showAlert(successAlert);
+        } else {
+          showAlert(errorAlert);
+          console.error(response.data?.message || 'API save error');
+        }
+      },
+      (error) => {
+        form.classList.remove(loadingClass);
+        showAlert(errorAlert);
+        console.error('AJAX Error:', error);
+      }
+    );
+  });
+
+  onClick(apiModal, '.close-alert', (_event, button) => {
+    button.closest('.alert')?.classList.remove(activeClass);
+  });
+
+  // Bootstrap 4 modal events are jQuery-only
+  jQuery(apiModal).on('hidden.bs.modal', hideAlerts);
+
+  // API mode: per-vehicle cache clear (same 'clear' action/handler as legacy mode).
+  onClick(apiModal, '[data-clear]', (e, button) => {
+    e.preventDefault();
+
+    form.classList.add(loadingClass);
+    hideAlerts();
+
+    post(new URLSearchParams({ action: 'clear', post_type: button.dataset.clear })).then(
+      (response) => {
+        form.classList.remove(loadingClass);
+
+        if (response.success) {
+          showAlert(successAlert, response.data.message);
+        } else {
+          showAlert(errorAlert, response.data?.message || 'Clear cache error');
+          console.error(response.data?.message || 'Clear cache error');
+        }
+      },
+      (error) => {
+        form.classList.remove(loadingClass);
+        showAlert(errorAlert, 'Clear cache request failed.');
+        console.error('AJAX Error:', error);
+      }
+    );
+  });
+}
+
+// Confirm delete button handler
+function initConfirmDelete() {
+  const confirmButton = document.getElementById('confirmYes');
+
+  confirmButton?.addEventListener('click', (e) => {
+    e.preventDefault();
+
+    const { vin, postId } = confirmButton.dataset;
 
     // API mode: trash the vehicle via Intice Nexus (soft-delete), keyed by VIN.
     if (vin) {
-      const nonce = jQuery('#api-edit-form input[name="delete_nonce"]').val();
+      const nonce = document.querySelector('#api-edit-form input[name="delete_nonce"]')?.value ?? '';
 
-      jQuery.ajax({
-        url: window.ajax.admin,
-        type: 'POST',
-        data: {
-          action: 'wps_api_delete_vehicle',
-          vin: vin,
-          nonce: nonce,
-        },
-        success: function (response) {
+      post(new URLSearchParams({ action: 'wps_api_delete_vehicle', vin, nonce })).then(
+        (response) => {
           if (response.success) {
             window.location.href = '/';
           } else {
             console.error('Error: ' + (response.data?.message || response.data));
           }
         },
-        error: function () {
-          console.error('AJAX request failed');
-        },
-      });
+        () => console.error('AJAX request failed')
+      );
 
       return;
     }
 
-    const post_id = $btn.data('post-id');
-
-    jQuery.ajax({
-      url: window.ajax.admin,
-      type: 'POST',
-      data: {
-        action: 'delete_listings',
-        post_id: post_id,
-      },
-      success: function (response) {
+    post(new URLSearchParams({ action: 'delete_listings', post_id: postId ?? '' })).then(
+      (response) => {
         if (response.success) {
           window.location.href = '/';
         } else {
           console.error('Error: ' + response.data);
         }
       },
-      error: function () {
-        console.error('AJAX request failed');
-      },
-    });
+      () => console.error('AJAX request failed')
+    );
+  });
+}
+
+// POST to admin-ajax and resolve with parsed JSON; rejects on HTTP/network/parse errors
+function post(body) {
+  return fetch(window.ajax.admin, {
+    method: 'POST',
+    headers: { 'X-Requested-With': 'XMLHttpRequest' },
+    body,
+  }).then((response) => {
+    if (!response.ok) throw new Error(`HTTP error! status: ${response.status}`);
+
+    return response.json();
+  });
+}
+
+// Delegated click inside the holder
+function onClick(holder, selector, handler) {
+  holder.addEventListener('click', (e) => {
+    const target = e.target.closest(selector);
+
+    if (target && holder.contains(target)) {
+      handler(e, target);
+    }
   });
 }

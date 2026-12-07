@@ -150,7 +150,7 @@ while ( have_posts() ) :
 								<li><a href="<?php echo esc_url( get_post_type_archive_link( $post_type ) ); ?>"><?php esc_attr_e( 'All Offers', 'shopperexpress' ); ?></a></li>
 							</ol>
 							<?php if ( $year || $make || $model ) : ?>
-								<ul class="code-list text-right text-capitalize list-unstyled">
+								<ul class="code-list text-end text-capitalize list-unstyled">
 									<?php if ( $year || $make ) : ?>
 										<li>
 											<?php
@@ -434,7 +434,7 @@ while ( have_posts() ) :
 							$button_label = ! empty( $button_label ) ? $button_label : __( 'Search Inventory', 'shopperexpress' );
 
 							if ( $button_url && $counter_for_button == 0 ) {
-								echo '<a href="' . esc_url( $button_url ) . '" class="btn btn-primary btn-custom btn-block">' . esc_html( $button_label ) . '</a>';
+								echo '<a href="' . esc_url( $button_url ) . '" class="btn btn-primary btn-custom d-block w-100">' . esc_html( $button_label ) . '</a>';
 							}
 							++$counter_for_button;
 							if ( get_row_layout() == 'payment' && have_rows( 'payment_list' ) ) {
@@ -504,7 +504,7 @@ while ( have_posts() ) :
 												<?php
 												if ( $event == 'popup' && $text ) {
 													if ( $show_popup ) {
-														echo '<a href="#" data-toggle="modal" data-target="#' . $show_popup . '">';
+														echo '<a href="#" data-bs-toggle="modal" data-bs-target="#' . $show_popup . '">';
 													}
 												}
 												if ( $lock == true && wps_auth() && $event != 'popup' && $text ) {
@@ -521,7 +521,7 @@ while ( have_posts() ) :
 												</div>
 												<?php
 												if ( $lock == true && ! wps_auth() && $event != 'popup' ) :
-													echo '<span class="unlock-item" data-toggle="modal" data-target="#unlockSavingsModal"><svg xmlns="http://www.w3.org/2000/svg" height="24px" viewBox="0 -960 960 960" width="24px" fill="#FFFFFF">
+													echo '<span class="unlock-item" data-bs-toggle="modal" data-bs-target="#unlockSavingsModal"><svg xmlns="http://www.w3.org/2000/svg" height="24px" viewBox="0 -960 960 960" width="24px" fill="#FFFFFF">
 																										<path
 																												d="M840-640q32 0 56 24t24 56v80q0 7-1.5 15t-4.5 15L794-168q-9 20-30 34t-44 14H400q-33 0-56.5-23.5T320-200v-407q0-16 6.5-30.5T344-663l217-216q15-14 35.5-17t39.5 7q19 10 27.5 28t3.5 37l-45 184h218ZM160-120q-33 0-56.5-23.5T80-200v-360q0-33 23.5-56.5T160-640q33 0 56.5 23.5T240-560v360q0 33-23.5 56.5T160-120Z"
 																										/></svg
@@ -612,7 +612,7 @@ while ( have_posts() ) :
 							if ( $link && ! $popup_form ) {
 								echo wps_get_link( $link, 'btn btn-outline-primary', null );
 							} elseif ( $popup_form && $link ) {
-								echo '<a class="btn btn-outline-primary" href="#" data-toggle="modal" data-target="#contactModal">' . $link['title'] . '</a>';
+								echo '<a class="btn btn-outline-primary" href="#" data-bs-toggle="modal" data-bs-target="#contactModal">' . $link['title'] . '</a>';
 							}
 							if ( $phone = get_field( $post_type . '_phone', 'options' ) ) {
 								?>

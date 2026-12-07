@@ -57,7 +57,7 @@ if ( $key && $value ) :
 						if ( $type == $post_type ) :
 							?>
 							class="active" <?php endif; ?>>
-							<a href="<?php echo home_url( $type ); ?>" class="btn btn-block"><?php echo str_replace( '-', ' ', $type ); ?></a>
+							<a href="<?php echo home_url( $type ); ?>" class="btn d-block w-100"><?php echo str_replace( '-', ' ', $type ); ?></a>
 							</li>
 						<?php endforeach; ?>
 				</ul>
@@ -72,7 +72,7 @@ if ( $key && $value ) :
 					?>
 					<div class="filter-result">
 						<span class="result-detail"><?php esc_html_e( 'Showing', 'shopperexpress' ); ?> <strong class="result-current">0</strong> <?php esc_html_e( 'of', 'shopperexpress' ); ?> <strong class="result-total">0</strong> <span data-singular-text="result" data-plural-text="results"></span> <?php esc_html_e( 'found', 'shopperexpress' ); ?></span>
-						<button type="button" class="btn btn-secondary btn-block btn-reset"><?php esc_html_e( 'show all vehicles', 'shopperexpress' ); ?></button>
+						<button type="button" class="btn btn-secondary d-block w-100 btn-reset"><?php esc_html_e( 'show all vehicles', 'shopperexpress' ); ?></button>
 					</div>
 				<?php endif; ?>
 				<?php if ( $post_type != 'lease-offers' ) : ?>
@@ -305,7 +305,7 @@ if ( $key && $value ) :
 					<ul class="selected-filters-list"></ul>
 					<div class="select-box">
 						<label class="text" for="sort"><?php esc_html_e( 'sort by', 'shopperexpress' ); ?>:</label>
-						<select id="sort" class="sort" name="sort" data-jcf='{"fakeDropInBody": false}'>
+						<select id="sort" class="sort" name="sort">
 							<option value=""><?php esc_html_e( 'choose option', 'shopperexpress' ); ?></option>
 							<?php
 							if ( in_array( $post_type, array( 'conditional-offers', 'finance-offers', 'lease-offers' ) ) ) :
@@ -378,14 +378,14 @@ if ( $key && $value ) :
 							<path
 								d="m432-480 156 156q11 11 11 28t-11 28q-11 11-28 11t-28-11L348-452q-6-6-8.5-13t-2.5-15q0-8 2.5-15t8.5-13l184-184q11-11 28-11t28 11q11 11 11 28t-11 28L432-480Z" />
 						</svg>
-						<span class="sr-only"><?php esc_html_e( 'Previous page', 'shopperexpress' ); ?></span></a>
+						<span class="visually-hidden"><?php esc_html_e( 'Previous page', 'shopperexpress' ); ?></span></a>
 					<div class="pagination-text"><?php esc_html_e( 'Page', 'shopperexpress' ); ?> <span class="curr-page">1</span> of <span class="total-pages"></span></div>
 					<a href="#" class="btn-next">
 						<svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" height="24px" viewBox="0 -960 960 960" width="24px" fill="#FFFFFF">
 							<path
 								d="M504-480 348-636q-11-11-11-28t11-28q11-11 28-11t28 11l184 184q6 6 8.5 13t2.5 15q0 8-2.5 15t-8.5 13L404-268q-11 11-28 11t-28-11q-11-11-11-28t11-28l156-156Z" />
 						</svg>
-						<span class="sr-only"><?php esc_html_e( 'Next page', 'shopperexpress' ); ?></span></a>
+						<span class="visually-hidden"><?php esc_html_e( 'Next page', 'shopperexpress' ); ?></span></a>
 				</div>
 			</div>
 			<?php

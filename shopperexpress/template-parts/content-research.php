@@ -32,12 +32,12 @@ $aria_label = array( esc_html__( 'Go to', 'shopperexpress' ), esc_html( $year ),
 				)
 			);
 			?>
-			<a href="<?php echo esc_url( get_the_permalink( $post_id ) ); ?>" class="btn btn-primary btn-custom btn-block"><?php esc_html_e( 'Explore', 'shopperexpress' ); ?></a>
+			<a href="<?php echo esc_url( get_the_permalink( $post_id ) ); ?>" class="btn btn-primary btn-custom d-block w-100"><?php esc_html_e( 'Explore', 'shopperexpress' ); ?></a>
 			<?php
 			$searchinventory = get_field( 'searchinventory', $post_id );
 			if ( $searchinventory ) :
 				?>
-				<a href="<?php echo $searchinventory; ?>" class="btn btn-primary btn-custom btn-block"><?php esc_html_e( 'Search Inventory', 'shopperexpress' ); ?></a>
+				<a href="<?php echo $searchinventory; ?>" class="btn btn-primary btn-custom d-block w-100"><?php esc_html_e( 'Search Inventory', 'shopperexpress' ); ?></a>
 			<?php endif; ?>
 		</div>
 	</div>

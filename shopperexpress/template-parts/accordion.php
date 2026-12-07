@@ -14,63 +14,22 @@ $get_model     = ! empty( $args['model'] ) ? $args['model'] : '';
 $accordion     = array();
 
 if ( 'random' === $get_type ) {
-
-	$get_post_type = sanitize_title( $get_post_type );
-
-	$possible_values = array(
-		$get_post_type,
-		ucwords( str_replace( '-', ' ', $get_post_type ) ),
-		ucfirst( str_replace( '-', ' ', $get_post_type ) ),
-		strtoupper( str_replace( '-', ' ', $get_post_type ) ),
+	// Imported FAQs fixed to this page: picked once with the same matching rules the random
+	// rotation used (Type = page post type, model or no model), then saved — see
+	// App\Components\Base\Faq. Rendered here in the HTML, the same way as on the FAQ Hub.
+	$page_faqs = \App\Components\Base\Faq::get_page_faqs(
+		array(
+			'post_type' => sanitize_title( $get_post_type ),
+			'model'     => $get_model,
+		)
 	);
 
-	$model_slugs = array_filter( array_map( 'sanitize_title', (array) $get_model ) );
-
-	$query_args = array(
-		'post_type'      => 'faq',
-		'posts_per_page' => 3,
-		'fields'         => 'ids',
-		'no_found_rows'  => true,
-		'orderby'        => 'rand',
-		'meta_query'     => array(
-			array(
-				'key'     => 'type',
-				'value'   => $possible_values,
-				'compare' => 'IN',
-			),
-		),
-	);
-
-	if ( $model_slugs ) {
-		$query_args['tax_query'] = array(
-			'relation' => 'OR',
-			array(
-				'taxonomy' => 'faq_model',
-				'operator' => 'NOT EXISTS',
-			),
-			array(
-				'taxonomy' => 'faq_model',
-				'field'    => 'slug',
-				'terms'    => $model_slugs,
-				'operator' => 'IN',
-			),
+	foreach ( $page_faqs as $faq ) {
+		$accordion[] = array(
+			'title'    => \App\Components\Base\Faq::render_question( $faq ),
+			'text'     => \App\Components\Base\Faq::render_answer( $faq ),
+			'rendered' => true,
 		);
-	}
-
-	$query = new WP_Query( $query_args );
-
-	if ( $query->posts ) {
-		foreach ( $query->posts as $item ) {
-			$get_title = get_the_title( $item );
-			$get_text  = get_the_content( false, false, $item );
-			if ( $get_title || $get_text ) {
-				$accordion[] = array(
-					'title' => $get_title,
-					'text'  => $get_text,
-				);
-			}
-		}
-		wp_reset_postdata();
 	}
 } else {
 	while ( have_rows( 'accordion_srp', $page_id ) ) :
@@ -113,8 +72,8 @@ if ( $accordion ) :
 										?>
 										collapsed<?php endif; ?>"
 										type="button"
-										data-toggle="collapse"
-										data-target="#collapse<?php echo esc_attr( $row ); ?>"
+										data-bs-toggle="collapse"
+										data-bs-target="#collapse<?php echo esc_attr( $row ); ?>"
 										aria-expanded="
 									<?php if ( 0 !== $row ) : ?>
 										true
@@ -142,9 +101,9 @@ if ( $accordion ) :
 								?>
 								show<?php endif; ?>"
 								aria-labelledby="heading<?php echo esc_attr( $row ); ?>"
-								data-parent="#accordionInfo">
+								data-bs-parent="#accordionInfo">
 								<div itemprop="text" class="accordion-info-body">
-									<?php echo wp_kses_post( do_shortcode( $get_text ) ); ?>
+									<?php echo ! empty( $item['rendered'] ) ? $get_text : wp_kses_post( do_shortcode( $get_text ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- rendered = Faq::render_answer(), already wp_kses_post(). ?>
 								</div>
 							</div>
 						</li>

@@ -151,7 +151,7 @@
 							<?php endif; ?>
 							<div class="dropdown-models">
 								<div class="scroll-holder">
-									<div class="jcf-scrollable">
+									<div data-simplebar data-simplebar-auto-hide="false">
 										<ul class="drop-model-slider" data-filter-group="car-type">
 											<li class="active"><a href="#" data-filter="all">
 													<?php
@@ -241,7 +241,7 @@
 						}
 						?>
 						<div class="<?php echo esc_attr( $apps_dropdown_class ); ?>">
-							<button type="button" class="btn header-btn btn-app dropdown-toggle" aria-label="<?php _e( 'Toggle Dropdown', 'shopperexpress' ); ?>" id="dropdownMenuApps" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+							<button type="button" class="btn header-btn btn-app dropdown-toggle" aria-label="<?php _e( 'Toggle Dropdown', 'shopperexpress' ); ?>" id="dropdownMenuApps" data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
 								<svg xmlns="http://www.w3.org/2000/svg" height="24px" viewBox="0 -960 960 960" width="24px" fill="#FFFFFF" aria-hidden="true">
 									<path d="M240-160q-33 0-56.5-23.5T160-240q0-33 23.5-56.5T240-320q33 0 56.5 23.5T320-240q0 33-23.5 56.5T240-160Zm240 0q-33 0-56.5-23.5T400-240q0-33 23.5-56.5T480-320q33 0 56.5 23.5T560-240q0 33-23.5 56.5T480-160Zm240 0q-33 0-56.5-23.5T640-240q0-33 23.5-56.5T720-320q33 0 56.5 23.5T800-240q0 33-23.5 56.5T720-160ZM240-400q-33 0-56.5-23.5T160-480q0-33 23.5-56.5T240-560q33 0 56.5 23.5T320-480q0 33-23.5 56.5T240-400Zm240 0q-33 0-56.5-23.5T400-480q0-33 23.5-56.5T480-560q33 0 56.5 23.5T560-480q0 33-23.5 56.5T480-400Zm240 0q-33 0-56.5-23.5T640-480q0-33 23.5-56.5T720-560q33 0 56.5 23.5T800-480q0 33-23.5 56.5T720-400ZM240-640q-33 0-56.5-23.5T160-720q0-33 23.5-56.5T240-800q33 0 56.5 23.5T320-720q0 33-23.5 56.5T240-640Zm240 0q-33 0-56.5-23.5T400-720q0-33 23.5-56.5T480-800q33 0 56.5 23.5T560-720q0 33-23.5 56.5T480-640Zm240 0q-33 0-56.5-23.5T640-720q0-33 23.5-56.5T720-800q33 0 56.5 23.5T800-720q0 33-23.5 56.5T720-640Z"></path>
 								</svg>
@@ -251,7 +251,7 @@
 								array(
 									'container'      => false,
 									'theme_location' => 'drop-down',
-									'menu_class'     => 'dropdown-menu dropdown-menu-right',
+									'menu_class'     => 'dropdown-menu dropdown-menu-end',
 									'items_wrap'     => '<div id="%1$s" class="%2$s" aria-labelledby="dropdownMenuApps">%3$s</div>',
 									'walker'         => new Drop_Down_Walker_Nav_Menu(),
 								)
@@ -297,13 +297,13 @@
 								echo 'active';
 							}
 							?>
-							" aria-label="<?php _e( 'Toggle Dropdown', 'shopperexpress' ); ?>" id="dropdownMenuUser" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+							" aria-label="<?php _e( 'Toggle Dropdown', 'shopperexpress' ); ?>" id="dropdownMenuUser" data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
 								<svg xmlns="http://www.w3.org/2000/svg" height="24px" viewBox="0 -960 960 960" width="24px" fill="#FFFFFF" aria-hidden="true">
 									<path
 										d="M234-276q51-39 114-61.5T480-360q69 0 132 22.5T726-276q35-41 54.5-93T800-480q0-133-93.5-226.5T480-800q-133 0-226.5 93.5T160-480q0 59 19.5 111t54.5 93Zm246-164q-59 0-99.5-40.5T340-580q0-59 40.5-99.5T480-720q59 0 99.5 40.5T620-580q0 59-40.5 99.5T480-440Zm0 360q-83 0-156-31.5T197-197q-54-54-85.5-127T80-480q0-83 31.5-156T197-763q54-54 127-85.5T480-880q83 0 156 31.5T763-763q54 54 85.5 127T880-480q0 83-31.5 156T763-197q-54 54-127 85.5T480-80Z" />
 								</svg>
 							</button>
-							<div class="dropdown-menu dropdown-menu-right" aria-labelledby="dropdownMenuUser" data-user="<?php echo get_current_user_id(); ?>">
+							<div class="dropdown-menu dropdown-menu-end" aria-labelledby="dropdownMenuUser" data-user="<?php echo get_current_user_id(); ?>">
 								<?php echo $html; ?>
 							</div>
 						</div>
@@ -333,13 +333,14 @@
 									</li>
 									<?php
 								elseif ( get_row_layout() == 'menu' && $menu ) :
+									$menu_slide_id = 'nav-menu-' . get_row_index();
 									?>
-									<li class="active">
+									<li>
 										<?php
 										$title = get_sub_field( 'title' );
 										if ( $title ) :
 											?>
-											<a class="slide-opener" href="#"><?php echo $title; ?>
+											<a class="slide-opener" href="#<?php echo esc_attr( $menu_slide_id ); ?>" data-bs-toggle="collapse" role="button" aria-expanded="true" aria-controls="<?php echo esc_attr( $menu_slide_id ); ?>"><?php echo $title; ?>
 												<svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" height="24px" viewBox="0 -960 960 960" width="24px" fill="#999999">
 													<path d="M480-344 240-584l56-56 184 184 184-184 56 56-240 240Z" />
 												</svg>
@@ -350,7 +351,8 @@
 											array(
 												'container' => false,
 												'menu'   => $menu,
-												'menu_class' => 'menu-slide',
+												'menu_id' => $menu_slide_id,
+												'menu_class' => 'menu-slide collapse show',
 												'items_wrap' => '<ul id="%1$s" class="%2$s">%3$s</ul>',
 												'walker' => new Custom_Walker_Nav_Menu(),
 											)
@@ -417,7 +419,7 @@
 										<div class="modal-dialog modal-form modal-dialog-scrollable modal-dialog-centered">
 											<div class="modal-content">
 												<div class="modal-header">
-													<button type="button" class="close" data-dismiss="modal" aria-label="Close">
+													<button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close">
 														<svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" height="24px" viewBox="0 -960 960 960" width="24px" fill="#000000">
 															<path
 																d="M480-424 284-228q-11 11-28 11t-28-11q-11-11-11-28t11-28l196-196-196-196q-11-11-11-28t11-28q11-11 28-11t28 11l196 196 196-196q11-11 28-11t28 11q11 11 11 28t-11 28L536-480l196 196q11 11 11 28t-11 28q-11 11-28 11t-28-11L480-424Z" />
@@ -470,7 +472,7 @@
 					</div>
 					<div class="search-modal__loader" data-search-modal-loader>
 						<div class="spinner-border" role="status">
-							<span class="sr-only"><?php esc_html_e( 'Loading...', 'shopperexpress' ); ?></span>
+							<span class="visually-hidden"><?php esc_html_e( 'Loading...', 'shopperexpress' ); ?></span>
 						</div>
 					</div>
 					<script id="search-modal-view-all-template" type="text/x-handlebars-template">

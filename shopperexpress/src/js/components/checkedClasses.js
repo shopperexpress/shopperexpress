@@ -1,43 +1,35 @@
 // checked classes when element active
 export default function initCheckedClasses() {
-  const checkedClass = 'input-checked',
-    parentCheckedClass = 'input-checked-parent';
-
+  const checkedClass = 'input-checked';
+  const parentCheckedClass = 'input-checked-parent';
   const pairs = [];
 
-  jQuery('label[for]').each(function (index, label) {
-    const input = jQuery('#' + label.htmlFor);
+  // refresh classes
+  function refreshState(input, label) {
+    const isChecked = input.checked;
 
-    label = jQuery(label);
+    input.parentElement.classList.toggle(parentCheckedClass, isChecked);
+    label.classList.toggle(checkedClass, isChecked);
+  }
+
+  document.querySelectorAll('label[for]').forEach((label) => {
+    const input = document.getElementById(label.htmlFor);
+
+    if (!input) return;
+
+    pairs.push({ input, label });
 
     // click handler
-    if (input.length) {
-      pairs.push({ input: input, label: label });
-
-      input.bind('click change', function () {
-        if (input.is(':radio')) {
-          jQuery.each(pairs, function (index, pair) {
-            refreshState(pair.input, pair.label);
-          });
+    ['click', 'change'].forEach((eventName) => {
+      input.addEventListener(eventName, () => {
+        if (input.type === 'radio') {
+          pairs.forEach((pair) => refreshState(pair.input, pair.label));
         } else {
           refreshState(input, label);
         }
       });
+    });
 
-      refreshState(input, label);
-    }
+    refreshState(input, label);
   });
-
-  // refresh classes
-  function refreshState(input, label) {
-    if (input.length) {
-      if (input.is(':checked')) {
-        input.parent().addClass(parentCheckedClass);
-        label.addClass(checkedClass);
-      } else {
-        input.parent().removeClass(parentCheckedClass);
-        label.removeClass(checkedClass);
-      }
-    }
-  }
 }

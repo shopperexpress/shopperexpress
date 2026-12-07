@@ -7,7 +7,7 @@
 .lp-steps-wrap {
   position: relative;
 
-  @include media('>=desktop') {
+  @include media-breakpoint-up(lg) {
     margin-left: -7px;
     padding-top: 5px;
   }
@@ -100,7 +100,7 @@
     font-size: 24px;
     line-height: 1.1428;
 
-    @include media('>=desktop') {
+    @include media-breakpoint-up(lg) {
       font-size: 28px;
     }
   }

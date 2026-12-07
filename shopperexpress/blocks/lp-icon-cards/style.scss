@@ -6,7 +6,7 @@
 
 .lp-section-contact {
   .lp-section__holder {
-    @include media('>=widescreen') {
+    @include media-breakpoint-up(xl) {
       padding-block: 96px;
     }
   }
@@ -20,11 +20,11 @@
     top: -360px;
     left: -112px;
 
-    @include media('>=desktop') {
+    @include media-breakpoint-up(lg) {
       top: -208px;
     }
 
-    @include media('>=widescreen') {
+    @include media-breakpoint-up(xl) {
       top: -208px;
     }
   }
@@ -33,11 +33,11 @@
     right: -106px;
     bottom: -400px;
 
-    @include media('>=desktop') {
+    @include media-breakpoint-up(lg) {
       bottom: -307px;
     }
 
-    @include media('>=widescreen') {
+    @include media-breakpoint-up(xl) {
       bottom: -307px;
     }
   }
@@ -48,15 +48,15 @@
   grid-template-columns: repeat(1, 1fr);
   gap: 16px;
 
-  @include media('>=tablet') {
+  @include media-breakpoint-up(md) {
     grid-template-columns: repeat(2, 1fr);
   }
 
-  @include media('>=desktop') {
+  @include media-breakpoint-up(lg) {
     gap: 24px;
   }
 
-  @include media('>=widescreen') {
+  @include media-breakpoint-up(xl) {
     grid-template-columns: repeat(4, 1fr);
   }
 }
@@ -71,7 +71,7 @@
   font-size: 16px;
   line-height: 1.5;
 
-  @include media('>=desktop') {
+  @include media-breakpoint-up(lg) {
     border-radius: $lp-radius;
   }
 

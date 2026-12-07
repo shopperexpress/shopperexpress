@@ -51,6 +51,17 @@ class Intice_Api_Client {
 	const FAILURE_BACKOFF = 60;
 
 	/**
+	 * Site-wide pause after Nexus answers 429 "Too Many Attempts": while it lasts, no GET
+	 * request (visitor, cron regen or SOC build) reaches Nexus — every other list/VIN would
+	 * just get another 429 and keep the rate-limit window from resetting. Retry-After is
+	 * honoured when present, clamped to [RATE_LIMIT_MIN, RATE_LIMIT_MAX] seconds.
+	 */
+	const RATE_LIMIT_TRANSIENT = 'intice_rate_limited';
+	const RATE_LIMIT_DEFAULT   = 60;
+	const RATE_LIMIT_MIN       = 30;
+	const RATE_LIMIT_MAX       = 600;
+
+	/**
 	 * Single-flight lock lifetime for a live (visitor-triggered) Nexus fetch — a bit longer
 	 * than TIMEOUT_LIVE so it can never outlive a hung request by much.
 	 */
@@ -1301,7 +1312,7 @@ class Intice_Api_Client {
 	 * @return void
 	 */
 	private static function schedule_vehicles_regen( array $filters, string $hash ): void {
-		if ( false !== get_transient( 'intice_fail_' . $hash ) ) {
+		if ( false !== get_transient( 'intice_fail_' . $hash ) || self::is_rate_limited() ) {
 			return;
 		}
 
@@ -1346,6 +1357,10 @@ class Intice_Api_Client {
 	 * @return void
 	 */
 	private static function schedule_vdp_regen( string $vin ): void {
+		if ( self::is_rate_limited() ) {
+			return;
+		}
+
 		$args = array( $vin );
 
 		if ( ! wp_next_scheduled( 'intice_vdp_cache_regen', $args ) ) {
@@ -1514,6 +1529,13 @@ class Intice_Api_Client {
 			);
 		}
 
+		// Nexus rate-limited us recently: don't spend another attempt (reads only — an
+		// admin's PATCH/DELETE still goes through and gets Nexus's own answer).
+		$rate_limited = get_transient( self::RATE_LIMIT_TRANSIENT );
+		if ( 'GET' === $method && false !== $rate_limited ) {
+			return new \WP_Error( 'intice_api_error', (string) $rate_limited, array( 'status' => 429 ) );
+		}
+
 		$url = $this->base_url . $path;
 
 		if ( ! empty( $params ) ) {
@@ -1548,6 +1570,10 @@ class Intice_Api_Client {
 		if ( $code < 200 || $code >= 300 ) {
 			$message = $data['error'] ?? $data['message'] ?? "HTTP {$code}";
 
+			if ( 429 === (int) $code ) {
+				self::start_rate_limit_pause( (string) $message, wp_remote_retrieve_header( $response, 'retry-after' ) );
+			}
+
 			return new \WP_Error( 'intice_api_error', $message, array( 'status' => $code ) );
 		}
 
@@ -1556,5 +1582,37 @@ class Intice_Api_Client {
 		}
 
 		return $data;
+	}
+
+	/**
+	 * Start the site-wide pause after a 429 (see RATE_LIMIT_TRANSIENT).
+	 *
+	 * @param string       $message     Nexus's error message, replayed to callers during the pause.
+	 * @param string|array $retry_after Retry-After header (seconds or HTTP date), '' if absent.
+	 * @return void
+	 */
+	private static function start_rate_limit_pause( string $message, $retry_after ): void {
+		$retry_after = is_array( $retry_after ) ? (string) reset( $retry_after ) : (string) $retry_after;
+		$seconds     = self::RATE_LIMIT_DEFAULT;
+
+		if ( ctype_digit( trim( $retry_after ) ) ) {
+			$seconds = (int) $retry_after;
+		} elseif ( '' !== $retry_after && false !== strtotime( $retry_after ) ) {
+			$seconds = strtotime( $retry_after ) - time();
+		}
+
+		$seconds = max( self::RATE_LIMIT_MIN, min( self::RATE_LIMIT_MAX, $seconds ) );
+
+		set_transient( self::RATE_LIMIT_TRANSIENT, $message, $seconds );
+		self::log( sprintf( 'Intice Nexus returned 429 (%s) — pausing all Nexus reads for %d s.', $message, $seconds ) );
+	}
+
+	/**
+	 * Whether Nexus reads are currently paused after a 429.
+	 *
+	 * @return bool
+	 */
+	public static function is_rate_limited(): bool {
+		return false !== get_transient( self::RATE_LIMIT_TRANSIENT );
 	}
 }

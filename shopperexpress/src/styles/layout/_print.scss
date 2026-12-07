@@ -1,4 +1,4 @@
-@include media('print') {
+@media print {
   .intice_bFramev2,
   .gg-toolbar,
   .gg-app,
@@ -9,9 +9,8 @@
   .detail-slider .slick-slide,
   .detail-slider .slick-slide::before,
   .detail-slider .slick-arrow,
-  .jcf-scrollable-wrapper,
+  [data-simplebar],
   .detail-slider-nav,
-  .detail-slider-nav.jcf-scrollable,
   .shop-section,
   .description-box,
   .code-list,

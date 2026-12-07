@@ -1,7 +1,6 @@
 module.exports = {
   extends: ['stylelint-config-sass-guidelines'],
-  // `**`: vendored code nests (src/styles/vendors/include-media/), and a single star
-  // matches only direct children.
+  // `**` so nested folders are ignored too; a single star matches only direct children.
   // src/styles/legacy/ holds stylesheets carried over verbatim from assets-old/ until they are
   // ported to the theme's conventions.
   ignoreFiles: ['src/styles/base/**', 'src/styles/vendors/**', 'src/styles/vendors-extensions/**', 'src/styles/legacy/**'],

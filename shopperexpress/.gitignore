@@ -15,3 +15,6 @@ CLAUDE.md
 # composer.lock are committed — without the lock, every install resolves fresh and the linters
 # drift between machines. The resolved tree is not part of the theme and never ships with it.
 /vendor/
+
+# Local planning notes (not shared)
+/plans/

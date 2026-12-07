@@ -1,4 +1,4 @@
-import '../plugins/customFormsPlugin';
+import { initCustomSelects } from './customSelects';
 import updateJourneyField from './updateJourneyField';
 
 export default function initUnlockSavings() {
@@ -12,7 +12,7 @@ export default function initUnlockSavings() {
   let prefetchDone = false;
 
   jQuery(
-    '[data-target="#buttonModal"], [data-target="#unlockSavingsModal"], [data-target="#Disclosure_loan-acf"], [data-target="#Disclosure_lease-acf"], [data-target="#Disclosure_Cash-acf"]'
+    '[data-bs-target="#buttonModal"], [data-bs-target="#unlockSavingsModal"], [data-bs-target="#Disclosure_loan-acf"], [data-bs-target="#Disclosure_lease-acf"], [data-bs-target="#Disclosure_Cash-acf"]'
   ).each(function () {
     const unlockButton = jQuery(this);
 
@@ -25,7 +25,7 @@ export default function initUnlockSavings() {
 
         const post_id = unlockButton.data('post') || '';
         const form_id = unlockButton.data('form') || '';
-        const target = unlockButton.data('target');
+        const target = unlockButton.data('bs-target');
 
         let action;
         if (target === '#unlockSavingsModal' || target === '#buttonModal') {
@@ -98,7 +98,7 @@ export default function initUnlockSavings() {
   function unlockHandler(button) {
     const post_id = button.data('post') || ''; // some buttons have post_id
     const form_id = button.data('form') || ''; // some buttons have form
-    const target = button.data('target');
+    const target = button.data('bs-target');
 
     if (form_id && target === '#buttonModal') {
       const linkText = button.text().trim();
@@ -200,9 +200,7 @@ export default function initUnlockSavings() {
         // Handle the form pages
         initFormPagesHandler(form);
 
-        form.find('select').each(function () {
-          jcf.replace(jQuery(this));
-        });
+        initCustomSelects(form[0]);
       });
     });
   }

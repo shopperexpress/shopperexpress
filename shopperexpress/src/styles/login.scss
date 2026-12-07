@@ -3,8 +3,7 @@
 // wp-login.php (inc/Components/Base/class-login.php).
 // -----------------------------------------------------------------------------
 
-@import 'abstracts/config';
-@import 'vendors/include-media';
+@import 'vendors/bootstrap-utilities'; // emits no CSS; provides Bootstrap variables and mixins
 @import 'abstracts/mixins';
 
 // Ported verbatim from assets-old/src/styles/pages/_login.scss.

@@ -1413,7 +1413,7 @@ class AI implements Theme_Component {
 
 		$html  = '<p>' . esc_html__( "I'm not sure I can answer that accurately. Let me connect you with our team.", 'shopperexpress' ) . '</p>';
 		$html .= '<div class="ai-chat__contact-btn-wrap">';
-		$html .= '<button type="button" class="btn btn-primary btn-lg" data-toggle="modal" data-target="#aiContactModal">'
+		$html .= '<button type="button" class="btn btn-primary btn-lg" data-bs-toggle="modal" data-bs-target="#aiContactModal">'
 		. esc_html__( 'Contact Us', 'shopperexpress' )
 		. '</button>';
 		$html .= '</div>';
@@ -2595,7 +2595,7 @@ class AI implements Theme_Component {
 		$message = (string) preg_replace( '/\[(SALES|PARTS|SERVICE)\]/', '', $message );
 
 		$button  = '<div class="ai-chat__contact-btn-wrap">';
-		$button .= '<button type="button" class="btn btn-primary btn-lg" data-toggle="modal" data-target="' . esc_attr( $target ) . '">'
+		$button .= '<button type="button" class="btn btn-primary btn-lg" data-bs-toggle="modal" data-bs-target="' . esc_attr( $target ) . '">'
 			. esc_html__( 'Contact me', 'shopperexpress' )
 			. '</button>';
 		$button .= '</div>';

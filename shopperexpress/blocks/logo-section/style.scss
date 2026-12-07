@@ -11,11 +11,11 @@
     font-size: rem-calc(25) !important;
     margin-bottom: rem-calc(20) !important;
 
-    @include media('>=tablet') {
+    @include media-breakpoint-up(md) {
       margin-bottom: rem-calc(30) !important;
     }
 
-    @include media('>=desktop') {
+    @include media-breakpoint-up(lg) {
       font-size: rem-calc(40) !important;
     }
   }
@@ -28,21 +28,21 @@
   justify-content: center;
   margin: rem-calc(0 -10);
 
-  @include media('>=widescreen') {
+  @include media-breakpoint-up(xl) {
     margin: rem-calc(0 -90);
   }
 
-  @include media('>=xxl') {
+  @include media-breakpoint-up(xxl) {
     margin: rem-calc(0 -200);
   }
 
-  @include media('>=1800px') {
+  @media (min-width: $bp-extra-wide) {
     margin: rem-calc(0 -380);
   }
 
   &.location-logos--columns-1 {
     li {
-      @include media('>=phone') {
+      @include media-breakpoint-up(sm) {
         width: 100%;
       }
     }
@@ -50,7 +50,7 @@
 
   &.location-logos--columns-2 {
     li {
-      @include media('>=tablet') {
+      @include media-breakpoint-up(md) {
         width: 50%;
       }
     }
@@ -58,7 +58,7 @@
 
   &.location-logos--columns-3 {
     li {
-      @include media('>=tablet') {
+      @include media-breakpoint-up(md) {
         width: 33.33%;
       }
     }
@@ -66,7 +66,7 @@
 
   &.location-logos--columns-4 {
     li {
-      @include media('>=tablet') {
+      @include media-breakpoint-up(md) {
         width: 25%;
       }
     }
@@ -74,7 +74,7 @@
 
   &.location-logos--columns-5 {
     li {
-      @include media('>=tablet') {
+      @include media-breakpoint-up(md) {
         width: 20%;
       }
     }
@@ -84,15 +84,15 @@
     padding: rem-calc(10);
     width: 80%;
 
-    @include media('>=phone') {
+    @include media-breakpoint-up(sm) {
       width: 50%;
     }
 
-    @include media('>=desktop') {
+    @include media-breakpoint-up(lg) {
       padding: rem-calc(16);
     }
 
-    @include media('>=xxl') {
+    @include media-breakpoint-up(xxl) {
       padding: rem-calc(25);
     }
   }
@@ -109,12 +109,12 @@
     border-radius: rem-calc(8);
     box-shadow: 0 0 10px rgba($black, 0.2);
 
-    @include media('>=desktop') {
+    @include media-breakpoint-up(lg) {
       border-radius: rem-calc(12);
       box-shadow: 0 0 16px rgba($black, 0.2);
     }
 
-    @include media('>=widescreen') {
+    @include media-breakpoint-up(xl) {
       padding: rem-calc(35 10);
     }
 
@@ -129,11 +129,11 @@
     object-fit: contain;
     flex-shrink: 0;
 
-    @include media('>=widescreen') {
+    @include media-breakpoint-up(xl) {
       margin-bottom: 18px;
     }
 
-    @include media('>=xxl') {
+    @include media-breakpoint-up(xxl) {
       height: 164px !important;
     }
   }

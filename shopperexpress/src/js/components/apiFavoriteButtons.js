@@ -1,73 +1,93 @@
+const buttonSelector = '.api-favorite-button[data-postid]';
+const activeClass = 'active';
+const emptyIconClass = 'sf-icon-star-empty';
+const fullIconClass = 'sf-icon-star-full';
+
+function isApiMode() {
+  return Boolean(window.ajax && window.ajax.api_mode);
+}
+
+function setIcon(button, isFav) {
+  button.querySelectorAll('i').forEach((icon) => {
+    icon.classList.toggle(emptyIconClass, !isFav);
+    icon.classList.toggle(fullIconClass, isFav);
+  });
+}
+
+function setState(button, isFav) {
+  button.classList.toggle(activeClass, isFav);
+  setIcon(button, isFav);
+}
+
+function post(data) {
+  return fetch(window.ajax.admin, {
+    method: 'POST',
+    headers: { 'X-Requested-With': 'XMLHttpRequest' },
+    body: new URLSearchParams(data),
+  }).then((response) => {
+    if (!response.ok) throw new Error(`HTTP error! status: ${response.status}`);
+
+    return response.json();
+  });
+}
+
+// Toggle on click (delegated so it works after AJAX-injected content).
+function onButtonClick(e) {
+  const button = e.target.closest(buttonSelector);
+
+  if (!button || !isApiMode()) return;
+
+  e.preventDefault();
+  e.stopImmediatePropagation();
+
+  const vin = button.dataset.postid;
+
+  if (!vin) return;
+
+  const postType = button.dataset.posttype || 'listings';
+  const isActive = button.classList.contains(activeClass);
+  const newActive = !isActive;
+
+  setState(button, newActive);
+
+  post({
+    action: 'wps_api_favorite_toggle',
+    vin,
+    post_type: postType,
+    status: newActive ? 'active' : 'inactive',
+  })
+    .then((response) => {
+      if (!response.success) {
+        setState(button, isActive);
+
+        return;
+      }
+
+      document.dispatchEvent(new Event('favorites-updated-single'));
+    })
+    .catch(() => setState(button, isActive));
+}
+
 // API-mode favorite buttons (VIN-based toggle via custom AJAX handler).
 export default function initApiFavoriteButtons() {
-  if (!window.ajax || !window.ajax.api_mode) return;
-
-  const activeClass = 'active';
-
-  function setIcon($btn, isFav) {
-    $btn.find('i').toggleClass('sf-icon-star-empty', !isFav).toggleClass('sf-icon-star-full', isFav);
-  }
+  if (!isApiMode()) return;
 
   // Mark already-favorited buttons on page load.
-  jQuery.ajax({
-    url: window.ajax.admin,
-    type: 'POST',
-    data: { action: 'wps_api_favorites_list' },
-    success: function (response) {
+  post({ action: 'wps_api_favorites_list' })
+    .then((response) => {
       if (!response.success) return;
+
       const allFavs = response.data || {};
-      jQuery('.api-favorite-button[data-postid]').each(function () {
-        const $btn = jQuery(this);
-        const vin = String($btn.data('postid'));
-        const postType = $btn.data('posttype') || 'listings';
-        const isFav = (allFavs[postType] || []).indexOf(vin) !== -1;
-        $btn.toggleClass(activeClass, isFav);
-        setIcon($btn, isFav);
+
+      document.querySelectorAll(buttonSelector).forEach((button) => {
+        const vin = button.dataset.postid;
+        const postType = button.dataset.posttype || 'listings';
+
+        setState(button, (allFavs[postType] || []).includes(vin));
       });
-    },
-  });
+    })
+    .catch(() => {});
 
-  // Toggle on click (delegated so it works after AJAX-injected content).
-  jQuery(document)
-    .off('click.apiFav')
-    .on('click.apiFav', '.api-favorite-button[data-postid]', function (e) {
-      if (!window.ajax || !window.ajax.api_mode) return;
-
-      e.preventDefault();
-      e.stopImmediatePropagation();
-
-      const $btn = jQuery(this);
-      const vin = String($btn.data('postid'));
-      if (!vin) return;
-
-      const postType = $btn.data('posttype') || 'listings';
-      const isActive = $btn.hasClass(activeClass);
-      const newActive = !isActive;
-
-      $btn.toggleClass(activeClass, newActive);
-      setIcon($btn, newActive);
-
-      jQuery.ajax({
-        url: window.ajax.admin,
-        type: 'POST',
-        data: {
-          action: 'wps_api_favorite_toggle',
-          vin: vin,
-          post_type: postType,
-          status: newActive ? 'active' : 'inactive',
-        },
-        success: function (response) {
-          if (!response.success) {
-            $btn.toggleClass(activeClass, isActive);
-            setIcon($btn, isActive);
-            return;
-          }
-          jQuery(document).trigger('favorites-updated-single');
-        },
-        error: function () {
-          $btn.toggleClass(activeClass, isActive);
-          setIcon($btn, isActive);
-        },
-      });
-    });
+  document.removeEventListener('click', onButtonClick);
+  document.addEventListener('click', onButtonClick);
 }

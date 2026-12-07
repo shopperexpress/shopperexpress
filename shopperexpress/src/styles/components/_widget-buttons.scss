@@ -1,7 +1,7 @@
 .mobile-button {
   display: block;
 
-  @include media('>=tablet') {
+  @include media-breakpoint-up(md) {
     display: none !important;
   }
 }
@@ -9,7 +9,7 @@
 .desktop-button {
   display: none;
 
-  @include media('>=tablet') {
+  @include media-breakpoint-up(md) {
     display: block !important;
   }
 }

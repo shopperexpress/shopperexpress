@@ -45,8 +45,8 @@
 
 	function getActionResult(el, linkUrl) {
 		if (
-			el.dataset.toggle === 'modal' ||
-			el.closest('[data-toggle="modal"]') ||
+			el.dataset.bsToggle === 'modal' ||
+			el.closest('[data-bs-toggle="modal"]') ||
 			el.classList.contains('wpforms-trigger') ||
 			el.closest('.wpforms-trigger')
 		) {

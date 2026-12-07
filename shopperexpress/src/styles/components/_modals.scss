@@ -1,16 +1,4 @@
 .modal {
-  // .modal-dialog {
-  //   @include animate(transform, 0.3s, ease-in-out);
-
-  //   @include media('>=desktop') {
-  //     max-width: 600px;
-  //   }
-
-  //   @include media('>=widescreen') {
-  //     max-width: 900px;
-  //   }
-  // }
-
   .scrollable {
     scrollbar-width: thin;
     scrollbar-color: #b3b3b3 $white;
@@ -39,7 +27,7 @@
 
   &.modal-share {
     .modal-footer {
-      @include media('<tablet') {
+      @include media-breakpoint-down(md) {
         padding-bottom: 20px;
       }
     }
@@ -50,7 +38,7 @@
       flex-direction: column;
       padding: 15px 30px;
 
-      @include media('>=tablet') {
+      @include media-breakpoint-up(md) {
         flex-direction: row;
         justify-content: space-between;
         align-items: center;
@@ -60,7 +48,7 @@
         align-self: center;
         text-align: center;
 
-        @include media('>=tablet') {
+        @include media-breakpoint-up(md) {
           text-align: left;
         }
       }
@@ -95,7 +83,7 @@
           color: $red;
         }
 
-        .close {
+        .btn-close {
           width: 40px;
           border: 0;
           font-weight: 500;
@@ -110,11 +98,11 @@
     }
 
     .modal-dialog {
-      @include media('>=tablet', '<desktop') {
+      @include media-breakpoint-only(md) {
         max-width: calc(100vw - 1rem);
       }
 
-      @include media('>=desktop') {
+      @include media-breakpoint-up(lg) {
         max-width: 1060px;
       }
     }
@@ -129,12 +117,12 @@
       width: 100%;
       padding-top: 16px;
 
-      @include media('>=tablet') {
+      @include media-breakpoint-up(md) {
         padding-top: 0;
         width: auto;
       }
 
-      @include media('>=desktop') {
+      @include media-breakpoint-up(lg) {
         gap: 12px;
       }
 
@@ -150,11 +138,11 @@
         gap: 6px;
         font-size: 14px;
 
-        @include media('>=tablet') {
+        @include media-breakpoint-up(md) {
           flex: inherit;
         }
 
-        @include media('>=desktop') {
+        @include media-breakpoint-up(lg) {
           font-size: 20px;
           padding: 6px 10px;
         }
@@ -194,11 +182,11 @@
       width: 100%;
       max-width: 1020px;
 
-      @include media('<tablet') {
+      @include media-breakpoint-down(md) {
         margin: 28px 0 0;
       }
 
-      @include media('>=tablet') {
+      @include media-breakpoint-up(md) {
         width: calc(100% - 60px);
       }
     }
@@ -209,7 +197,7 @@
       box-shadow: none;
       overflow: visible;
 
-      @include media('>=tablet') {
+      @include media-breakpoint-up(md) {
         border-radius: 6px;
         height: calc(100vh - 3.5rem);
         box-shadow: 0 0 5px rgba(0, 0, 0, 0.8);
@@ -226,13 +214,13 @@
       padding: 0;
       overflow: hidden;
 
-      @include media('>=tablet') {
+      @include media-breakpoint-up(md) {
         border-radius: 6px;
         overflow: hidden;
       }
     }
 
-    .close {
+    .btn-close {
       @include size(24px);
       z-index: 2;
       opacity: 1;
@@ -242,7 +230,7 @@
       right: 0;
       border-left: 0;
 
-      @include media('>=tablet') {
+      @include media-breakpoint-up(md) {
         top: 0;
         right: -24px;
       }
@@ -295,7 +283,7 @@
     .wpforms-page-indicator-steps {
       font-size: 14px;
 
-      @include media('>=tablet') {
+      @include media-breakpoint-up(md) {
         font-size: 16px;
       }
     }
@@ -320,7 +308,7 @@
       padding: 13px 20px;
       font-size: 1.125rem;
 
-      @include media('>=tablet') {
+      @include media-breakpoint-up(md) {
         width: auto;
         font-size: 1.125rem;
         padding-block: 15px;
@@ -345,7 +333,7 @@
       }
     }
 
-    // .close {
+    // .btn-close {
     //   top: 24px;
     //   right: 24px;
     // }
@@ -355,7 +343,7 @@
       line-height: 1.2142;
       font-weight: 500;
 
-      @include media('>=tablet') {
+      @include media-breakpoint-up(md) {
         margin: 0 36px;
       }
 
@@ -373,11 +361,11 @@
     position: relative;
     padding: 15px 60px 15px 20px;
 
-    @include media('>=desktop') {
+    @include media-breakpoint-up(lg) {
       padding-inline: 30px 70px;
     }
 
-    .close {
+    .btn-close {
       @include animate(background-color color);
       width: 54px;
       height: auto;
@@ -398,7 +386,7 @@
       outline: none;
       z-index: 5;
 
-      @include media('>=desktop') {
+      @include media-breakpoint-up(lg) {
         width: 60px;
       }
 
@@ -425,11 +413,11 @@
     // padding-left: 40px;
     // padding-right: 40px;
 
-    // @include media('>=tablet') {
+    // @include media-breakpoint-up(md) {
     //   min-height: 100px;
     // }
 
-    // .close {
+    // .btn-close {
     //   @include animate(background-color color);
     //   @include size(24px);
 
@@ -469,7 +457,7 @@
     padding: 15px 20px 80px;
     justify-content: space-between;
 
-    @include media('>=desktop') {
+    @include media-breakpoint-up(lg) {
       padding-bottom: 15px;
     }
 
@@ -508,19 +496,21 @@
     &::after,
     &::before {
       content: '';
+      display: block;
       background: linear-gradient(to bottom, rgba(245, 245, 245, 1) 0%, rgba(245, 245, 245, 0) 100%);
-      position: absolute;
+      position: sticky;
       top: 0;
-      left: 0;
-      right: 0;
       height: 25px;
+      margin-bottom: -25px;
       z-index: 5;
       pointer-events: none;
     }
 
     &::after {
-      bottom: 0;
       top: auto;
+      bottom: 0;
+      margin-top: -25px;
+      margin-bottom: 0;
       background: linear-gradient(to bottom, rgba(245, 245, 245, 0) 0%, rgba(245, 245, 245, 1) 100%);
     }
   }
@@ -530,7 +520,7 @@
     padding: 20px;
     height: 100%;
 
-    @include media('>=desktop') {
+    @include media-breakpoint-up(lg) {
       padding: 30px;
     }
   }
@@ -538,7 +528,6 @@
   .modal-content {
     border-radius: 0;
     box-shadow: none;
-    max-height: none;
   }
 
   .modal-title {
@@ -547,7 +536,7 @@
     font-weight: 700;
     text-transform: capitalize;
 
-    @include media('>=desktop') {
+    @include media-breakpoint-up(lg) {
       font-size: 20px;
     }
   }
@@ -557,7 +546,7 @@
     height: auto;
     overflow-y: auto;
 
-    @include media('>=tablet') {
+    @include media-breakpoint-up(md) {
       max-height: 460px;
     }
 
@@ -565,7 +554,7 @@
       max-height: 150px;
       font-size: 11px;
 
-      @include media('>=tablet') {
+      @include media-breakpoint-up(md) {
         max-height: 150px;
         font-size: 11px;
       }
@@ -584,13 +573,13 @@
     width: 100% !important;
     background-color: $white;
 
-    @include media('>=tablet') {
+    @include media-breakpoint-up(md) {
       font-size: 16px;
       // max-height: 460px;
       // margin-bottom: 40px;
     }
 
-    @include media('>=desktop') {
+    @include media-breakpoint-up(lg) {
       padding: 30px;
     }
 
@@ -600,7 +589,7 @@
       // padding: 0 1rem;
       // margin-bottom: 0;
 
-      @include media('>=tablet') {
+      @include media-breakpoint-up(md) {
         // max-height: 150px;
         font-size: 11px;
       }
@@ -615,7 +604,7 @@
       margin: 0;
       display: inline;
 
-      @include media('>=tablet') {
+      @include media-breakpoint-up(md) {
         font-size: 16px;
       }
     }
@@ -634,7 +623,7 @@
     font-weight: 500;
     padding-bottom: 13px;
 
-    @include media('>=tablet') {
+    @include media-breakpoint-up(md) {
       font-size: 17.5px;
       padding-bottom: 17px;
     }
@@ -649,7 +638,7 @@
     font-weight: 700;
     color: $black;
 
-    @include media('>=tablet') {
+    @include media-breakpoint-up(md) {
       margin: 0 -5px;
     }
 
@@ -662,12 +651,12 @@
       display: flex;
       align-items: center;
 
-      @include media('>=tablet') {
+      @include media-breakpoint-up(md) {
         width: calc(50% - 10px);
         margin: 5px;
       }
 
-      @include media('>=widescreen') {
+      @include media-breakpoint-up(xl) {
         width: calc(33.33% - 10px);
       }
     }
@@ -677,7 +666,7 @@
     margin-top: 0 !important;
     margin-bottom: 20px !important;
 
-    @include media('>=tablet') {
+    @include media-breakpoint-up(md) {
       padding: 0 36px;
     }
   }
@@ -686,15 +675,8 @@
     .wpforms-field {
       padding: 0 0 14px;
 
-      @include media('>=tablet') {
+      @include media-breakpoint-up(md) {
         padding-bottom: 18px;
-      }
-
-      &.wpforms-field-select {
-        .choices + .jcf-select {
-          display: none !important;
-          clip-path: rect(0 0 0 0);
-        }
       }
     }
 
@@ -718,7 +700,7 @@
         border: 1px solid $gray-500;
         border-radius: 0 !important;
 
-        @include media('>=tablet') {
+        @include media-breakpoint-up(md) {
           height: 50px;
           font-size: 0.9375rem;
         }
@@ -762,7 +744,7 @@
         box-shadow: none;
         color: $white;
 
-        @include media('>=tablet') {
+        @include media-breakpoint-up(md) {
           width: auto;
           font-size: 1.125rem;
           padding-block: 15px;
@@ -823,12 +805,12 @@
 }
 
 .compare-modal {
-  @include media('<desktop') {
+  @include media-breakpoint-down(lg) {
     padding: 0 !important;
     overflow: hidden;
   }
 
-  @include media('>=desktop') {
+  @include media-breakpoint-up(lg) {
     padding-inline: 16px;
   }
 
@@ -840,7 +822,7 @@
   .modal-dialog {
     max-width: 1312px;
 
-    @include media('<desktop') {
+    @include media-breakpoint-down(lg) {
       margin: 0;
       max-width: none;
       height: 100%;
@@ -855,13 +837,13 @@
   }
 
   .modal-header {
-    @include media('<desktop') {
+    @include media-breakpoint-down(lg) {
       flex-shrink: 0;
     }
   }
 
   .modal-content {
-    @include media('<desktop') {
+    @include media-breakpoint-down(lg) {
       height: 100%;
     }
   }
@@ -869,7 +851,7 @@
   .modal-body {
     background-color: $white;
 
-    @include media('<desktop') {
+    @include media-breakpoint-down(lg) {
       height: auto;
     }
   }
@@ -877,7 +859,7 @@
   .content-holder {
     padding: 0;
 
-    @include media('>=desktop') {
+    @include media-breakpoint-up(lg) {
       padding: 0;
     }
   }
@@ -885,7 +867,7 @@
   .modal-footer {
     justify-content: flex-end;
 
-    @include media('<desktop') {
+    @include media-breakpoint-down(lg) {
       flex-shrink: 0;
       padding-bottom: 15px;
     }
