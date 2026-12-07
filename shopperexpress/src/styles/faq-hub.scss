@@ -135,6 +135,7 @@
     flex: none;
     width: 22px;
     height: 22px;
+    object-fit: contain; // uploaded icons (Template: FAQ Hub)
   }
 
   // ── Main column ───────────────────────────────────────────────────────────
@@ -555,5 +556,13 @@
       color: var(--faq-hub-ink);
       font-size: 1rem;
     }
+  }
+}
+
+// TomSelect's dropdown gets z-index 9999 globally (to clear modals); keep it lower on the FAQ Hub.
+.page-template-template-faq-hub {
+  .ts-dropdown,
+  .ts-dropdown.single {
+    z-index: 100;
   }
 }

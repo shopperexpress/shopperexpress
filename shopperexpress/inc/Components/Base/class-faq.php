@@ -71,6 +71,42 @@ class Faq implements Theme_Component {
 	);
 
 	/**
+	 * Hub icon presets (24×24 stroke paths), selectable per category on the Hub page.
+	 */
+	const HUB_ICONS = array(
+		'list'      => 'M4 6h16M4 12h16M4 18h16',
+		'car'       => 'M5 17H3v-5l3-5h12l3 5v5h-2m-14 0h14M5 17v2m14-2v2M6 13h2m8 0h2',
+		'certified' => 'M12 3l2.8 2 3.4.2 1.2 3.2 2 2.6-1.7 3-.4 3.3-3.2 1.3L12 21l-3.1-2.4-3.2-1.3-.4-3.3-1.7-3 2-2.6L6.8 5.2l3.4-.2L12 3zM8.5 12l2.3 2.3 4.7-4.7',
+		'grid'      => 'M3 5h8v6H3zM13 5h8v6h-8zM3 13h8v6H3zM13 13h8v6h-8z',
+		'wrench'    => 'M14 6l4-4a6 6 0 0 1-6 9L6 19a2.2 2.2 0 0 1-3-3l8-6a6 6 0 0 1 3-8l-2 4 2 2 2-2',
+		'card'      => 'M3 7h18v11H3zM3 10h18M6 15h4',
+		'tag'       => 'M3 4h8l10 10-7 7L4 11zM7 8h.1',
+		'building'  => 'M3 9l9-5 9 5v11H3zM7 20v-7h10v7',
+	);
+
+	/**
+	 * Default icon preset per category (when the Hub page does not pick one). Others get `list`.
+	 */
+	const CATEGORY_ICONS = array(
+		'New Vehicles'        => 'car',
+		'Used & Certified'    => 'certified',
+		'Models'              => 'grid',
+		'Service'             => 'wrench',
+		'Financing & Leasing' => 'card',
+		'Offers'              => 'tag',
+		'Dealership'          => 'building',
+	);
+
+	/** ACF fields (acf-json/group_6b2a4c1e7f100.json): a Hub category row's FAQ category. */
+	const FIELD_HUB_CATEGORY = 'field_6b2a4c1e7f106';
+
+	/** ACF field: the Hub page's category list (repeater). */
+	const FIELD_HUB_CATEGORIES = 'field_6b2a4c1e7f105';
+
+	/** ACF fields: the SVG code of the "All FAQs" icon and of a category row's icon. */
+	const FIELDS_HUB_SVG = array( 'field_6b2a4c1e7f104', 'field_6b2a4c1e7f109' );
+
+	/**
 	 * Category for older records that have no Category, by their Type (a page type).
 	 * Keys are sanitize_title() of the Type ("Used Listings" → used-listings).
 	 */
@@ -119,6 +155,11 @@ class Faq implements Theme_Component {
 	public function register(): void {
 		add_action( 'init', array( $this, 'maybe_create_table' ) );
 		add_action( 'wp_enqueue_scripts', array( $this, 'enqueue_hub_assets' ) );
+		add_filter( 'acf/prepare_field/key=' . self::FIELD_HUB_CATEGORY, array( $this, 'hub_category_choices' ) );
+		add_filter( 'acf/load_value/key=' . self::FIELD_HUB_CATEGORIES, array( $this, 'prefill_hub_categories' ), 20, 3 );
+		foreach ( self::FIELDS_HUB_SVG as $field_key ) {
+			add_filter( 'acf/validate_value/key=' . $field_key, array( $this, 'validate_hub_svg' ), 10, 2 );
+		}
 
 		// Any change to a FAQ post or its fields invalidates the index.
 		add_action( 'save_post_' . self::POST_TYPE, array( __CLASS__, 'flush_index' ) );
@@ -879,10 +920,12 @@ class Faq implements Theme_Component {
 	/**
 	 * Hub categories with counts, in display order.
 	 *
-	 * @param array[] $faqs Hub FAQs.
+	 * @param array[]  $faqs  Hub FAQs.
+	 * @param string[] $order Category names to list first, in this order (default CATEGORY_ORDER);
+	 *                        the rest follow alphabetically.
 	 * @return array<string, int> Category name → count.
 	 */
-	public static function get_hub_categories( array $faqs ): array {
+	public static function get_hub_categories( array $faqs, array $order = array() ): array {
 		$counts = array();
 		foreach ( $faqs as $record ) {
 			$name            = '' !== $record['category'] ? $record['category'] : __( 'General', 'shopperexpress' );
@@ -890,7 +933,7 @@ class Faq implements Theme_Component {
 		}
 
 		$ordered = array();
-		foreach ( self::CATEGORY_ORDER as $name ) {
+		foreach ( $order ? $order : self::CATEGORY_ORDER as $name ) {
 			if ( isset( $counts[ $name ] ) ) {
 				$ordered[ $name ] = $counts[ $name ];
 				unset( $counts[ $name ] );
@@ -899,6 +942,244 @@ class Faq implements Theme_Component {
 		uksort( $counts, 'strnatcasecmp' );
 
 		return $ordered + $counts;
+	}
+
+	/**
+	 * Hub page settings (ACF group "Template: FAQ Hub"), with defaults for empty fields.
+	 *
+	 * `categories` holds the rows of the Hub page's category list, keyed by FAQ category name, in
+	 * the editor's order: label (display name) and icon (see render_hub_icon()). An empty list
+	 * keeps the built-in order and icons.
+	 *
+	 * @param int $post_id Hub page ID.
+	 * @return array{title: string, all_label: string, all_icon: array, categories: array<string, array>}
+	 */
+	public static function get_hub_settings( int $post_id ): array {
+		$get = static fn( string $name ) => function_exists( 'get_field' ) ? get_field( $name, $post_id ) : null;
+
+		$title     = trim( (string) $get( 'faq_hub_categories_title' ) );
+		$all_label = trim( (string) $get( 'faq_hub_all_label' ) );
+
+		$settings = array(
+			'title'      => '' !== $title ? $title : __( 'FAQ Categories', 'shopperexpress' ),
+			'all_label'  => '' !== $all_label ? $all_label : __( 'All FAQs', 'shopperexpress' ),
+			'all_icon'   => self::hub_icon( (string) $get( 'faq_hub_all_icon_type' ), (string) $get( 'faq_hub_all_icon' ), (int) $get( 'faq_hub_all_icon_image' ), (string) $get( 'faq_hub_all_icon_svg' ), '' ),
+			'categories' => array(),
+		);
+
+		foreach ( (array) $get( 'faq_hub_categories' ) as $row ) {
+			$name = trim( (string) ( $row['category'] ?? '' ) );
+			if ( '' === $name || isset( $settings['categories'][ $name ] ) ) {
+				continue;
+			}
+			$label = trim( (string) ( $row['label'] ?? '' ) );
+
+			$settings['categories'][ $name ] = array(
+				'label' => '' !== $label ? $label : $name,
+				'icon'  => self::hub_icon( (string) ( $row['icon_type'] ?? '' ), (string) ( $row['icon'] ?? '' ), (int) ( $row['icon_image'] ?? 0 ), (string) ( $row['icon_svg'] ?? '' ), $name ),
+			);
+		}
+
+		return $settings;
+	}
+
+	/**
+	 * A Hub category's display settings, falling back to its name and default icon.
+	 *
+	 * @param array  $settings get_hub_settings() result.
+	 * @param string $name     FAQ category name.
+	 * @return array{label: string, icon: array}
+	 */
+	public static function get_hub_category( array $settings, string $name ): array {
+		return $settings['categories'][ $name ] ?? array(
+			'label' => $name,
+			'icon'  => self::hub_icon( '', '', 0, '', $name ),
+		);
+	}
+
+	/**
+	 * Icon definition, by the icon-type switch: `preset` (list), `image` (uploaded) or `svg`
+	 * (pasted code). An empty image/code, or no preset picked, falls back to the category's
+	 * default preset.
+	 *
+	 * @param string $type     `preset`, `image` or `svg`.
+	 * @param string $preset   HUB_ICONS key ('' for the default).
+	 * @param int    $image_id Attachment ID (0 for none).
+	 * @param string $svg      SVG code.
+	 * @param string $category Category name ('' for "All FAQs").
+	 * @return array{preset: string, image: int, svg: string}
+	 */
+	private static function hub_icon( string $type, string $preset, int $image_id, string $svg, string $category ): array {
+		if ( ! isset( self::HUB_ICONS[ $preset ] ) ) {
+			$preset = self::CATEGORY_ICONS[ $category ] ?? 'list';
+		}
+
+		return array(
+			'preset' => $preset,
+			'image'  => 'image' === $type && $image_id > 0 && wp_attachment_is_image( $image_id ) ? $image_id : 0,
+			'svg'    => 'svg' === $type ? self::sanitize_hub_svg( $svg ) : '',
+		);
+	}
+
+	/**
+	 * Icon HTML for the Hub.
+	 *
+	 * @param array $icon hub_icon() result.
+	 * @return string Safe HTML.
+	 */
+	public static function render_hub_icon( array $icon ): string {
+		if ( ! empty( $icon['svg'] ) ) {
+			return $icon['svg']; // Already sanitized by sanitize_hub_svg().
+		}
+		if ( ! empty( $icon['image'] ) ) {
+			return wp_get_attachment_image(
+				(int) $icon['image'],
+				'thumbnail',
+				false,
+				array(
+					'class'       => 'faq-hub__icon',
+					'alt'         => '',
+					'aria-hidden' => 'true',
+					'loading'     => 'lazy',
+				)
+			);
+		}
+
+		return sprintf(
+			'<svg class="faq-hub__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="%s"/></svg>',
+			esc_attr( self::HUB_ICONS[ $icon['preset'] ?? '' ] ?? self::HUB_ICONS['list'] )
+		);
+	}
+
+	/**
+	 * Pasted SVG code, reduced to its first <svg> element with drawing elements and attributes only
+	 * (no scripts, event handlers, links or foreign content), marked up as a decorative Hub icon.
+	 *
+	 * @param string $svg SVG code.
+	 * @return string Safe SVG markup, or '' when there is no <svg> element.
+	 */
+	public static function sanitize_hub_svg( string $svg ): string {
+		$start = stripos( $svg, '<svg' );
+		$end   = strripos( $svg, '</svg>' );
+		if ( false === $start || false === $end || $end < $start ) {
+			return '';
+		}
+		$svg = substr( $svg, $start, $end + 6 - $start );
+		// Drop blocks whose text content would otherwise survive as stray text.
+		$svg = (string) preg_replace( '#<(script|style|foreignObject)\b.*?</\1\s*>#is', '', $svg );
+
+		$paint = array_fill_keys(
+			array( 'id', 'class', 'style', 'transform', 'opacity', 'fill', 'fill-rule', 'fill-opacity', 'clip-rule', 'clip-path', 'mask', 'stroke', 'stroke-width', 'stroke-linecap', 'stroke-linejoin', 'stroke-miterlimit', 'stroke-dasharray', 'stroke-dashoffset', 'stroke-opacity', 'vector-effect' ),
+			true
+		);
+		$shape = static fn( array $attrs ): array => $paint + array_fill_keys( $attrs, true );
+
+		$allowed = array(
+			'svg'            => $shape( array( 'xmlns', 'viewbox', 'width', 'height', 'preserveaspectratio' ) ),
+			'g'              => $paint,
+			'path'           => $shape( array( 'd', 'pathlength' ) ),
+			'circle'         => $shape( array( 'cx', 'cy', 'r' ) ),
+			'ellipse'        => $shape( array( 'cx', 'cy', 'rx', 'ry' ) ),
+			'rect'           => $shape( array( 'x', 'y', 'width', 'height', 'rx', 'ry' ) ),
+			'line'           => $shape( array( 'x1', 'y1', 'x2', 'y2' ) ),
+			'polyline'       => $shape( array( 'points' ) ),
+			'polygon'        => $shape( array( 'points' ) ),
+			'defs'           => array(),
+			'title'          => array(),
+			'clippath'       => $shape( array( 'clippathunits' ) ),
+			'mask'           => $shape( array( 'x', 'y', 'width', 'height', 'maskunits', 'maskcontentunits' ) ),
+			'lineargradient' => $shape( array( 'x1', 'y1', 'x2', 'y2', 'gradientunits', 'gradienttransform' ) ),
+			'radialgradient' => $shape( array( 'cx', 'cy', 'r', 'fx', 'fy', 'gradientunits', 'gradienttransform' ) ),
+			'stop'           => $shape( array( 'offset', 'stop-color', 'stop-opacity' ) ),
+		);
+
+		$svg = trim( wp_kses( $svg, $allowed ) );
+
+		$tags = new \WP_HTML_Tag_Processor( $svg );
+		if ( ! $tags->next_tag( array( 'tag_name' => 'svg' ) ) ) {
+			return '';
+		}
+		$tags->add_class( 'faq-hub__icon' );
+		$tags->set_attribute( 'aria-hidden', 'true' );
+		$tags->set_attribute( 'focusable', 'false' );
+		$tags->remove_attribute( 'id' );
+
+		return $tags->get_updated_html();
+	}
+
+	/**
+	 * Hub page editor: a category list that was never saved opens with every current category,
+	 * in the built-in order and with default names and icons, ready to reorder and edit.
+	 *
+	 * Admin only: on the front end an unsaved list keeps meaning "built-in order".
+	 *
+	 * @param mixed      $value   Loaded value (rows keyed by sub-field key).
+	 * @param int|string $post_id ACF post ID.
+	 * @param array      $field   ACF field.
+	 * @return mixed
+	 */
+	public function prefill_hub_categories( $value, $post_id, $field ) {
+		if ( ! is_admin() || ! empty( $value ) || ! is_numeric( $post_id ) || metadata_exists( 'post', (int) $post_id, (string) $field['name'] ) ) {
+			return $value;
+		}
+
+		$keys = array_column( (array) ( $field['sub_fields'] ?? array() ), 'key', 'name' );
+		if ( ! isset( $keys['category'], $keys['icon_type'] ) ) {
+			return $value;
+		}
+
+		$rows = array();
+		foreach ( array_keys( self::get_hub_categories( self::get_hub_faqs() ) ) as $name ) {
+			$rows[] = array(
+				$keys['category']  => $name,
+				$keys['icon_type'] => 'preset',
+			);
+		}
+
+		return $rows ? $rows : $value;
+	}
+
+	/**
+	 * Hub page editor: refuse SVG code that has no <svg> element.
+	 *
+	 * @param bool|string $valid Validation state.
+	 * @param mixed       $value Field value.
+	 * @return bool|string
+	 */
+	public function validate_hub_svg( $valid, $value ) {
+		if ( true !== $valid || '' === trim( (string) $value ) ) {
+			return $valid;
+		}
+
+		return '' !== self::sanitize_hub_svg( (string) $value ) ? $valid : __( 'Paste SVG code: it must start with <svg and end with </svg>.', 'shopperexpress' );
+	}
+
+	/**
+	 * Hub page editor: offer every FAQ category (any status) in a category row's select.
+	 *
+	 * Filled at render time (prepare_field), so the choices never end up in acf-json.
+	 *
+	 * @param array|false $field ACF field.
+	 * @return array|false
+	 */
+	public function hub_category_choices( $field ) {
+		if ( ! is_array( $field ) ) {
+			return $field;
+		}
+
+		$names = array();
+		foreach ( self::get_index() as $record ) {
+			$names[] = '' !== $record['category'] ? $record['category'] : __( 'General', 'shopperexpress' );
+		}
+		if ( is_string( $field['value'] ?? null ) && '' !== $field['value'] ) {
+			$names[] = $field['value']; // A saved category with no FAQs left stays selectable.
+		}
+		$names = array_unique( $names );
+		natcasesort( $names );
+
+		$field['choices'] = array_combine( $names, $names );
+
+		return $field;
 	}
 
 	/**

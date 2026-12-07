@@ -12,38 +12,24 @@
 
 use App\Components\Base\Faq;
 
+$settings   = Faq::get_hub_settings( (int) get_the_ID() );
 $faqs       = Faq::get_hub_faqs();
-$categories = Faq::get_hub_categories( $faqs );
+$categories = Faq::get_hub_categories( $faqs, array_keys( $settings['categories'] ) );
 $page_size  = (int) apply_filters( 'shopperexpress_faq_hub_page_size', 8 );
-$all_label  = __( 'All FAQs', 'shopperexpress' );
+$all_label  = $settings['all_label'];
 
-// Category icons (24×24 stroke paths): "All FAQs", then Faq::CATEGORY_ORDER.
-$icons        = array(
-	'M4 6h16M4 12h16M4 18h16',
-	'M5 17H3v-5l3-5h12l3 5v5h-2m-14 0h14M5 17v2m14-2v2M6 13h2m8 0h2',
-	'M12 3l2.8 2 3.4.2 1.2 3.2 2 2.6-1.7 3-.4 3.3-3.2 1.3L12 21l-3.1-2.4-3.2-1.3-.4-3.3-1.7-3 2-2.6L6.8 5.2l3.4-.2L12 3zM8.5 12l2.3 2.3 4.7-4.7',
-	'M3 5h8v6H3zM13 5h8v6h-8zM3 13h8v6H3zM13 13h8v6h-8z',
-	'M14 6l4-4a6 6 0 0 1-6 9L6 19a2.2 2.2 0 0 1-3-3l8-6a6 6 0 0 1 3-8l-2 4 2 2 2-2',
-	'M3 7h18v11H3zM3 10h18M6 15h4',
-	'M3 4h8l10 10-7 7L4 11zM7 8h.1',
-	'M3 9l9-5 9 5v11H3zM7 20v-7h10v7',
-);
-$icon_for     = static function ( string $category ) use ( $icons ): string {
-	$position = array_search( $category, Faq::CATEGORY_ORDER, true );
-	return false === $position ? $icons[0] : $icons[ $position + 1 ];
-};
-$render_icon  = static function ( string $path ): void {
-	printf(
-		'<svg class="faq-hub__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="%s"/></svg>',
-		esc_attr( $path )
-	);
-};
 $count_label  = static function ( int $count ): string {
 	/* translators: %s: number of FAQs. */
 	return sprintf( _n( '%s answer', '%s answers', $count, 'shopperexpress' ), number_format_i18n( $count ) );
 };
 $general_name = __( 'General', 'shopperexpress' );
 $schema       = array();
+
+// Category display settings (label, icon) by FAQ category name.
+$category_settings = array();
+foreach ( array_keys( $categories ) as $category_name ) {
+	$category_settings[ $category_name ] = Faq::get_hub_category( $settings, $category_name );
+}
 
 // Breadcrumb: Home / <Yoast breadcrumb title, else "FAQ Hub">.
 $crumb_title = trim( (string) get_post_meta( get_the_ID(), '_yoast_wpseo_bctitle', true ) );
@@ -52,17 +38,17 @@ $crumb_title = '' !== $crumb_title ? wp_strip_all_tags( do_shortcode( $crumb_tit
 <div class="faq-hub" data-faq-hub data-page-size="<?php echo esc_attr( (string) max( 1, $page_size ) ); ?>">
 	<div class="faq-hub__layout">
 		<aside class="faq-hub__side" aria-labelledby="faq-hub-categories-title">
-			<h2 class="faq-hub__side-title" id="faq-hub-categories-title"><?php esc_html_e( 'FAQ Categories', 'shopperexpress' ); ?></h2>
+			<h2 class="faq-hub__side-title" id="faq-hub-categories-title"><?php echo esc_html( $settings['title'] ); ?></h2>
 			<div class="faq-hub__categories">
 				<button type="button" class="faq-hub__category" data-faq-hub-category="" aria-pressed="true">
-					<?php $render_icon( $icons[0] ); ?>
+					<?php echo Faq::render_hub_icon( $settings['all_icon'] ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped in Faq::render_hub_icon(). ?>
 					<span class="faq-hub__category-name"><?php echo esc_html( $all_label ); ?></span>
 					<span class="faq-hub__category-count" aria-hidden="true"><?php echo esc_html( number_format_i18n( count( $faqs ) ) ); ?></span>
 				</button>
 				<?php foreach ( $categories as $category_name => $category_count ) : ?>
 					<button type="button" class="faq-hub__category" data-faq-hub-category="<?php echo esc_attr( sanitize_title( $category_name ) ); ?>" aria-pressed="false">
-						<?php $render_icon( $icon_for( $category_name ) ); ?>
-						<span class="faq-hub__category-name"><?php echo esc_html( $category_name ); ?></span>
+						<?php echo Faq::render_hub_icon( $category_settings[ $category_name ]['icon'] ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped in Faq::render_hub_icon(). ?>
+						<span class="faq-hub__category-name"><?php echo esc_html( $category_settings[ $category_name ]['label'] ); ?></span>
 						<span class="faq-hub__category-count" aria-hidden="true"><?php echo esc_html( number_format_i18n( $category_count ) ); ?></span>
 					</button>
 				<?php endforeach; ?>
@@ -94,7 +80,7 @@ $crumb_title = '' !== $crumb_title ? wp_strip_all_tags( do_shortcode( $crumb_tit
 				<select class="faq-hub__select" id="faq-hub-category-select" data-faq-hub-select>
 					<option value=""><?php echo esc_html( $all_label ); ?></option>
 					<?php foreach ( $categories as $category_name => $category_count ) : ?>
-						<option value="<?php echo esc_attr( sanitize_title( $category_name ) ); ?>"><?php echo esc_html( $category_name ); ?></option>
+						<option value="<?php echo esc_attr( sanitize_title( $category_name ) ); ?>"><?php echo esc_html( $category_settings[ $category_name ]['label'] ); ?></option>
 					<?php endforeach; ?>
 				</select>
 			</div>
@@ -127,7 +113,7 @@ $crumb_title = '' !== $crumb_title ? wp_strip_all_tags( do_shortcode( $crumb_tit
 					<details class="faq-hub__item" id="<?php echo esc_attr( 'faq-' . sanitize_title( $faq['key'] ) ); ?>" data-faq-hub-item data-category="<?php echo esc_attr( sanitize_title( $category_name ) ); ?>" data-search="<?php echo esc_attr( Faq::normalize( implode( ' ', array( $question, $category_name, implode( ' ', $faq['models'] ) ) ) ) ); ?>">
 						<summary class="faq-hub__summary">
 							<span class="faq-hub__question">
-								<span class="faq-hub__eyebrow"><?php echo esc_html( $category_name ); ?></span>
+								<span class="faq-hub__eyebrow"><?php echo esc_html( $category_settings[ $category_name ]['label'] ?? $category_name ); ?></span>
 								<?php echo esc_html( $question ); ?>
 							</span>
 							<span class="faq-hub__toggle" aria-hidden="true"></span>
