@@ -4207,3 +4207,8 @@ textarea.form-control {
       -1.8em -1.8em 0 0 var(--primary);
   }
 }
+
+// Parent wrapper of the externally injected .callout-set widget.
+div:has(> div.callout-set) {
+  z-index: 2;
+}
