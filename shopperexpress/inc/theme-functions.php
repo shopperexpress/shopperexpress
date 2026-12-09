@@ -33,7 +33,7 @@ function get_attachment_image( int $id, string $size = 'full', array $attr = arr
 		return '';
 	}
 
-	return preg_replace( '/(height|width)="\d*"\s/', '', wp_kses_post( $image ) );
+	return preg_replace( '/\s(?:height|width)="\d*"/', '', wp_kses_post( $image ) );
 }
 
 /**
