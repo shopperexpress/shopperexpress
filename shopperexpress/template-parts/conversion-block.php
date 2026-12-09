@@ -86,8 +86,19 @@ if ( ! function_exists( 'wps_conversion_api_shortcodes' ) ) {
 while ( have_rows( $location . 'colors', 'options' ) ) :
 	the_row();
 	$primary_color = get_sub_field( 'primary_color' );
-	$style         = 'new' === get_sub_field( 'style' ) ? 'widget--mini' : '';
+	$style_choice  = get_sub_field( 'style' );
+	$is_dealmaker  = 'dealmaker' === $style_choice;
+	if ( 'new' === $style_choice ) {
+		$style = 'widget--mini';
+	} elseif ( $is_dealmaker ) {
+		$style = 'widget--dealmaker';
+	} else {
+		$style = '';
+	}
 endwhile;
+
+$style        = $style ?? '';
+$is_dealmaker = $is_dealmaker ?? false;
 
 if ( have_rows( $location . 'buttons_conversion', 'options' ) ) :
 	?>
@@ -244,7 +255,15 @@ if ( have_rows( $location . 'buttons_conversion', 'options' ) ) :
 												</div>
 												<?php
 											endif;
-											if ( get_sub_field( 'enable_image_content' ) ) :
+											if ( get_sub_field( 'enable_image_content' ) && $is_dealmaker && ! empty( $title['url'] ) ) :
+												// Dealmaker: the label artwork becomes a CSS mask so it takes
+												// Colors → "Tools row text color" whatever colour the file is.
+												printf(
+													'<span class="widget--buttons__label-mask" role="img" aria-label="%1$s" style="--dm-label: url(\'%2$s\');"></span>',
+													esc_attr( wp_strip_all_tags( trim( get_sub_field( 'subtitle' ) . ' ' . get_sub_field( 'title' ) ) ) ),
+													esc_url( $title['url'] )
+												);
+											elseif ( get_sub_field( 'enable_image_content' ) ) :
 												echo '<img src="' . esc_url( $title['url'] ) . '" style="width: 100%;display: block;max-height: 30px;object-position: left center;object-fit: contain;">';
 											elseif ( $title || $subtitle ) :
 												?>
@@ -392,6 +411,30 @@ if ( have_rows( $location . 'buttons_conversion', 'options' ) ) :
 									$disclosure = wps_conversion_api_shortcodes( $disclosure_body, $_sc_map );
 								} else {
 									$disclosure = do_shortcode( $disclosure_body );
+								}
+
+								if ( $is_dealmaker ) {
+									get_template_part(
+										'template-parts/conversion-block-dealmaker',
+										null,
+										array(
+											'identifier'     => $identifier,
+											'post_id'        => $post_id,
+											'post_type'      => $post_type,
+											'vin'            => $vin,
+											'is_api'         => $is_api,
+											'api_vehicle'    => $api_vehicle,
+											'loan_payment'   => $loan_payment,
+											'lease_payment'  => $lease_payment,
+											'show_finance'   => $show_finance,
+											'show_lease'     => $show_lease,
+											'events'         => $onclick,
+											'events_finance' => $events_finance,
+											'events_lease'   => $events_lease,
+											'classes'        => $hide_on_mobile,
+										)
+									);
+									continue;
 								}
 
 								$show_banner_1 = $show_banner_2 = false;
