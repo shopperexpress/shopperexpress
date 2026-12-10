@@ -179,6 +179,98 @@ function resolve_vehicle_field( array $vehicle, string $key ): string {
 }
 
 /**
+ * Dealer-added accessories of an Intice API vehicle, as pricing-block line items.
+ *
+ * Nexus sends them as two pipe-separated payload strings paired by position:
+ * `accessories_names` = "Tint|Mat|Nitrogen", `accessories_prices` = "699|185|98".
+ * An item is skipped when its name is empty or its price is missing, not a
+ * number, or not above zero (the same "hide when <= 0" rule as pricing rows).
+ * Each item gets the description / pop-up text of the `accessories_list` row
+ * (ACF, Options: Listings) whose name matches it case-insensitively, or empty
+ * strings when there is none.
+ *
+ * @param array $vehicle Intice API vehicle object (list or single response).
+ * @return array{items: list<array{name: string, price: int, description: string, pop_up_details: string}>, total: int}
+ */
+function get_vehicle_accessories( array $vehicle ): array {
+	$payload = $vehicle['payload'] ?? array();
+	$names   = $payload['accessories_names'] ?? '';
+	$prices  = $payload['accessories_prices'] ?? '';
+	$result  = array(
+		'items' => array(),
+		'total' => 0,
+	);
+
+	if ( ! is_scalar( $names ) || ! is_scalar( $prices ) || '' === trim( (string) $names ) ) {
+		return $result;
+	}
+
+	$names  = explode( '|', (string) $names );
+	$prices = explode( '|', (string) $prices );
+	$config = get_accessories_config();
+
+	foreach ( $names as $index => $name ) {
+		$name  = trim( $name );
+		$price = preg_replace( '/[^0-9.\-]/', '', (string) ( $prices[ $index ] ?? '' ) );
+
+		if ( '' === $name || ! is_numeric( $price ) ) {
+			continue;
+		}
+
+		$price = (int) round( (float) $price );
+
+		if ( $price <= 0 ) {
+			continue;
+		}
+
+		$texts = $config[ strtolower( $name ) ] ?? array();
+
+		$result['items'][] = array(
+			'name'           => $name,
+			'price'          => $price,
+			'description'    => $texts['description'] ?? '',
+			'pop_up_details' => $texts['pop_up_details'] ?? '',
+		);
+		$result['total']  += $price;
+	}
+
+	return $result;
+}
+
+/**
+ * Accessory description / pop-up text configured in the `accessories_list`
+ * repeater (ACF, Options: Listings), keyed by lowercased accessory name.
+ * Read once per request — SRP renders it for every card.
+ *
+ * @return array<string, array{description: string, pop_up_details: string}>
+ */
+function get_accessories_config(): array {
+	static $config = null;
+
+	if ( null !== $config ) {
+		return $config;
+	}
+
+	$config = array();
+	$rows   = function_exists( 'get_field' ) ? get_field( 'accessories_list', 'options' ) : array();
+
+	foreach ( is_array( $rows ) ? $rows : array() as $row ) {
+		$name = strtolower( trim( (string) ( $row['name'] ?? '' ) ) );
+
+		if ( '' === $name || isset( $config[ $name ] ) ) {
+			continue;
+		}
+
+		$config[ $name ] = array(
+			'description'    => trim( (string) ( $row['description'] ?? '' ) ),
+			'pop_up_details' => trim( (string) ( $row['pop_up_details'] ?? '' ) ),
+		);
+	}
+
+	return $config;
+}
+
+/**
  * Resolve a status badge's display text (with optional emoji prefix) and inline
  * color style, based on the `badge_color_rules` repeater (ACF, Options: Listings).
  *

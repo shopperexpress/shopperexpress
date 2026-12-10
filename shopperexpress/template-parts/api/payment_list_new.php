@@ -4,7 +4,10 @@
  *
  * Reads vehicle fields directly from the Intice API vehicle array instead of
  * ACF post fields. Matching logic (search_in, rule_to_show) and display logic
- * are identical to the original — only the data source changes.
+ * are identical to the original — only the data source changes. API-only
+ * addition: dealer-added accessories (payload accessories_names /
+ * accessories_prices, see \App\get_vehicle_accessories()) rendered as "+$"
+ * lines above the target row, whose value includes their total.
  *
  * Accepts $args:
  *   vehicle   (array)  — Intice API vehicle object
@@ -77,8 +80,7 @@ $search_in_map = array(
 	6 => array( 'year', 'make', 'model', 'trim' ),
 );
 
-$html_1 = '';
-$html_2 = '';
+$rows = array();
 
 while ( have_rows( 'payment_list_new', 'options' ) ) :
 	the_row();
@@ -235,58 +237,206 @@ while ( have_rows( 'payment_list_new', 'options' ) ) :
 		$style_row[] = 'min-height:' . $get_style['min_height'] . 'px;';
 	}
 
-	$style_row_attr = ! empty( $style_row ) ? ' style="' . implode( '', $style_row ) . '"' : '';
+	$show_symbol = get_sub_field( 'show_symbol' );
 
-	foreach ( array( 'title', 'description', 'price' ) as $key ) {
-		${$key . '_style'} = ! empty( $get_style[ $key ] )
-			? build_style_attr( $get_style[ $key ] )
-			: '';
+	$rows[] = array(
+		'value'               => $value,
+		'heading'             => $heading,
+		'description'         => (string) $description,
+		'pop_up_details'      => (string) get_sub_field( 'pop_up_details' ),
+		'auth_class'          => $auth_class,
+		'small'               => (bool) get_sub_field( 'small_pricing_block' ),
+		'cross_heading'       => (bool) get_sub_field( 'cross_heading' ),
+		'show_symbol'         => ! empty( $show_symbol ) && 'none' !== $show_symbol ? $show_symbol : '',
+		'style_row_attr'      => ! empty( $style_row ) ? ' style="' . implode( '', $style_row ) . '"' : '',
+		'title_style'         => ! empty( $get_style['title'] ) ? build_style_attr( $get_style['title'] ) : '',
+		'description_style'   => ! empty( $get_style['description'] ) ? build_style_attr( $get_style['description'] ) : '',
+		'price_style'         => ! empty( $get_style['price'] ) ? build_style_attr( $get_style['price'] ) : '',
+		'include_accessories' => (bool) get_sub_field( 'include_accessories' ),
+		'is_accessory'        => false,
+	);
+
+endwhile;
+
+/*
+ * Dealer-added accessories (Nexus payload accessories_names / accessories_prices):
+ * one "+$699" line per accessory, rendered right above the target row, whose
+ * value then includes their total. Targets are the rows ticked "Include
+ * accessories". A visitor no ticked row reaches gets the last pricing row (not
+ * a small one) they can see instead — worked out separately for logged-out
+ * (pay-locked) and logged-in (pay-unlocked) visitors, since each sees a
+ * different set of rows. When one shared row is the target for only one of the
+ * two, it is rendered twice: with the accessories for that audience, without
+ * them for the other. Only a numeric, not struck-through row can be a target:
+ * when that last row is "Call for Price" or crossed out, that audience gets no
+ * accessory lines rather than lines that aren't added to any price.
+ */
+$accessories   = \App\get_vehicle_accessories( $vehicle );
+$audiences_for = static function ( string $auth_class ): array {
+	if ( ' pay-locked' === $auth_class ) {
+		return array( 'guest' );
 	}
 
-	$show_symbol         = get_sub_field( 'show_symbol' );
-	$show_symbol         = ! empty( $show_symbol ) && 'none' !== $show_symbol ? $show_symbol : '';
-	$small_pricing_block = get_sub_field( 'small_pricing_block' );
+	return ' pay-unlocked' === $auth_class ? array( 'member' ) : array( 'guest', 'member' );
+};
+
+$auth_class_for = static function ( array $audiences ): string {
+	if ( 2 === count( $audiences ) ) {
+		return '';
+	}
+
+	return in_array( 'guest', $audiences, true ) ? ' pay-locked' : ' pay-unlocked';
+};
+
+// Row index => audiences that see the accessories above it.
+$accessory_targets = array();
+
+if ( ! empty( $accessories['items'] ) ) {
+	$covered = array();
+
+	foreach ( $rows as $index => $row ) {
+		if ( $row['include_accessories'] && is_numeric( $row['value'] ) ) {
+			$accessory_targets[ $index ] = $audiences_for( $row['auth_class'] );
+			$covered                     = array_merge( $covered, $accessory_targets[ $index ] );
+		}
+	}
+
+	$last = array();
+
+	foreach ( $rows as $index => $row ) {
+		if ( $row['small'] ) {
+			continue;
+		}
+
+		foreach ( array_diff( $audiences_for( $row['auth_class'] ), $covered ) as $audience ) {
+			$last[ $audience ] = $index;
+		}
+	}
+
+	foreach ( $last as $audience => $index ) {
+		if ( is_numeric( $rows[ $index ]['value'] ) && ! $rows[ $index ]['cross_heading'] ) {
+			$accessory_targets[ $index ][] = $audience;
+		}
+	}
+}
+
+$price_class = $style ? 'price-spr' : 'market-price';
+
+$render_row = static function ( array $row ) use ( $style, $price_class ): string {
+	$value = $row['value'];
 
 	if ( is_numeric( $value ) ) {
-		$formatted_value = $show_symbol . '$' . number_format( (int) $value );
-		if ( get_sub_field( 'cross_heading' ) ) {
+		$formatted_value = $row['show_symbol'] . '$' . number_format( (int) $value );
+		if ( $row['cross_heading'] ) {
 			$formatted_value = '<s>' . $formatted_value . '</s>';
 		}
 	} else {
 		$formatted_value = $value;
 	}
 
-	$price_class = $style ? 'price-spr' : 'market-price';
+	// Configured rows always open the pop-up (as before); an accessory only when it has pop-up text.
+	$has_popup = ! $row['is_accessory'] || '' !== $row['pop_up_details'];
+	$show_desc = ! $row['small'] && ( ! $row['is_accessory'] || '' !== $row['description'] );
 
 	ob_start();
 	?>
-	<li class="show<?php echo esc_attr( $auth_class ); ?><?php echo $small_pricing_block ? ' text--sm' : ''; ?>"<?php echo $style_row_attr; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>>
-		<a href="#" data-content='<?php echo wp_json_encode( wp_kses_post( get_sub_field( 'pop_up_details' ) ) ); ?>' data-bs-toggle="modal" data-bs-target="#popUpDetails">
+	<li class="show<?php echo esc_attr( $row['auth_class'] ); ?><?php echo $row['small'] ? ' text--sm' : ''; ?><?php echo $row['is_accessory'] ? ' accessory' : ''; ?>"<?php echo $row['style_row_attr']; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>>
+		<?php if ( $has_popup ) : ?>
+		<a href="#" data-content="<?php echo esc_attr( wp_json_encode( wp_kses_post( $row['pop_up_details'] ) ) ); ?>" data-bs-toggle="modal" data-bs-target="#popUpDetails">
+		<?php else : ?>
+		<a>
+		<?php endif; ?>
 			<?php if ( $style ) : ?>
-				<strong class="dt"<?php echo $title_style; // phpcs:ignore ?>><?php echo esc_html( $heading ); ?></strong>
+				<strong class="dt"<?php echo $row['title_style']; // phpcs:ignore ?>><?php echo esc_html( $row['heading'] ); ?></strong>
 			<?php else : ?>
 				<div class="text-holder">
-					<h4 class="h3"<?php echo $title_style; // phpcs:ignore ?>><?php echo esc_html( $heading ); ?></h4>
-					<?php if ( ! $small_pricing_block ) : ?>
-						<p<?php echo $description_style; // phpcs:ignore ?>><?php echo esc_html( $description ); ?></p>
+					<h4 class="h3"<?php echo $row['title_style']; // phpcs:ignore ?>><?php echo esc_html( $row['heading'] ); ?></h4>
+					<?php if ( $show_desc ) : ?>
+						<p<?php echo $row['description_style']; // phpcs:ignore ?>><?php echo esc_html( $row['description'] ); ?></p>
 					<?php endif; ?>
 				</div>
 			<?php endif; ?>
 			<strong class="price">
-				<span class="<?php echo esc_attr( $price_class ); ?>"<?php echo $price_style; // phpcs:ignore ?>>
+				<span class="<?php echo esc_attr( $price_class ); ?>"<?php echo $row['price_style']; // phpcs:ignore ?>>
 					<?php echo $formatted_value; // phpcs:ignore ?>
 				</span>
 			</strong>
 		</a>
 	</li>
 	<?php
-	if ( $small_pricing_block ) :
-		$html_2 .= ob_get_clean();
-	else :
-		$html_1 .= ob_get_clean();
-	endif;
+	return (string) ob_get_clean();
+};
 
-endwhile;
+// The accessory lines, then the target row with their total added, for one audience set.
+// The lines take the ACF style of the row above them (a regular middle row such as
+// "Processing Fee"), or the target row's own style when there is no row above it.
+$render_with_accessories = static function ( array $row, string $auth_class, ?array $style_from ) use ( $accessories, $render_row ): string {
+	$html       = '';
+	$style_from = $style_from ?? $row;
+
+	foreach ( $accessories['items'] as $item ) {
+		$html .= $render_row(
+			array(
+				'value'             => $item['price'],
+				'heading'           => $item['name'],
+				'description'       => $item['description'],
+				'pop_up_details'    => $item['pop_up_details'],
+				'auth_class'        => $auth_class,
+				'small'             => $row['small'],
+				'cross_heading'     => false,
+				'show_symbol'       => '+',
+				'style_row_attr'    => $style_from['style_row_attr'],
+				'title_style'       => $style_from['title_style'],
+				'description_style' => $style_from['description_style'],
+				'price_style'       => $style_from['price_style'],
+				'is_accessory'      => true,
+			)
+		);
+	}
+
+	if ( is_numeric( $row['value'] ) ) {
+		$row['value'] = (int) $row['value'] + $accessories['total'];
+	}
+
+	$row['auth_class'] = $auth_class;
+
+	return $html . $render_row( $row );
+};
+
+$html_1 = '';
+$html_2 = '';
+
+// Last rendered row per list (main / small), the style source for accessory lines.
+$prev_row = array(
+	0 => null,
+	1 => null,
+);
+
+foreach ( $rows as $index => $row ) {
+	$list = $row['small'] ? 1 : 0;
+
+	if ( ! isset( $accessory_targets[ $index ] ) ) {
+		$html = $render_row( $row );
+	} else {
+		$row_audiences = $audiences_for( $row['auth_class'] );
+		$with          = array_values( array_intersect( $row_audiences, $accessory_targets[ $index ] ) );
+		$without       = array_values( array_diff( $row_audiences, $with ) );
+		$html          = $render_with_accessories( $row, $auth_class_for( $with ), $prev_row[ $list ] );
+
+		if ( ! empty( $without ) ) {
+			$row['auth_class'] = $auth_class_for( $without );
+			$html             .= $render_row( $row );
+		}
+	}
+
+	$prev_row[ $list ] = $row;
+
+	if ( $row['small'] ) {
+		$html_2 .= $html;
+	} else {
+		$html_1 .= $html;
+	}
+}
 
 echo $html_1; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
 

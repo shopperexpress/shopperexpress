@@ -2095,6 +2095,27 @@
                     "parent_repeater": "field_667c2ae60ed8e"
                 },
                 {
+                    "key": "field_6a9acc10e1a01",
+                    "label": "Include accessories",
+                    "name": "include_accessories",
+                    "aria-label": "",
+                    "type": "true_false",
+                    "instructions": "Show the vehicle's accessories (Nexus payload accessories_names \/ accessories_prices) as \"+$\" lines above this row and add their total to this row's value. If no row is ticked, the last pricing row is used. Works only on a row with a numeric price (not custom text).",
+                    "required": 0,
+                    "conditional_logic": 0,
+                    "wrapper": {
+                        "width": "",
+                        "class": "",
+                        "id": ""
+                    },
+                    "message": "",
+                    "default_value": 0,
+                    "ui_on_text": "",
+                    "ui_off_text": "",
+                    "ui": 1,
+                    "parent_repeater": "field_667c2ae60ed8e"
+                },
+                {
                     "key": "field_667c2cfd0eda8",
                     "label": "Heading",
                     "name": "heading",
@@ -3307,6 +3328,97 @@
                             ]
                         }
                     ]
+                }
+            ]
+        },
+        {
+            "key": "field_6a9acc10e1a02",
+            "label": "Accessories",
+            "name": "accessories_list",
+            "aria-label": "",
+            "type": "repeater",
+            "instructions": "Description and pop-up text for dealer-added accessories (Nexus payload accessories_names \/ accessories_prices). Each row is matched to an accessory by name (case-insensitive). Accessories without a row here are still shown, with their name and price only.",
+            "required": 0,
+            "conditional_logic": 0,
+            "wrapper": {
+                "width": "",
+                "class": "",
+                "id": ""
+            },
+            "acfe_repeater_stylised_button": 0,
+            "layout": "block",
+            "pagination": 0,
+            "min": 0,
+            "max": 0,
+            "collapsed": "field_6a9acc10e1a03",
+            "button_label": "Add Accessory",
+            "rows_per_page": 20,
+            "sub_fields": [
+                {
+                    "key": "field_6a9acc10e1a03",
+                    "label": "Name",
+                    "name": "name",
+                    "aria-label": "",
+                    "type": "text",
+                    "instructions": "Exactly as it comes in accessories_names, e.g. Tint.",
+                    "required": 1,
+                    "conditional_logic": 0,
+                    "wrapper": {
+                        "width": "50",
+                        "class": "",
+                        "id": ""
+                    },
+                    "default_value": "",
+                    "maxlength": "",
+                    "allow_in_bindings": 0,
+                    "placeholder": "",
+                    "prepend": "",
+                    "append": "",
+                    "parent_repeater": "field_6a9acc10e1a02"
+                },
+                {
+                    "key": "field_6a9acc10e1a04",
+                    "label": "Description",
+                    "name": "description",
+                    "aria-label": "",
+                    "type": "text",
+                    "instructions": "",
+                    "required": 0,
+                    "conditional_logic": 0,
+                    "wrapper": {
+                        "width": "50",
+                        "class": "",
+                        "id": ""
+                    },
+                    "default_value": "",
+                    "maxlength": "",
+                    "allow_in_bindings": 0,
+                    "placeholder": "",
+                    "prepend": "",
+                    "append": "",
+                    "parent_repeater": "field_6a9acc10e1a02"
+                },
+                {
+                    "key": "field_6a9acc10e1a05",
+                    "label": "Pop Up Details",
+                    "name": "pop_up_details",
+                    "aria-label": "",
+                    "type": "wysiwyg",
+                    "instructions": "",
+                    "required": 0,
+                    "conditional_logic": 0,
+                    "wrapper": {
+                        "width": "",
+                        "class": "",
+                        "id": ""
+                    },
+                    "default_value": "",
+                    "allow_in_bindings": 0,
+                    "tabs": "all",
+                    "toolbar": "full",
+                    "media_upload": 1,
+                    "delay": 0,
+                    "parent_repeater": "field_6a9acc10e1a02"
                 }
             ]
         },
@@ -15129,5 +15241,5 @@
             "json"
         ]
     },
-    "modified": 1796810058
+    "modified": 1796897649
 }
