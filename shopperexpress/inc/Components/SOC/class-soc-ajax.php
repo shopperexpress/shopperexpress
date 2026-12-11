@@ -1408,9 +1408,10 @@ class SOC_Ajax {
 	 * Expected POST: post_id (int), config (JSON string — optional, uses saved config if absent).
 	 */
 	private function handle_json_ld_preview(): void {
+		$context = sanitize_key( $_POST['context'] ?? '' );
 		$post_id = absint( $_POST['post_id'] ?? 0 );
 
-		if ( ! $post_id || ! get_post( $post_id ) ) {
+		if ( 'home' !== $context && ( ! $post_id || ! get_post( $post_id ) ) ) {
 			SOC_Response::error( 'Valid post_id required.' );
 		}
 
@@ -1428,6 +1429,10 @@ class SOC_Ajax {
 			}
 		}
 
+		if ( 'home' === $context ) {
+			$this->json_ld_preview_home();
+		}
+
 		// Boot a minimal WP query context so get_the_ID(), is_singular() etc. work.
 		global $wp_query, $post;
 		$post     = get_post( $post_id ); // phpcs:ignore
@@ -1443,6 +1448,92 @@ class SOC_Ajax {
 		$json_raw = preg_replace( '/<\/?script[^>]*>/i', '', $json_tag );
 
 		SOC_Response::success( array( 'json' => trim( $json_raw ) ) );
+	}
+
+	/**
+	 * Real preview for the Site-wide Schema items (Organization, LocalBusiness, Reviews):
+	 * they aren't tied to a post, so render what the home page outputs instead — the
+	 * <head> blocks (render_site_schemas() + render_json()) plus the Review graph of every
+	 * Reviews Section on the front page (ACF Flexible Content layout or Gutenberg block).
+	 * Uses the preview config already put in place by handle_json_ld_preview().
+	 *
+	 * Responds with one JSON-LD object, or an array of them when the page outputs several.
+	 */
+	private function json_ld_preview_home(): never {
+		global $wp_query, $post;
+
+		$front_id = 'page' === get_option( 'show_on_front' ) ? (int) get_option( 'page_on_front' ) : 0;
+		if ( $front_id && get_post( $front_id ) ) {
+			$wp_query = new \WP_Query( array( 'page_id' => $front_id ) ); // phpcs:ignore
+			$post     = get_post( $front_id ); // phpcs:ignore
+			setup_postdata( $post );
+		} else {
+			$front_id = 0;
+			$wp_query = new \WP_Query( array( 'post_type' => 'post' ) ); // phpcs:ignore
+		}
+
+		$instance = new \App\Components\Base\JSON_LD();
+
+		ob_start();
+		$instance->render_site_schemas();
+		$instance->render_json();
+		if ( $front_id ) {
+			$this->render_front_page_reviews( $front_id );
+		}
+		$html = (string) ob_get_clean();
+
+		wp_reset_postdata();
+
+		preg_match_all( '#<script[^>]*type="application/ld\+json"[^>]*>(.*?)</script>#si', $html, $matches );
+		$blocks = array();
+		foreach ( $matches[1] as $raw_json ) {
+			$decoded = json_decode( trim( $raw_json ), true );
+			if ( is_array( $decoded ) ) {
+				$blocks[] = $decoded;
+			}
+		}
+
+		if ( ! $blocks ) {
+			SOC_Response::success( array( 'json' => '' ) );
+		}
+
+		SOC_Response::success(
+			array(
+				'json' => wp_json_encode(
+					1 === count( $blocks ) ? $blocks[0] : $blocks,
+					JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE
+				),
+			)
+		);
+	}
+
+	/**
+	 * Render (echo) every Reviews Section on a page, so its Review JSON-LD can be captured.
+	 * The section HTML around it is echoed too; the caller only keeps the ld+json scripts.
+	 *
+	 * @param int $page_id Page ID.
+	 * @return void
+	 */
+	private function render_front_page_reviews( int $page_id ): void {
+		$walk = static function ( array $blocks ) use ( &$walk ): void {
+			foreach ( $blocks as $block ) {
+				if ( 'acf/reviews-section' === ( $block['blockName'] ?? '' ) ) {
+					echo render_block( $block ); // phpcs:ignore
+				} elseif ( ! empty( $block['innerBlocks'] ) ) {
+					$walk( $block['innerBlocks'] );
+				}
+			}
+		};
+		$walk( parse_blocks( (string) get_post_field( 'post_content', $page_id ) ) );
+
+		if ( function_exists( 'have_rows' ) ) {
+			while ( have_rows( 'content_blocks', $page_id ) ) {
+				the_row();
+				if ( 'reviews-section' === get_row_layout() ) {
+					get_template_part( 'template-parts/acf/acf', 'reviews-section' );
+				}
+			}
+		}
 	}
 
 	/**

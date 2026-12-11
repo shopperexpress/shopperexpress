@@ -3824,8 +3824,7 @@ select.jl-osub-field { cursor: pointer; }
 			showActivePanel();
 
 			if (typeof previewMode !== 'undefined' && previewMode === 'real') {
-				syncPickerPostType();
-				loadPostsForPicker();
+				refreshRealPreview();
 			} else {
 				renderPreview();
 			}
@@ -3838,8 +3837,7 @@ select.jl-osub-field { cursor: pointer; }
 			activeSchemaTab = btn.dataset.tab;
 			showActivePanel();
 			if (typeof previewMode !== 'undefined' && previewMode === 'real') {
-				syncPickerPostType();
-				loadPostsForPicker();
+				refreshRealPreview();
 			} else {
 				renderPreview();
 			}
@@ -3905,6 +3903,26 @@ select.jl-osub-field { cursor: pointer; }
 			cachedRealJson = null;
 			renderPreview();
 		} else {
+			refreshRealPreview();
+		}
+	}
+
+	/* Site-wide Schema items (Organization, LocalBusiness, Reviews) are not tied to a post
+	   type: their real preview is the home page output, with no post-type / post picker. */
+	function isSiteWideActive() {
+		return !isPtMode && !isOfferMode
+			&& ['organization', 'local-business', 'reviews'].includes(activeSchemaType);
+	}
+
+	function refreshRealPreview() {
+		const home = isSiteWideActive();
+		['jl-pick-posttype', 'jl-pick-post'].forEach(id => {
+			const el = document.getElementById(id);
+			if (el) el.style.display = home ? 'none' : '';
+		});
+		if (home) {
+			loadRealPreview();
+		} else {
 			/* Auto-load posts for the post type that matches the current schema type */
 			syncPickerPostType();
 			loadPostsForPicker();
@@ -3962,9 +3980,10 @@ select.jl-osub-field { cursor: pointer; }
 	}
 
 	function loadRealPreview() {
-		const postId = document.getElementById('jl-pick-post')?.value;
+		const home   = isSiteWideActive();
+		const postId = home ? '' : document.getElementById('jl-pick-post')?.value;
 		const status = document.getElementById('jl-real-status');
-		if (!postId) return;
+		if (!home && !postId) return;
 
 		if (status) { status.textContent = 'Fetching…'; status.className = 'jl-real-status'; }
 		document.getElementById('jl-preview-body').innerHTML = '<span style="color:rgba(255,255,255,.2);">Fetching real data…</span>';
@@ -3973,12 +3992,14 @@ select.jl-osub-field { cursor: pointer; }
 		fetch(ajaxUrl, {
 			method: 'POST',
 			credentials: 'same-origin',
-			body: new URLSearchParams({ action: 'soc_json_ld_preview', nonce, post_id: postId, config: JSON.stringify(state) }),
+			body: new URLSearchParams(home
+				? { action: 'soc_json_ld_preview', nonce, context: 'home', config: JSON.stringify(state) }
+				: { action: 'soc_json_ld_preview', nonce, post_id: postId, config: JSON.stringify(state) }),
 		})
 			.then(r => r.json())
 			.then(res => {
 				if (!res.success || !res.data?.json) {
-					document.getElementById('jl-preview-body').innerHTML = '<span style="color:#F87171;">No JSON-LD output for this post.</span>';
+					document.getElementById('jl-preview-body').innerHTML = '<span style="color:#F87171;">No JSON-LD output for ' + (home ? 'the home page' : 'this post') + '.</span>';
 					if (status) { status.textContent = 'Empty output'; status.className = 'jl-real-status jl-rs-err'; }
 					return;
 				}
@@ -3990,7 +4011,7 @@ select.jl-osub-field { cursor: pointer; }
 					const json = res.data.json;
 					const bytes = new Blob([json]).size;
 					document.getElementById('jl-stat-bytes').textContent = bytes > 1024 ? (bytes/1024).toFixed(1)+'kb' : bytes+'b';
-					if (status) { status.textContent = '✓ real data'; status.className = 'jl-real-status jl-rs-ok'; }
+					if (status) { status.textContent = home ? '✓ home page' : '✓ real data'; status.className = 'jl-real-status jl-rs-ok'; }
 				} catch(e) {
 					document.getElementById('jl-preview-body').innerHTML = '<span style="color:#F87171;">Could not parse JSON-LD output.</span>';
 					if (status) { status.textContent = 'Parse error'; status.className = 'jl-real-status jl-rs-err'; }
