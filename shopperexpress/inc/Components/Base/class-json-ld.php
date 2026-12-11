@@ -334,7 +334,7 @@ class JSON_LD implements Theme_Component {
 	public static function get_config(): array {
 		$config = array_replace_recursive(
 			self::DEFAULT_CONFIG,
-			(array) get_option( 'json_ld_field_config', array() )
+			self::restore_prop_key_case( (array) get_option( 'json_ld_field_config', array() ) )
 		);
 		// Fill type-specific vehicle configs from the base 'vehicle' defaults when not yet saved separately.
 		if ( empty( $config['vehicle_listings'] ) ) {
@@ -371,6 +371,110 @@ class JSON_LD implements Theme_Component {
 			}
 		}
 		return $config;
+	}
+
+	/**
+	 * Undo the lowercasing older SOC saves applied to non-vehicle prop keys.
+	 *
+	 * The SOC save handler used to run every non-vehicle prop key through sanitize_key(),
+	 * which lowercases it — so organization.sameAs was stored as "sameas", review.itemReviewedId
+	 * as "itemreviewedid", lease_offer.validThrough as "validthrough", and so on. prop_cfg()
+	 * looks the camelCase key up, never found the saved entry and silently fell back to the
+	 * default. Map those keys back to the camelCase names the defaults (and prop_cfg() callers)
+	 * use, so configs saved before the fix work again without a re-save. A camelCase entry
+	 * already present wins over its lowercased twin.
+	 *
+	 * @param array $saved Raw json_ld_field_config option.
+	 * @return array
+	 */
+	private static function restore_prop_key_case( array $saved ): array {
+		static $map = null;
+		if ( null === $map ) {
+			$map        = array();
+			$camel_keys = array_keys( self::DEFAULT_SOURCES );
+			foreach ( self::DEFAULT_CONFIG as $sub ) {
+				if ( is_array( $sub ) ) {
+					$camel_keys = array_merge( $camel_keys, array_filter( array_keys( $sub ), 'is_string' ) );
+				}
+			}
+			foreach ( $camel_keys as $key ) {
+				if ( strtolower( $key ) !== $key ) {
+					$map[ strtolower( $key ) ] = $key;
+				}
+			}
+		}
+
+		foreach ( $saved as $type_key => $type_cfg ) {
+			if ( ! is_array( $type_cfg ) ) {
+				continue;
+			}
+			foreach ( $map as $lower => $camel ) {
+				if ( array_key_exists( $lower, $type_cfg ) ) {
+					if ( ! array_key_exists( $camel, $type_cfg ) ) {
+						$type_cfg[ $camel ] = $type_cfg[ $lower ];
+					}
+					unset( $type_cfg[ $lower ] );
+				}
+			}
+			$saved[ $type_key ] = $type_cfg;
+		}
+		return $saved;
+	}
+
+	/**
+	 * Reference to the site-wide dealer entity the Review schema's itemReviewed should
+	 * point at: the Organization node when "Output Organization schema site-wide" is on,
+	 * otherwise the LocalBusiness node when that one is on. @id, @type and name match what
+	 * render_site_schemas() outputs in <head>, so the reviews join the same graph node
+	 * instead of introducing a second, disconnected dealer entity.
+	 *
+	 * Both blocks only render in builder mode, so this returns null in legacy mode or when
+	 * neither is enabled — callers keep their own fallback (the #dealer AutoDealer).
+	 *
+	 * @return array{'@type': string, '@id': string, name: string}|null
+	 */
+	public static function get_site_entity_reference(): ?array {
+		if ( ! self::is_builder_mode() ) {
+			return null;
+		}
+
+		$config = self::get_config();
+
+		if ( ! empty( $config['organization_enabled'] ) ) {
+			return array(
+				'@type' => 'Organization',
+				'@id'   => home_url( '/' ) . '#organization',
+				'name'  => self::resolve_site_name( $config['organization'] ?? array() ),
+			);
+		}
+
+		if ( ! empty( $config['local_business_enabled'] ) ) {
+			return array(
+				'@type' => 'LocalBusiness',
+				'@id'   => home_url( '/' ) . '#localbusiness',
+				'name'  => self::resolve_site_name( $config['local_business'] ?? array() ),
+			);
+		}
+
+		return null;
+	}
+
+	/**
+	 * Name of a site-wide Organization / LocalBusiness node, resolved the same way its
+	 * <head> block does (site name when the prop is off or resolves to nothing).
+	 *
+	 * @param array $cfg 'organization' or 'local_business' sub-config.
+	 * @return string
+	 */
+	private static function resolve_site_name( array $cfg ): string {
+		$p = self::prop_cfg( $cfg, 'name' );
+		if ( $p['enabled'] ) {
+			$name = self::read_site_prop( $p, get_bloginfo( 'name' ) );
+			if ( $name ) {
+				return $name;
+			}
+		}
+		return wp_strip_all_tags( get_bloginfo( 'name' ) );
 	}
 
 	/**

@@ -1308,7 +1308,10 @@ class SOC_Ajax {
 			$raw_type = is_array( $input[ $type_key ] ?? null ) ? $input[ $type_key ] : array();
 			$type_cfg = array();
 			foreach ( $raw_type as $prop_key => $prop_val ) {
-				$prop_key = sanitize_key( $prop_key );
+				// Not sanitize_key(): it lowercases, and these are schema.org property names
+				// (sameAs, itemReviewedId, validThrough…) that JSON_LD::prop_cfg() looks up
+				// case-sensitively — a lowercased key was saved but never read back.
+				$prop_key = preg_replace( '/[^A-Za-z0-9_\-]/', '', (string) $prop_key );
 				if ( ! $prop_key ) continue;
 				if ( is_array( $prop_val ) ) {
 					$type_cfg[ $prop_key ] = array(

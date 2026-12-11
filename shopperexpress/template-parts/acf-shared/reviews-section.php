@@ -82,24 +82,39 @@ if ( $place_id && $reviews_schema_enabled ) :
 		// Console). Typing the reference here makes it self-contained and
 		// independent of that external snippet, with no separate top-level
 		// AutoDealer node to risk duplicating.
-		$dealer_id_prop = \App\Components\Base\JSON_LD::prop_cfg( $reviews_schema_config['review'] ?? array(), 'itemReviewedId' );
-		// Override only when explicitly set — e.g. to match the Organization/
-		// LocalBusiness @id when either is enabled, so the page graph doesn't
-		// end up with two disconnected dealer entities. Blank keeps the
-		// original hardcoded '#dealer' reference every live site already uses.
-		$dealer_id = '' !== $dealer_id_prop['static_value']
+		// Precedence for the itemReviewed node:
+		// 1. An explicit itemReviewedId override in SOC (static value or ACF field).
+		// 2. The site-wide Organization (or else LocalBusiness) node when SOC outputs one —
+		// same @id/@type/name as the <head> block, so the reviews attach to that entity
+		// instead of a second, disconnected dealer node.
+		// 3. The original hardcoded '#dealer' AutoDealer every live site already uses.
+		$review_cfg     = $reviews_schema_config['review'] ?? array();
+		$dealer_id_prop = \App\Components\Base\JSON_LD::prop_cfg( $review_cfg, 'itemReviewedId' );
+		$dealer_id      = '' !== $dealer_id_prop['static_value']
 			? esc_url( $dealer_id_prop['static_value'] )
 			: ( $dealer_id_prop['acf_key']
 				? esc_url( (string) get_field( $dealer_id_prop['acf_key'], get_the_ID() ) )
 				: '' );
-		if ( '' === $dealer_id ) {
+
+		$site_entity = '' === $dealer_id ? \App\Components\Base\JSON_LD::get_site_entity_reference() : null;
+		$dealer_type = 'AutoDealer';
+		$dealer_name = '';
+
+		if ( $site_entity ) {
+			$dealer_type = $site_entity['@type'];
+			$dealer_id   = esc_url( $site_entity['@id'] );
+			// Same @id must carry the same name as the <head> node.
+			$dealer_name = $site_entity['name'];
+		} elseif ( '' === $dealer_id ) {
 			$dealer_id = esc_url( home_url( '/' ) ) . '#dealer';
 		}
 
-		$dealer_name_prop = \App\Components\Base\JSON_LD::prop_cfg( $reviews_schema_config['review'] ?? array(), 'itemReviewedName' );
-		$dealer_name      = '' !== $dealer_name_prop['static_value']
-			? wp_strip_all_tags( $dealer_name_prop['static_value'] )
-			: wp_strip_all_tags( (string) get_field( $dealer_name_prop['acf_key'] ?: 'dealer_name', get_the_ID() ) );
+		if ( '' === $dealer_name ) {
+			$dealer_name_prop = \App\Components\Base\JSON_LD::prop_cfg( $review_cfg, 'itemReviewedName' );
+			$dealer_name      = '' !== $dealer_name_prop['static_value']
+				? wp_strip_all_tags( $dealer_name_prop['static_value'] )
+				: wp_strip_all_tags( (string) get_field( $dealer_name_prop['acf_key'] ?: 'dealer_name', get_the_ID() ) );
+		}
 		if ( '' === $dealer_name ) {
 			$dealer_name = wp_strip_all_tags( get_bloginfo( 'name' ) );
 		}
@@ -112,7 +127,7 @@ if ( $place_id && $reviews_schema_enabled ) :
 				'@type'         => 'Review',
 				'@id'           => esc_url( home_url( '/' ) ) . '#review-' . ( $_i + 1 ),
 				'itemReviewed'  => array(
-					'@type' => 'AutoDealer',
+					'@type' => $dealer_type,
 					'@id'   => $dealer_id,
 					'name'  => $dealer_name,
 				),

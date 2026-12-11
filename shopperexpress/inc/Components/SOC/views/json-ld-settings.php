@@ -2311,20 +2311,20 @@ select.jl-osub-field { cursor: pointer; }
 					'icon'        => '⭐',
 					'schema_type' => 'Review',
 					'cfg_key'     => 'review',
-					'desc'        => 'Site-wide Review/AggregateRating JSON-LD on pages that render the reviews section, output via the "Output Review schema site-wide" toggle in the sidebar. Self-serving reviews (your own business reviewing itself) do not get star rich results in Google Search — this only keeps the structured data valid. Override itemReviewedId only if it needs to match the Organization/LocalBusiness @id already used on this site — leave blank to keep the default #dealer reference.',
+					'desc'        => 'Site-wide Review/AggregateRating JSON-LD on pages that render the reviews section, output via the "Output Review schema site-wide" toggle in the sidebar. Self-serving reviews (your own business reviewing itself) do not get star rich results in Google Search — this only keeps the structured data valid. itemReviewed links automatically to the site-wide Organization node (#organization) when its site-wide toggle is on, otherwise to the LocalBusiness node (#localbusiness) when that one is on, using the name of that node; with neither on it falls back to an AutoDealer with the #dealer @id. Set itemReviewedId only to override that link with a specific @id.',
 					'props'       => array(
 						array(
 							'key'         => 'itemReviewedId',
-							'schema'      => 'itemReviewed → AutoDealer → @id',
+							'schema'      => 'itemReviewed → @id',
 							'type'        => 'URL',
-							'source'      => "Auto: home URL + '#dealer'",
+							'source'      => "Auto: #organization / #localbusiness / '#dealer'",
 							'recommended' => true,
 						),
 						array(
 							'key'         => 'itemReviewedName',
-							'schema'      => 'itemReviewed → AutoDealer → name',
+							'schema'      => 'itemReviewed → name',
 							'type'        => 'String',
-							'source'      => 'Auto: site name',
+							'source'      => 'Auto: Organization/LocalBusiness name, else site name',
 							'recommended' => true,
 						),
 					),
@@ -3582,9 +3582,26 @@ select.jl-osub-field { cursor: pointer; }
 
 		/* ── Reviews (site-wide, sample graph) ── */
 		if (schemaType === 'reviews') {
-			const itemReviewedName = isOn(props.itemReviewedName) ? rv(props.itemReviewedName, DLRNAME) : DLRNAME;
-			const itemReviewedId   = isOn(props.itemReviewedId) ? rv(props.itemReviewedId, SITE + '/#dealer') : SITE + '/#dealer';
-			const itemReviewed = { '@type':'AutoDealer', '@id': itemReviewedId, 'name': itemReviewedName };
+			/* Mirrors reviews-section.php: explicit @id override > site-wide Organization > LocalBusiness > #dealer AutoDealer. */
+			const builderOn = document.querySelector('input[name="jl_mode"]:checked')?.value === 'builder';
+			const idOverride = isOn(props.itemReviewedId) ? rv(props.itemReviewedId, '') : '';
+			let site = null;
+			if (!idOverride && builderOn) {
+				if (document.getElementById('jl-org-enabled')?.checked) {
+					const o = collectStateForType('organization');
+					site = { type:'Organization', id: SITE + '/#organization', name: (isOn(o.name) && rv(o.name, DLRNAME)) || DLRNAME };
+				} else if (document.getElementById('jl-lb-enabled')?.checked) {
+					const l = collectStateForType('local-business');
+					site = { type:'LocalBusiness', id: SITE + '/#localbusiness', name: (isOn(l.name) && rv(l.name, DLRNAME)) || DLRNAME };
+				}
+			}
+			const itemReviewed = site
+				? { '@type': site.type, '@id': site.id, 'name': site.name }
+				: {
+					'@type':'AutoDealer',
+					'@id': idOverride || SITE + '/#dealer',
+					'name': isOn(props.itemReviewedName) ? rv(props.itemReviewedName, DLRNAME) : DLRNAME,
+				};
 			return { '@context':'https://schema.org', '@graph': [
 				{
 					'@type':'Review', '@id': SITE + '/#review-1', itemReviewed,
