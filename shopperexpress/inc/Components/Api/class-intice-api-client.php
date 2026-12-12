@@ -62,22 +62,36 @@ class Intice_Api_Client {
 	const RATE_LIMIT_MAX       = 600;
 
 	/**
-	 * Single-flight lock lifetime for a live (visitor-triggered) Nexus fetch — a bit longer
-	 * than TIMEOUT_LIVE so it can never outlive a hung request by much.
+	 * Single-flight lock lifetime for a live (visitor-triggered) Nexus list fetch. A list is
+	 * fetched page by page (see fetch_vehicle_list()), so this covers several TIMEOUT_LIVE
+	 * pages; a crashed fetch can still only block the next one for this long.
 	 */
-	const FETCH_LOCK_TTL = 20;
+	const FETCH_LOCK_TTL = 120;
+
+	/**
+	 * Vehicles per Nexus request when fetching a list (Nexus caps per_page at 100).
+	 * mode=full is never used: Nexus builds it in one go, and a large "new" inventory
+	 * (~860 vehicles ≈ 50 MB of JSON) fails there with a 500 or outlives our timeout,
+	 * while a 100-vehicle page comes back in 3–7 s.
+	 */
+	const LIST_PAGE_SIZE = 100;
+
+	/**
+	 * Safety cap on pages per list (LIST_PAGE_SIZE × this = 20 000 vehicles), so a
+	 * broken `last_page` can't turn one list fetch into an unbounded request loop.
+	 */
+	const LIST_MAX_PAGES = 200;
 
 	/**
 	 * Request timeout (seconds) for a live visitor request — kept short so a slow
-	 * Nexus response doesn't hold up a page load.
+	 * Nexus response doesn't hold up a page load. Applies per request (per list page).
 	 */
 	const TIMEOUT_LIVE = 15;
 
 	/**
 	 * Request timeout (seconds) for background/admin-initiated requests (WP-Cron
 	 * regen, SOC "Build"/"Flush All") — nobody's page load is waiting on these, so
-	 * it's safe to give Nexus more room. A large "new"-condition full export was
-	 * measured taking ~22s on Nexus's side; 45s leaves headroom as inventory grows.
+	 * it's safe to give Nexus more room. Applies per request (per list page).
 	 */
 	const TIMEOUT_BACKGROUND = 45;
 
@@ -145,17 +159,19 @@ class Intice_Api_Client {
 	// ─── Public API ───────────────────────────────────────────────────────────
 
 	/**
-	 * Get a paginated list of vehicles.
+	 * Get every vehicle matching the filters, as one list.
 	 *
 	 * Supported filters: make, model, trim, condition,
 	 *   year_from, year_to, price_from, price_to, mileage_max,
-	 *   sold, certified, page, per_page, mode.
+	 *   sold, certified. (page/per_page/mode are ignored: the whole list is
+	 *   always fetched, page by page — see fetch_vehicle_list().)
 	 *
 	 * @param array $filters Query parameters to forward to the API.
 	 * @return array|WP_Error Decoded response array or WP_Error on failure.
 	 */
 	public function get_vehicles( array $filters = array() ) {
-		// Ensure mode=full is always present (overwriting if needed)
+		// mode=full stays in the filters only as part of the cache key, which every
+		// other list-cache reader derives the same way — it is not sent to Nexus.
 		$filters['mode'] = 'full';
 
 		$hash      = md5( serialize( $filters ) );
@@ -165,7 +181,7 @@ class Intice_Api_Client {
 
 		if ( ! self::$regenerating ) {
 			if ( ! $this->is_cache_enabled() ) {
-				return $this->request( 'GET', '/api/v1/vehicles', $filters, array(), self::TIMEOUT_LIVE );
+				return $this->fetch_vehicle_list( $filters, self::TIMEOUT_LIVE );
 			}
 
 			$cached = get_transient( $live_key );
@@ -199,7 +215,7 @@ class Intice_Api_Client {
 			}
 		}
 
-		$response = $this->request( 'GET', '/api/v1/vehicles', $filters, array(), self::$regenerating ? self::TIMEOUT_BACKGROUND : self::TIMEOUT_LIVE );
+		$response = $this->fetch_vehicle_list( $filters, self::$regenerating ? self::TIMEOUT_BACKGROUND : self::TIMEOUT_LIVE );
 
 		if ( $locked ) {
 			self::release_lock( $hash );
@@ -266,8 +282,8 @@ class Intice_Api_Client {
 		$stale_key = self::CACHE_PREFIX_STALE . 'vehicle_' . $vin;
 		// mode=full is required for Nexus to return images_primary/images_srp —
 		// without it this endpoint omits those fields, which previously made
-		// the Merchant Listing image unreliable on VDPs (get_vehicles() already
-		// forces this for the SRP list endpoint).
+		// the Merchant Listing image unreliable on VDPs. (The list endpoint
+		// returns them on every page without it — see fetch_vehicle_list().)
 		$filters = array( 'mode' => 'full' );
 
 		if ( ! self::$regenerating ) {
@@ -918,9 +934,83 @@ class Intice_Api_Client {
 	 * @return array|\WP_Error
 	 */
 	public function fetch_vehicles_raw( array $filters ) {
-		$filters['mode'] = 'full';
+		return $this->fetch_vehicle_list( $filters, self::TIMEOUT_BACKGROUND );
+	}
 
-		return $this->request( 'GET', '/api/v1/vehicles', $filters, array(), self::TIMEOUT_BACKGROUND );
+	/**
+	 * Fetch a whole vehicle list from Nexus page by page (LIST_PAGE_SIZE per request) and
+	 * return it in the shape mode=full used to have: `site`, `data` (every vehicle) and
+	 * `meta` (`mode: full`, `total`), so cache entries and their readers stay unchanged.
+	 *
+	 * Any failed page fails the whole list: a partial list must never be cached (or
+	 * remembered as last known good) as if it were the inventory.
+	 *
+	 * @param array $filters Same filters as get_vehicles(); mode/page/per_page are replaced.
+	 * @param int   $timeout Per-page request timeout, seconds.
+	 * @return array|\WP_Error
+	 */
+	private function fetch_vehicle_list( array $filters, int $timeout ) {
+		unset( $filters['mode'] );
+		$filters['per_page'] = self::LIST_PAGE_SIZE;
+
+		$vehicles  = array();
+		$site      = null;
+		$total     = 0;
+		$last_page = 1;
+
+		for ( $page = 1; $page <= $last_page; $page++ ) {
+			// Give every page its own execution-time budget, so several slow but successful
+			// pages in a row can't add up past max_execution_time halfway through the list.
+			if ( function_exists( 'set_time_limit' ) ) {
+				set_time_limit( $timeout + 30 );
+			}
+
+			$filters['page'] = $page;
+			$response        = $this->request( 'GET', '/api/v1/vehicles', $filters, array(), $timeout );
+
+			if ( is_wp_error( $response ) ) {
+				return new \WP_Error(
+					$response->get_error_code(),
+					// Page 1 failing means nothing is known yet; later pages say how far it got.
+					( 1 === $page ? '' : sprintf( 'Page %d/%d: ', $page, $last_page ) ) . $response->get_error_message(),
+					$response->get_error_data()
+				);
+			}
+
+			if ( 1 === $page ) {
+				$site      = $response['site'] ?? null;
+				$total     = (int) ( $response['meta']['total'] ?? 0 );
+				$last_page = min( max( 1, (int) ( $response['meta']['last_page'] ?? 1 ) ), self::LIST_MAX_PAGES );
+			}
+
+			// Keyed by VIN: if inventory shifts between page requests, a vehicle pushed
+			// onto the next page must not be listed twice.
+			foreach ( (array) ( $response['data'] ?? array() ) as $vehicle ) {
+				$vin = is_array( $vehicle ) ? strtoupper( trim( (string) ( $vehicle['vin'] ?? '' ) ) ) : '';
+
+				if ( '' === $vin ) {
+					$vehicles[] = $vehicle;
+				} else {
+					$vehicles[ $vin ] = $vehicle;
+				}
+			}
+		}
+
+		if ( count( $vehicles ) < $total ) {
+			// Inventory changed mid-fetch, or Nexus's page order isn't stable for ties
+			// (it sorts by price_sort/year only). The list is still the best we have.
+			self::log( sprintf( 'Intice vehicle list (%s) came back with %d of %d vehicles across %d pages.', $filters['condition'] ?? 'all', count( $vehicles ), $total, $last_page ) );
+		}
+
+		return array(
+			'site' => $site,
+			'data' => array_values( $vehicles ),
+			'meta' => array(
+				'mode'  => 'full',
+				'total' => count( $vehicles ),
+				'pages' => $last_page,
+			),
+		);
 	}
 
 	/**
