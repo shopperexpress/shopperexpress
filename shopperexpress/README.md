@@ -245,15 +245,39 @@ layers, so a layout and a block sharing a design never duplicate HTML:
 
 `inc/Components/SOC/` is a self-contained admin area — **WP Admin → Operation Center** — for
 running and diagnosing the site, independent of core WordPress screens. Modules implement
-`SOC_Module`, render through `inc/Components/SOC/views/`, and are grouped under 4 top-level menu
+`SOC_Module`, render through `inc/Components/SOC/views/`, and are grouped into menu
 entries rendered as tabs on one admin page (`SOC::GROUPS` in `class-soc.php`):
 
 | Group | Panels |
 |---|---|
 | System & Cache | System Status, Cron Manager, Cache Manager, Database Health |
 | API & Integrations | Intice Nexus, Developer Tools (VIN checker via Chromedata), API Health |
+| Code | Header & Footer Code, Third-Party Scripts |
 | Leads & Vehicles | Lead Delivery, VDR Requests, Import Monitor, AI VDP Log |
 | SEO & Content | Google Reviews, JSON-LD Schema, Shortcodes (reference) |
+
+### Third-party scripts
+
+`App\Components\Base\Script_Manager` (front end) + the SOC **Code** group (admin)
+keep a slow or dead third-party server (chat widget, pixel, tag) from holding up the page:
+
+- **Page-ready fallback.** Inventory cards, the search bar and some widgets are hidden until
+  `body.page-loaded`. An inline bootstrap in `<head>` sets that class on `window.load` *or* after
+  the panel's reveal timeout (default 4 s), and exposes `window.sePageReady(cb)`, which
+  `src/js/app.js` uses for its page-ready inits instead of `load`.
+- **Header & Footer Code** edits the raw-markup option fields (`for_script_header`,
+  `for_script_footer`, `script`, `offers_script`) in a CodeMirror editor. It writes to the same ACF fields by key,
+  so the ACF options screens keep working and nothing is migrated.
+- **Loading modes** for each block of pasted markup: *normal* (printed as-is), *delayed* (after page
+  ready + idle), *on first interaction* (scroll/tap/key/mouse move) or *off*. Applies to the legacy
+  ACF fields (`for_script_header`, `for_script_footer`, `script`, `offers_script`; output goes through
+  `Script_Manager::legacy_output()`) and to scripts added on the **Third-Party Scripts** tab, which also get their own
+  on/off switch. Delayed blocks are printed as inert `<template data-se-defer>` and re-created node
+  by node, external scripts in order, waiting at most 8 s for each one.
+- **Diagnostics:** render-blocking `<script src>` / `document.write` warnings, preconnect hints for
+  normal-mode hosts, an availability check of every external script URL (shared by API Health,
+  *Check now* and a 15-minute WP-Cron job that runs only while e-mail alerts are on), and an
+  admin-only `?se-safe-mode=1` preview with all of these scripts off.
 
 ### ADF lead delivery
 

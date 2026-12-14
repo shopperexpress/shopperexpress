@@ -1,0 +1,136 @@
+// -----------------------------------------------------------------------------
+// SOC → Third-Party Scripts (inc/Components/SOC/views/third-party-scripts.php)
+// -----------------------------------------------------------------------------
+
+.soc-tps {
+  &__intro {
+    margin: 0 0 16px;
+    max-width: 880px;
+  }
+
+  &__title-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  &__muted {
+    color: #646970;
+    font-size: 12px;
+  }
+
+  &__table {
+    td {
+      vertical-align: top;
+    }
+
+    .soc-badge {
+      margin: 0 4px 4px 0;
+    }
+  }
+
+  &__hosts {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+
+    li {
+      margin: 0 0 4px;
+    }
+  }
+
+  &__url {
+    word-break: break-all;
+  }
+
+  &__row--off td {
+    opacity: 0.55;
+  }
+
+  &__actions {
+    white-space: nowrap;
+    text-align: right;
+  }
+
+  &__form {
+    margin-top: 16px;
+    padding: 16px;
+    border: 1px solid #dcdcde;
+    border-radius: 4px;
+    background: #fff;
+
+    h3 {
+      margin-top: 0;
+    }
+
+    textarea.code {
+      font-family: Consolas, Monaco, monospace;
+      font-size: 12px;
+    }
+  }
+
+  &__form-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+    margin: 12px 0 0;
+  }
+
+  .soc-action-bar {
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+  }
+}
+
+// SOC → Header & Footer Code (inc/Components/SOC/views/site-code.php)
+.soc-sc {
+  &__meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px 32px;
+    margin-bottom: 12px;
+  }
+
+  &__lab {
+    display: block;
+    margin-bottom: 4px;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: #646970;
+  }
+
+  &__dirty {
+    align-self: center;
+    margin-right: auto;
+    color: #996800;
+    font-weight: 600;
+  }
+
+  .soc-section__title .soc-badge {
+    margin-left: 6px;
+    vertical-align: middle;
+  }
+
+  .CodeMirror {
+    height: auto;
+    min-height: 160px;
+    max-height: 480px;
+    border: 1px solid #dcdcde;
+    border-radius: 4px;
+  }
+
+  .CodeMirror-scroll {
+    min-height: 160px;
+    max-height: 480px;
+  }
+}
+
+.soc-tps__form .CodeMirror {
+  height: 220px;
+  border: 1px solid #dcdcde;
+  border-radius: 4px;
+}

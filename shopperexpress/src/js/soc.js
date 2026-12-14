@@ -53,6 +53,320 @@
     SOC.bindGoogleReviews();
     SOC.bindCountdownTimers();
     SOC.bindToggleRows();
+    SOC.bindThirdPartyScripts();
+    SOC.bindSiteCode();
+  };
+
+  // ----------------------------------------------------------------
+  // Code editor helper — core CodeMirror (wp.codeEditor) on a <textarea>,
+  // enqueued by SOC_Assets on the "Code" group screens only. Falls back to the
+  // plain textarea when it isn't available (syntax highlighting turned off in
+  // the user's profile). Initialized once per textarea; a panel reload brings
+  // new textareas and so new editors.
+  // ----------------------------------------------------------------
+  SOC.codeEditor = function ($textarea) {
+    const el = $textarea[0];
+
+    if (!el) {
+      return { get: () => '', set: () => {}, refresh: () => {}, onChange: () => {} };
+    }
+
+    if (!el._socEditor) {
+      let cm = null;
+
+      if (socData.codeEditor && window.wp && window.wp.codeEditor) {
+        cm = window.wp.codeEditor.initialize(el, socData.codeEditor).codemirror;
+        if (el.readOnly) cm.setOption('readOnly', true);
+      }
+
+      el._socEditor = {
+        get: () => (cm ? cm.getValue() : $textarea.val()),
+        set: (value) => {
+          if (cm) cm.setValue(value);
+          else $textarea.val(value);
+        },
+        refresh: () => {
+          if (cm) cm.refresh();
+        },
+        onChange: (fn) => {
+          if (cm) cm.on('change', fn);
+          else $textarea.on('input', fn);
+        },
+      };
+    }
+
+    return el._socEditor;
+  };
+
+  // ----------------------------------------------------------------
+  // Header & Footer Code (views/site-code.php)
+  // ----------------------------------------------------------------
+  SOC.bindSiteCode = function () {
+    const ns = '.socSiteCode';
+    $(document).off(ns);
+    $(window).off(ns);
+
+    const $fields = $('.soc-sc__field');
+    if (!$fields.length) return;
+
+    function anyDirty() {
+      return $('.soc-sc__dirty').filter((i, el) => !el.hidden).length > 0;
+    }
+
+    $fields.each(function () {
+      const $field = $(this);
+      const editor = SOC.codeEditor($field.find('.soc-sc-editor'));
+
+      editor.onChange(function () {
+        $field.find('.soc-sc__dirty').prop('hidden', false);
+      });
+    });
+
+    // Don't lose unsaved code by navigating away.
+    $(window).on('beforeunload' + ns, function (e) {
+      if (anyDirty()) {
+        e.preventDefault();
+        return '';
+      }
+    });
+
+    $(document)
+      .on('click' + ns, '.soc-sc-save', function () {
+        const $btn = $(this);
+        const $field = $btn.closest('.soc-sc__field');
+
+        $btn.prop('disabled', true);
+        SOC.showLoading();
+        SOC.ajax(
+          'soc_site_code_save',
+          { field: $btn.data('field'), code: SOC.codeEditor($field.find('.soc-sc-editor')).get() },
+          function () {
+            $field.find('.soc-sc__dirty').prop('hidden', true);
+
+            // Other fields still unsaved? Don't throw their edits away with a re-render.
+            if (anyDirty()) {
+              SOC.showSuccess('Code saved. Page cache purged.');
+              $btn.prop('disabled', false);
+              return;
+            }
+
+            SOC.reloadPanel('site-code', function () {
+              SOC.showSuccess('Code saved. Page cache purged.');
+            });
+          },
+          function (msg) {
+            SOC.showError(msg);
+            $btn.prop('disabled', false);
+          }
+        );
+      })
+      .on('focus' + ns, '.soc-sc-mode', function () {
+        $(this).data('prev', $(this).val());
+      })
+      .on('change' + ns, '.soc-sc-mode', function () {
+        const $select = $(this);
+        const mode = $select.val();
+
+        if ('off' === mode && !confirm("Stop printing this field's code on the site? The code stays saved and can be switched back on any time.")) {
+          $select.val($select.data('prev'));
+          return;
+        }
+
+        SOC.showLoading();
+        SOC.ajax(
+          'soc_site_code_mode',
+          { field: $select.data('field'), mode: mode },
+          function () {
+            $select.data('prev', mode);
+
+            if (anyDirty()) {
+              SOC.showSuccess('Loading mode saved. Page cache purged. Save the code to refresh the checks.');
+              return;
+            }
+
+            SOC.reloadPanel('site-code', function () {
+              SOC.showSuccess('Loading mode saved. Page cache purged.');
+            });
+          },
+          function (msg) {
+            SOC.showError(msg);
+            $select.val($select.data('prev'));
+          }
+        );
+      });
+  };
+
+  // ----------------------------------------------------------------
+  // Third-Party Scripts (views/third-party-scripts.php)
+  // ----------------------------------------------------------------
+  SOC.bindThirdPartyScripts = function () {
+    const ns = '.socTps';
+    const module = 'third-party-scripts';
+    $(document).off(ns);
+
+    // Re-render the panel (warnings/badges depend on the saved state), then
+    // replace reloadPanel()'s generic "Refreshed." toast with the action's own.
+    function reloadWith(msg) {
+      SOC.reloadPanel(module, function () {
+        SOC.showSuccess(msg);
+      });
+    }
+
+    function saveSettings(data, msg, onError) {
+      SOC.showLoading();
+      SOC.ajax(
+        'soc_tps_settings',
+        data,
+        function () {
+          SOC.showSuccess(msg);
+        },
+        function (err) {
+          SOC.showError(err);
+          if (typeof onError === 'function') onError();
+        }
+      );
+    }
+
+    function openForm(id, script) {
+      const $form = $('#soc-tps-form');
+      const data = Object.assign({}, $form.data('defaults') || {}, script || {});
+
+      $('#soc-tps-id').val(id || '');
+      $('#soc-tps-form-title').text(id ? 'Edit script: ' + (data.name || id) : 'New script');
+      $('#soc-tps-name').val(data.name || '');
+      SOC.codeEditor($('#soc-tps-code')).set(data.code || '');
+      $('#soc-tps-mode').val(data.mode || 'delayed');
+      $('#soc-tps-placement').val(data.placement || 'footer');
+      $('#soc-tps-scope').val(data.scope || 'all');
+      $('#soc-tps-enabled').prop('checked', false !== data.enabled);
+
+      $form.prop('hidden', false);
+      SOC.codeEditor($('#soc-tps-code')).refresh();
+      $form[0].scrollIntoView({ behavior: 'smooth', block: 'start' });
+      $('#soc-tps-name').trigger('focus');
+    }
+
+    $(document)
+      // Managed scripts: add / edit / cancel / save.
+      .on('click' + ns, '#soc-tps-add', function () {
+        openForm('', null);
+      })
+      .on('click' + ns, '.soc-tps-edit', function () {
+        const $row = $(this).closest('tr');
+        openForm($row.data('tps-id'), $row.data('tps-script'));
+      })
+      .on('click' + ns, '#soc-tps-cancel', function () {
+        $('#soc-tps-form').prop('hidden', true);
+      })
+      .on('click' + ns, '#soc-tps-save', function () {
+        const $btn = $(this);
+
+        $btn.prop('disabled', true);
+        SOC.showLoading();
+        SOC.ajax(
+          'soc_tps_save',
+          {
+            id: $('#soc-tps-id').val(),
+            script: {
+              name: $('#soc-tps-name').val(),
+              code: SOC.codeEditor($('#soc-tps-code')).get(),
+              mode: $('#soc-tps-mode').val(),
+              placement: $('#soc-tps-placement').val(),
+              scope: $('#soc-tps-scope').val(),
+              enabled: $('#soc-tps-enabled').is(':checked') ? 1 : 0,
+            },
+          },
+          function () {
+            reloadWith('Script saved. Page cache purged.');
+          },
+          function (msg) {
+            SOC.showError(msg);
+            $btn.prop('disabled', false);
+          }
+        );
+      })
+
+      // Managed scripts: kill switch.
+      .on('change' + ns, '.soc-tps-toggle', function () {
+        const $checkbox = $(this);
+        const $row = $checkbox.closest('tr');
+        const enabled = $checkbox.is(':checked') ? 1 : 0;
+
+        SOC.showLoading();
+        SOC.ajax(
+          'soc_tps_toggle',
+          { id: $row.data('tps-id'), enabled: enabled },
+          function (data) {
+            const on = !!(data && data.enabled);
+            $checkbox.prop('checked', on);
+            $row.toggleClass('soc-tps__row--off', !on);
+            SOC.showSuccess('Script ' + (on ? 'enabled' : 'disabled') + '. Page cache purged.');
+          },
+          function (msg) {
+            SOC.showError(msg);
+            $checkbox.prop('checked', !enabled);
+          }
+        );
+      })
+      .on('click' + ns, '.soc-tps-delete', function () {
+        const $row = $(this).closest('tr');
+        const script = $row.data('tps-script') || {};
+
+        if (!confirm('Delete "' + (script.name || $row.data('tps-id')) + '"? Its code is removed from the site permanently.')) return;
+
+        SOC.showLoading();
+        SOC.ajax('soc_tps_delete', { id: $row.data('tps-id') }, function () {
+          reloadWith('Script deleted. Page cache purged.');
+        });
+      })
+
+      // Settings.
+      .on('click' + ns, '#soc-tps-save-reveal', function () {
+        saveSettings({ reveal_timeout: $('#soc-tps-reveal-timeout').val() }, 'Reveal timeout saved. Page cache purged.');
+      })
+      .on('click' + ns, '#soc-tps-save-email', function () {
+        saveSettings({ alert_email: $('#soc-tps-alert-email').val() }, 'Alert e-mail saved.');
+      })
+      .on('change' + ns, '#soc-tps-alerts-toggle', function () {
+        const $checkbox = $(this);
+        const enabled = $checkbox.is(':checked') ? 1 : 0;
+
+        SOC.showLoading();
+        SOC.ajax(
+          'soc_tps_settings',
+          { alerts: enabled },
+          function (data) {
+            const on = !!(data && data.settings && data.settings.alerts);
+            SOC.setToggleRow($checkbox, on);
+            reloadWith('E-mail alerts ' + (on ? 'enabled — checked every 15 minutes.' : 'disabled.'));
+          },
+          function (msg) {
+            SOC.showError(msg);
+            $checkbox.prop('checked', !enabled);
+          }
+        );
+      })
+
+      // Monitoring.
+      .on('click' + ns, '#soc-tps-check-now', function () {
+        const $btn = $(this);
+
+        $btn.prop('disabled', true);
+        SOC.showLoading();
+        SOC.ajax(
+          'soc_tps_check_now',
+          {},
+          function (data) {
+            const bad = (data && data.bad) || 0;
+            const checked = (data && data.checked) || 0;
+            reloadWith('Checked ' + checked + ' script URL(s): ' + (bad ? bad + ' slow or down.' : 'all OK.'));
+          },
+          function (msg) {
+            SOC.showError(msg);
+            $btn.prop('disabled', false);
+          }
+        );
+      });
   };
 
   // ----------------------------------------------------------------

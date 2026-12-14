@@ -54,13 +54,16 @@ get_template_part( 'template-parts/compare' );
 get_template_part( 'template-parts/cookie', 'modal' );
 do_action( 'filter_modal' );
 wp_footer();
+
+// Raw third-party markup from theme options. Script_Manager applies the loading
+// mode chosen in Operation Center → Third-Party Scripts (normal/delayed/interaction/off).
 if ( is_singular( array( 'listings', 'used-listings' ) ) ) {
-	echo do_shortcode( get_field( 'script', 'options' ) );
+	echo \App\Components\Base\Script_Manager::legacy_output( 'script', do_shortcode( (string) get_field( 'script', 'options' ) ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- admin-defined raw markup.
 }
 if ( is_singular( 'offers' ) ) {
-	echo do_shortcode( get_field( 'offers_script', 'options' ) );
+	echo \App\Components\Base\Script_Manager::legacy_output( 'offers_script', do_shortcode( (string) get_field( 'offers_script', 'options' ) ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- admin-defined raw markup.
 }
-	the_field( 'for_script_footer', 'options' );
+echo \App\Components\Base\Script_Manager::legacy_output( 'for_script_footer', (string) get_field( 'for_script_footer', 'options' ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- admin-defined raw markup.
 ?>
 </body>
 
