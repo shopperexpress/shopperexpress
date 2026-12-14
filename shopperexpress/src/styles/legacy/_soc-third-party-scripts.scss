@@ -1,8 +1,22 @@
 // -----------------------------------------------------------------------------
 // SOC → Third-Party Scripts (inc/Components/SOC/views/third-party-scripts.php)
+// Uses the $soc-* tokens from legacy/_soc.scss; switches reuse .soc-toggle-row__switch.
 // -----------------------------------------------------------------------------
 
+$soc-tps-surface: #f6f7f7;
+$soc-tps-fail-bg: #fcf0f1;
+$soc-tps-fail-line: #f0b8b9;
+$soc-tps-fail-text: #8a2424;
+$soc-tps-warn-bg: #fcf9e8;
+$soc-tps-warn-line: #f0d58c;
+$soc-tps-warn-text: #6e4f00;
+$soc-tps-muted: #646970;
+$soc-tps-radius: 8px;
+
+// Shared helpers (also used by the Header & Footer Code view).
 .soc-tps {
+  max-width: 1040px;
+
   &__intro {
     margin: 0 0 16px;
     max-width: 880px;
@@ -16,57 +30,20 @@
   }
 
   &__muted {
-    color: #646970;
+    color: $soc-tps-muted;
     font-size: 12px;
   }
 
-  &__table {
-    td {
-      vertical-align: top;
-    }
-
-    .soc-badge {
-      margin: 0 4px 4px 0;
-    }
-  }
-
   &__hosts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
     margin: 0;
     padding: 0;
     list-style: none;
 
     li {
-      margin: 0 0 4px;
-    }
-  }
-
-  &__url {
-    word-break: break-all;
-  }
-
-  &__row--off td {
-    opacity: 0.55;
-  }
-
-  &__actions {
-    white-space: nowrap;
-    text-align: right;
-  }
-
-  &__form {
-    margin-top: 16px;
-    padding: 16px;
-    border: 1px solid #dcdcde;
-    border-radius: 4px;
-    background: #fff;
-
-    h3 {
-      margin-top: 0;
-    }
-
-    textarea.code {
-      font-family: Consolas, Monaco, monospace;
-      font-size: 12px;
+      margin: 0;
     }
   }
 
@@ -77,10 +54,669 @@
     margin: 12px 0 0;
   }
 
-  .soc-action-bar {
+  &__btn-icon {
+    display: inline-flex !important;
+    align-items: center;
+    gap: 4px;
+
+    // Beats core's `.wp-core-ui .button .dashicons { line-height: 1.9; vertical-align: top }`,
+    // which pushes a 16px glyph below the text.
+    .wp-core-ui &.button .dashicons {
+      width: 16px;
+      height: 16px;
+      font-size: 16px;
+      line-height: 1;
+      vertical-align: middle;
+    }
+
+    &.is-busy .dashicons-update {
+      animation: soc-tps-spin 0.9s linear infinite;
+    }
+  }
+
+  &__callout {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    margin: 0 0 12px;
+    padding: 10px 12px;
+    border-radius: 6px;
+    font-size: 13px;
+
+    &--warn {
+      background: $soc-tps-warn-bg;
+      color: $soc-tps-warn-text;
+    }
+
+    .dashicons {
+      flex-shrink: 0;
+      margin-top: 1px;
+    }
+  }
+
+  // Section titles hold a button: keep the row the height of the button.
+  .soc-section__title.soc-tps__title-row {
+    padding-bottom: 8px;
+  }
+
+  .soc-section {
+    margin-bottom: 36px;
+  }
+}
+
+// ─── Status dot ─────────────────────────────────────────────────────────────
+.soc-tps-dot {
+  position: relative;
+  flex-shrink: 0;
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: $soc-gray;
+
+  &--ok {
+    background: $soc-success;
+  }
+
+  &--slow,
+  &--warn {
+    background: $soc-warning;
+  }
+
+  &--down,
+  &--fail {
+    background: $soc-danger;
+
+    // The one moving thing on the page: a vendor that is down right now.
+    &::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      border-radius: 50%;
+      background: $soc-danger;
+      animation: soc-tps-pulse 1.8s cubic-bezier(0.16, 1, 0.3, 1) infinite;
+    }
+  }
+}
+
+// ─── Overview strip ─────────────────────────────────────────────────────────
+.soc-tps-overview {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px 40px;
+  margin: 0 0 16px;
+  padding: 16px 20px;
+  border: 1px solid $soc-border-light;
+  border-radius: $soc-tps-radius;
+  background: $soc-white;
+
+  &--fail {
+    border-color: $soc-tps-fail-line;
+    background: $soc-tps-fail-bg;
+  }
+
+  &--warn {
+    border-color: $soc-tps-warn-line;
+    background: $soc-tps-warn-bg;
+  }
+
+  &__status {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-width: 0;
+
+    .soc-tps-dot {
+      width: 10px;
+      height: 10px;
+    }
+  }
+
+  &__title {
+    display: block;
+    font-size: 15px;
+    line-height: 1.3;
+    color: $soc-dark;
+  }
+
+  &__sub {
+    display: block;
+    margin-top: 2px;
+    font-size: 12px;
+    color: $soc-tps-muted;
+    overflow-wrap: anywhere;
+  }
+
+  &--fail &__sub {
+    color: $soc-tps-fail-text;
+  }
+
+  &--warn &__sub {
+    color: $soc-tps-warn-text;
+  }
+
+  &__facts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 32px;
+    margin: 0;
+
+    dt {
+      font-size: 12px;
+      color: $soc-tps-muted;
+    }
+
+    dd {
+      margin: 2px 0 0;
+      font-size: 14px;
+      font-weight: 600;
+      color: $soc-dark;
+      font-variant-numeric: tabular-nums;
+    }
+  }
+
+  &__warn {
+    color: $soc-tps-warn-text !important;
+  }
+}
+
+// ─── Managed scripts list ───────────────────────────────────────────────────
+.soc-tps-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border: 1px solid $soc-border-light;
+  border-radius: $soc-tps-radius;
+  background: $soc-white;
+}
+
+.soc-tps-item {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin: 0;
+  padding: 14px 12px 14px 20px;
+  transition: background-color 0.15s;
+
+  & + & {
+    border-top: 1px solid $soc-border-light;
+  }
+
+  &:first-child {
+    border-radius: $soc-tps-radius $soc-tps-radius 0 0;
+  }
+
+  &:last-child {
+    border-radius: 0 0 $soc-tps-radius $soc-tps-radius;
+  }
+
+  &__main {
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+
+  &__head {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  &__name {
+    font-size: 14px;
+    line-height: 1.3;
+    color: $soc-dark;
+    overflow-wrap: anywhere;
+  }
+
+  &__off-pill {
+    display: none;
+    padding: 1px 8px;
+    border-radius: 999px;
+    background: $soc-border-light;
+    color: $soc-dark;
+    font-size: 11px;
+    font-weight: 600;
+  }
+
+  &__meta {
+    display: flex;
+    flex-wrap: wrap;
+    margin-top: 2px;
+    font-size: 12px;
+    color: $soc-tps-muted;
+
+    span + span::before {
+      content: '·';
+      margin: 0 6px;
+    }
+  }
+
+  &__diag {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+    margin-top: 10px;
+  }
+
+  &__side {
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  &__delete.button-link {
+    color: $soc-tps-muted;
+    text-decoration: none;
+
+    &:hover,
+    &:focus-visible {
+      color: $soc-danger;
+      text-decoration: underline;
+    }
+  }
+
+  &--off {
+    background: $soc-tps-surface;
+  }
+
+  // Dim the content, not the "Off" pill or the switch.
+  &--off &__name,
+  &--off &__meta,
+  &--off &__diag {
+    opacity: 0.6;
+  }
+
+  &--off &__off-pill {
+    display: inline-block;
+  }
+}
+
+// Host chip (views/partials/script-hosts.php).
+.soc-tps-host {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 2px 8px;
+  border: 1px solid $soc-border-light;
+  border-radius: 999px;
+  background: $soc-white;
+  font-size: 12px;
+  line-height: 18px;
+
+  code {
+    padding: 0;
+    background: none;
+    font-size: 12px;
+  }
+
+  &__state {
+    font-weight: 600;
+  }
+
+  &--down {
+    border-color: $soc-tps-fail-line;
+    background: $soc-tps-fail-bg;
+    color: $soc-tps-fail-text;
+  }
+
+  &--slow {
+    border-color: $soc-tps-warn-line;
+    background: $soc-tps-warn-bg;
+    color: $soc-tps-warn-text;
+  }
+
+  &--inline {
+    border-style: dashed;
+    color: $soc-tps-muted;
+  }
+}
+
+// ─── Empty state ────────────────────────────────────────────────────────────
+.soc-tps-empty {
+  margin: 0;
+  padding: 32px 24px;
+  border: 1px dashed $soc-border;
+  border-radius: $soc-tps-radius;
+  text-align: center;
+  color: $soc-tps-muted;
+
+  > .dashicons {
+    width: 32px;
+    height: 32px;
+    font-size: 32px;
+    color: $soc-gray;
+  }
+
+  &__title {
+    margin: 8px 0 4px;
+    font-size: 14px;
+    font-weight: 600;
+    color: $soc-dark;
+  }
+
+  &__text {
+    max-width: 56ch;
+    margin: 0 auto 16px;
+    font-size: 13px;
+  }
+
+  &--compact {
+    padding: 16px 20px;
+    font-size: 13px;
+  }
+}
+
+// ─── Add / edit form ────────────────────────────────────────────────────────
+.soc-tps-form {
+  margin-top: 16px;
+  border: 1px solid $soc-border-light;
+  border-radius: $soc-tps-radius;
+  background: $soc-white;
+  box-shadow:
+    0 1px 2px rgba(0, 0, 0, 0.04),
+    0 6px 20px rgba(0, 0, 0, 0.06);
+
+  &__header {
+    padding: 14px 20px;
+    border-bottom: 1px solid $soc-border-light;
+  }
+
+  &__title {
+    margin: 0;
+    font-size: 15px;
+    color: $soc-dark;
+  }
+
+  &__body {
+    display: grid;
+    gap: 20px;
+    padding: 20px;
+  }
+
+  &__field {
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+
+    input[type='text'],
+    select {
+      width: 100%;
+      max-width: 100%;
+    }
+
+    input[type='text'] {
+      max-width: 480px;
+    }
+  }
+
+  &__label {
+    display: block;
+    margin: 0 0 6px;
+    padding: 0;
+    font-size: 13px;
+    font-weight: 600;
+    color: $soc-dark;
+  }
+
+  &__hint {
+    margin: 6px 0 0;
+    font-size: 12px;
+    color: $soc-tps-muted;
+  }
+
+  &__modes {
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    max-width: none;
+
+    // height: 100% + padding would overflow the grid cell into the next row.
+    .soc-choice__card {
+      box-sizing: border-box;
+    }
+  }
+
+  &__row {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 20px;
+    align-items: start;
+  }
+
+  // The 52px hit area centres a 44px track: pull it back onto the label edge.
+  &__switch {
+    margin: -6px 0 0 -4px;
+  }
+
+  &__footer {
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+    padding: 12px 20px;
+    border-top: 1px solid $soc-border-light;
+    border-radius: 0 0 $soc-tps-radius $soc-tps-radius;
+    background: $soc-tps-surface;
+  }
+
+  textarea.code {
+    font-family: Consolas, Monaco, monospace;
+    font-size: 12px;
+  }
+
+  .CodeMirror {
+    height: 220px;
+    border: 1px solid $soc-border-light;
+    border-radius: 4px;
+  }
+}
+
+// ─── Settings rows (Page Reveal Safety) ─────────────────────────────────────
+.soc-tps-settings {
+  border: 1px solid $soc-border-light;
+  border-radius: $soc-tps-radius;
+  background: $soc-white;
+
+  &__row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px 24px;
+    padding: 14px 16px 14px 20px;
+
+    & + & {
+      border-top: 1px solid $soc-border-light;
+    }
+  }
+
+  &__body {
+    flex: 1 1 320px;
+    min-width: 0;
+  }
+
+  &__title {
+    display: block;
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 1.3;
+    color: $soc-dark;
+  }
+
+  &__note {
+    max-width: 70ch;
+    margin: 2px 0 0;
+    font-size: 12px;
+    color: $soc-tps-muted;
+  }
+
+  &__control {
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+}
+
+// Number input with a unit suffix inside the same box.
+.soc-tps-input-unit {
+  display: inline-flex;
+  align-items: center;
+  min-height: 30px;
+  border: 1px solid #8c8f94;
+  border-radius: 4px;
+  background: $soc-white;
+
+  &:focus-within {
+    border-color: $soc-primary;
+    box-shadow: 0 0 0 1px $soc-primary;
+  }
+
+  input[type='number'] {
+    width: 68px; // room for the browser's spin buttons next to two digits
+    min-height: 28px;
+    padding: 0 4px 0 8px;
+    border: 0;
+    box-shadow: none;
+    background: transparent;
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+
+    &:focus {
+      box-shadow: none;
+      outline: 0;
+    }
+  }
+
+  span {
+    padding: 0 10px 0 2px;
+    font-size: 13px;
+    color: $soc-tps-muted;
+  }
+}
+
+// ─── Availability table ─────────────────────────────────────────────────────
+.soc-tps-table-wrap {
+  overflow-x: auto;
+  border: 1px solid $soc-border-light;
+  border-radius: $soc-tps-radius;
+  background: $soc-white;
+
+  .soc-table {
+    th {
+      border-bottom-width: 1px;
+    }
+
+    td {
+      border-bottom-color: $soc-border-light;
+    }
+  }
+}
+
+.soc-tps-health {
+  td {
+    vertical-align: top;
+  }
+
+  &__url {
+    min-width: 220px;
+    max-width: 420px;
+    word-break: break-all;
+
+    strong {
+      display: block;
+      color: $soc-dark;
+    }
+
+    span {
+      display: block;
+      font-family: Consolas, Monaco, monospace;
+      font-size: 12px;
+      color: $soc-tps-muted;
+    }
+  }
+
+  &__num {
+    text-align: right !important;
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+  }
+
+  &__error {
+    display: block;
+    margin-top: 2px;
+    font-size: 12px;
+    color: $soc-tps-fail-text;
+  }
+
+  &__row--down td {
+    background: rgba(214, 54, 56, 0.04);
+  }
+}
+
+.soc-tps-state {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+// ─── E-mail alerts ──────────────────────────────────────────────────────────
+.soc-tps-alerts {
+  max-width: none;
+  margin-top: 20px;
+
+  &__email {
+    display: flex;
     flex-wrap: wrap;
     align-items: center;
     gap: 8px;
+    padding: 10px 12px 12px 20px;
+    border-top: 1px solid $soc-border-light;
+
+    label {
+      font-size: 13px;
+      font-weight: 600;
+      color: $soc-dark;
+    }
+  }
+}
+
+@media (max-width: 600px) {
+  .soc-tps-item {
+    flex-wrap: wrap;
+
+    &__side {
+      width: 100%;
+      justify-content: flex-end;
+    }
+  }
+}
+
+@keyframes soc-tps-pulse {
+  0% {
+    opacity: 0.6;
+    transform: scale(1);
+  }
+
+  100% {
+    opacity: 0;
+    transform: scale(2.6);
+  }
+}
+
+@keyframes soc-tps-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .soc-tps-dot::after,
+  .soc-tps__btn-icon.is-busy .dashicons-update {
+    animation: none;
   }
 }
 
@@ -100,7 +736,7 @@
     font-weight: 600;
     letter-spacing: 0.05em;
     text-transform: uppercase;
-    color: #646970;
+    color: $soc-tps-muted;
   }
 
   &__dirty {
@@ -119,7 +755,7 @@
     height: auto;
     min-height: 160px;
     max-height: 480px;
-    border: 1px solid #dcdcde;
+    border: 1px solid $soc-border-light;
     border-radius: 4px;
   }
 
@@ -127,10 +763,4 @@
     min-height: 160px;
     max-height: 480px;
   }
-}
-
-.soc-tps__form .CodeMirror {
-  height: 220px;
-  border: 1px solid #dcdcde;
-  border-radius: 4px;
 }

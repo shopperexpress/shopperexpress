@@ -12,25 +12,28 @@
 
 defined( 'ABSPATH' ) || exit;
 
-$soc_state_badges = array(
-	'ok'   => array( 'soc-badge--ok', __( 'OK', 'shopperexpress' ) ),
-	'slow' => array( 'soc-badge--warn', __( 'Slow', 'shopperexpress' ) ),
-	'down' => array( 'soc-badge--fail', __( 'Down', 'shopperexpress' ) ),
+$soc_state_labels = array(
+	'ok'   => __( 'OK', 'shopperexpress' ),
+	'slow' => __( 'Slow', 'shopperexpress' ),
+	'down' => __( 'Down', 'shopperexpress' ),
 );
 
 if ( empty( $soc_analysis['sources'] ) ) : ?>
-	<span class="soc-tps__muted"><?php esc_html_e( 'Inline code only', 'shopperexpress' ); ?></span>
+	<span class="soc-tps-host soc-tps-host--inline"><?php esc_html_e( 'Inline code only', 'shopperexpress' ); ?></span>
 <?php else : ?>
 	<ul class="soc-tps__hosts">
 		<?php foreach ( $soc_analysis['sources'] as $soc_url ) : ?>
 			<?php
 			$soc_state = $soc_health_results[ $soc_url ]['state'] ?? '';
-			$soc_badge = $soc_state_badges[ $soc_state ] ?? null;
+			$soc_label = $soc_state_labels[ $soc_state ] ?? __( 'Not checked', 'shopperexpress' );
 			?>
-			<li title="<?php echo esc_attr( $soc_url ); ?>">
+			<li class="soc-tps-host soc-tps-host--<?php echo esc_attr( $soc_state ? $soc_state : 'none' ); ?>" title="<?php echo esc_attr( $soc_url . ' — ' . $soc_label ); ?>">
+				<span class="soc-tps-dot soc-tps-dot--<?php echo esc_attr( $soc_state ? $soc_state : 'neutral' ); ?>" aria-hidden="true"></span>
 				<code><?php echo esc_html( (string) wp_parse_url( $soc_url, PHP_URL_HOST ) ); ?></code>
-				<?php if ( $soc_badge ) : ?>
-					<span class="soc-badge <?php echo esc_attr( $soc_badge[0] ); ?>"><?php echo esc_html( $soc_badge[1] ); ?></span>
+				<?php if ( 'slow' === $soc_state || 'down' === $soc_state ) : ?>
+					<span class="soc-tps-host__state"><?php echo esc_html( $soc_label ); ?></span>
+				<?php else : ?>
+					<span class="screen-reader-text"><?php echo esc_html( $soc_label ); ?></span>
 				<?php endif; ?>
 			</li>
 		<?php endforeach; ?>

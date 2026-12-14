@@ -235,7 +235,7 @@
       $('#soc-tps-form-title').text(id ? 'Edit script: ' + (data.name || id) : 'New script');
       $('#soc-tps-name').val(data.name || '');
       SOC.codeEditor($('#soc-tps-code')).set(data.code || '');
-      $('#soc-tps-mode').val(data.mode || 'delayed');
+      $('input[name="soc-tps-mode"]').val([data.mode || 'delayed']);
       $('#soc-tps-placement').val(data.placement || 'footer');
       $('#soc-tps-scope').val(data.scope || 'all');
       $('#soc-tps-enabled').prop('checked', false !== data.enabled);
@@ -252,7 +252,7 @@
         openForm('', null);
       })
       .on('click' + ns, '.soc-tps-edit', function () {
-        const $row = $(this).closest('tr');
+        const $row = $(this).closest('[data-tps-id]');
         openForm($row.data('tps-id'), $row.data('tps-script'));
       })
       .on('click' + ns, '#soc-tps-cancel', function () {
@@ -270,7 +270,7 @@
             script: {
               name: $('#soc-tps-name').val(),
               code: SOC.codeEditor($('#soc-tps-code')).get(),
-              mode: $('#soc-tps-mode').val(),
+              mode: $('input[name="soc-tps-mode"]:checked').val(),
               placement: $('#soc-tps-placement').val(),
               scope: $('#soc-tps-scope').val(),
               enabled: $('#soc-tps-enabled').is(':checked') ? 1 : 0,
@@ -289,7 +289,7 @@
       // Managed scripts: kill switch.
       .on('change' + ns, '.soc-tps-toggle', function () {
         const $checkbox = $(this);
-        const $row = $checkbox.closest('tr');
+        const $row = $checkbox.closest('[data-tps-id]');
         const enabled = $checkbox.is(':checked') ? 1 : 0;
 
         SOC.showLoading();
@@ -299,7 +299,7 @@
           function (data) {
             const on = !!(data && data.enabled);
             $checkbox.prop('checked', on);
-            $row.toggleClass('soc-tps__row--off', !on);
+            $row.toggleClass('soc-tps-item--off', !on);
             SOC.showSuccess('Script ' + (on ? 'enabled' : 'disabled') + '. Page cache purged.');
           },
           function (msg) {
@@ -309,7 +309,7 @@
         );
       })
       .on('click' + ns, '.soc-tps-delete', function () {
-        const $row = $(this).closest('tr');
+        const $row = $(this).closest('[data-tps-id]');
         const script = $row.data('tps-script') || {};
 
         if (!confirm('Delete "' + (script.name || $row.data('tps-id')) + '"? Its code is removed from the site permanently.')) return;
@@ -351,7 +351,8 @@
       .on('click' + ns, '#soc-tps-check-now', function () {
         const $btn = $(this);
 
-        $btn.prop('disabled', true);
+        // Probing every vendor can take several seconds: spin the button's icon meanwhile.
+        $btn.prop('disabled', true).addClass('is-busy');
         SOC.showLoading();
         SOC.ajax(
           'soc_tps_check_now',
@@ -363,7 +364,7 @@
           },
           function (msg) {
             SOC.showError(msg);
-            $btn.prop('disabled', false);
+            $btn.prop('disabled', false).removeClass('is-busy');
           }
         );
       });
