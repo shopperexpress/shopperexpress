@@ -2,6 +2,7 @@ import Handlebars from 'handlebars';
 import $ from 'jquery';
 import { getRangeValues, rebuildRange, setRangeValues } from '../components/customRanges';
 import { refreshCustomSelect } from '../components/customSelects';
+import { INVENTORY_SEARCH_FIELDS as VEHICLE_SEARCH_FIELDS, matchesQuery } from '../utils/vehicleSearch';
 import './storageHistoryPlugin';
 
 /* Filtering Products plugin */
@@ -886,6 +887,22 @@ import './storageHistoryPlugin';
      * @returns {boolean} - if all words are included in the terms object
      */
     containsAllWords(terms, wordsArr) {
+      // Vehicles: search only identifying fields, the same way as the home page / header
+      // search (otherwise "integra" also matches "Integrated Navigation" in features)
+      if (terms.vin) {
+        const fields = {};
+
+        Object.entries(terms).forEach(([key, value]) => {
+          const field = key.replace(/-(?:listings|used-listings)$/, '').replace(/-/g, '_');
+
+          if (VEHICLE_SEARCH_FIELDS.includes(field)) {
+            fields[field] = [fields[field], [].concat(value).join(' ')].filter(Boolean).join(' ');
+          }
+        });
+
+        return matchesQuery(fields, wordsArr.join(' ').toLowerCase(), VEHICLE_SEARCH_FIELDS);
+      }
+
       const allValues = Object.entries(terms)
         .filter(([key]) => key !== 'dealer-special' && key !== 'dealer_special') // Exclude dealer special terms from keyword search
         .map(([, value]) => value)

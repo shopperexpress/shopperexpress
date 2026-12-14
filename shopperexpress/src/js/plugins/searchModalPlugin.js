@@ -1,4 +1,5 @@
 import Handlebars from 'handlebars';
+import { DEFAULT_SEARCH_FIELDS, debounce, formatPrice, getVehicleTitle, loadVehiclesFeed, matchesQuery, preloadImages } from '../utils/vehicleSearch';
 
 /*
  * SearchModal module
@@ -13,7 +14,7 @@ export default class SearchModal {
       emptySelector: '[data-search-modal-empty]',
       itemTemplateSelector: '#search-modal-item-template',
       viewAllTemplateSelector: '#search-modal-view-all-template',
-      searchFields: ['year', 'make', 'model', 'trim', 'drivetrain', 'body_style'],
+      searchFields: DEFAULT_SEARCH_FIELDS,
       lockClass: 'search-modal-open',
       loadingClass: 'loading',
       activeClass: 'active',
@@ -57,7 +58,7 @@ export default class SearchModal {
       this.closeModal();
     });
 
-    this.input?.addEventListener('input', this.debounce(this.handleSearch, 250));
+    this.input?.addEventListener('input', debounce(this.handleSearch, 250, this));
 
     document.addEventListener('keydown', (event) => {
       if (event.key === 'Escape') {
@@ -78,15 +79,7 @@ export default class SearchModal {
     this.modal.classList.add(this.options.loadingClass);
 
     try {
-      const response = await fetch(this.dataUrl);
-
-      if (!response.ok) {
-        throw new Error(`HTTP ${response.status}`);
-      }
-
-      const data = await response.json();
-
-      this.data = (data.vehicles ?? []).filter((item) => item.make && item.model);
+      this.data = await loadVehiclesFeed(this.dataUrl);
 
       await this.showResults(this.data);
     } catch (error) {
@@ -101,32 +94,16 @@ export default class SearchModal {
 
     this.modal.classList.add(this.options.loadingClass);
 
-    await this.preloadImages(visibleItems);
+    await preloadImages(
+      visibleItems.map((item) => item.photo),
+      this.options.imageTimeout
+    );
 
     // A newer search/load started while we were preloading - drop this stale render
     if (token !== this.renderToken) return;
 
     this.modal.classList.remove(this.options.loadingClass);
     this.renderResults(visibleItems, query);
-  }
-
-  preloadImages(items) {
-    const urls = items.map((item) => item.photo).filter(Boolean);
-
-    return Promise.allSettled(urls.map((url) => this.preloadImage(url)));
-  }
-
-  preloadImage(url) {
-    return new Promise((resolve) => {
-      const image = new Image();
-      const timer = setTimeout(resolve, this.options.imageTimeout);
-
-      image.onload = image.onerror = () => {
-        clearTimeout(timer);
-        resolve();
-      };
-      image.src = url;
-    });
   }
 
   renderResults(items, query = '') {
@@ -151,49 +128,18 @@ export default class SearchModal {
       return;
     }
 
-    const filtered = this.data.filter((item) => this.matchesQuery(item, query));
+    const filtered = this.data.filter((item) => matchesQuery(item, query, this.options.searchFields));
 
     this.showResults(filtered, query);
   }
 
-  matchesQuery(item, query) {
-    const haystack = this.normalizeToken(this.options.searchFields.map((field) => String(item[field] ?? '').toLowerCase()).join(' '));
-    const tokens = query
-      .split(/\s+/)
-      .filter(Boolean)
-      .map((token) => this.normalizeToken(token));
-
-    return tokens.every((token) => haystack.includes(token));
-  }
-
-  normalizeToken(value) {
-    return value.replace(/-/g, '');
-  }
-
-  debounce(func, delay = 250) {
-    let timer = null;
-
-    return (...args) => {
-      clearTimeout(timer);
-      timer = setTimeout(() => func.apply(this, args), delay);
-    };
-  }
-
   buildItemData(item) {
-    const title = [item.year, item.make, item.model, item.trim, item.drivetrain].filter(Boolean).join(' ');
-
     return {
       link: item.link,
       photo: item.photo,
-      title,
-      price: this.formatPrice(item.price),
+      title: getVehicleTitle(item),
+      price: formatPrice(item.price),
     };
-  }
-
-  formatPrice(price) {
-    const value = parseInt(price, 10);
-
-    return Number.isNaN(value) ? '' : `$${value.toLocaleString('en-US')}`;
   }
 
   toggleModal() {
