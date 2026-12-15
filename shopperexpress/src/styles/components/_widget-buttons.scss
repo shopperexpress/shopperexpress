@@ -14,6 +14,19 @@
   }
 }
 
+// A buttons row that only holds buttons of the other screen size would stay as an empty strip.
+@include media-breakpoint-up(md) {
+  .widget--buttons__holder:has(> .mobile-button):not(:has(> :not(.mobile-button))) {
+    display: none !important;
+  }
+}
+
+@include media-breakpoint-down(md) {
+  .widget--buttons__holder:has(> .desktop-button):not(:has(> :not(.desktop-button))) {
+    display: none !important;
+  }
+}
+
 // :root {
 //   --mini-w-color: #f00;
 // }
