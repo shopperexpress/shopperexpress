@@ -253,113 +253,12 @@
     }
   }
 
-  // Inventory search: input + GO button in one row, instant results below
-  .search-bar-form {
-    display: flex;
-    align-items: stretch;
-
-    .form-control {
-      flex: 1 1 auto;
-      min-width: 0;
-      border-radius: 4px 0 0 4px;
+  .search-row {
+    .ajax-drop {
+      @media (min-width: $bp-desktop-c) and (max-width: breakpoint-max(xl)) {
+        font-size: 14px;
+      }
     }
-  }
-
-  .search-bar-submit {
-    @include animate(background-color);
-    flex-shrink: 0;
-    border: 0;
-    border-radius: 0 4px 4px 0;
-    padding: 0 14px;
-    font-size: 14px;
-    font-weight: 700;
-    line-height: 1;
-    text-transform: uppercase;
-    color: $white;
-    background-color: var(--primary);
-
-    @include media-breakpoint-up(md) {
-      padding: 0 24px;
-    }
-
-    &:hover,
-    &:focus-visible {
-      background-color: rgba(var(--primary-rgb), 0.8);
-    }
-  }
-
-  .search-bar-drop {
-    border-radius: 4px;
-    overflow: hidden;
-
-    .search-buttons-holder {
-      padding: 0;
-      border-bottom: 1px solid $gray-400;
-    }
-  }
-
-  .search-bar-results {
-    @extend %listreset;
-    max-height: 50vh;
-    overflow-y: auto;
-    scrollbar-width: thin;
-    scrollbar-color: #b3b3b3 $white;
-  }
-
-  .search-bar-item {
-    &:not(:last-child) {
-      border-bottom: 1px solid $gray-400;
-    }
-  }
-
-  .search-bar-item-link {
-    @include animate(background-color);
-    display: flex;
-    align-items: center;
-    gap: 16px;
-    padding: 10px 16px;
-    text-decoration: none;
-
-    &:hover,
-    &:focus-visible {
-      background-color: $gray-200;
-    }
-  }
-
-  .search-bar-item-photo {
-    flex-shrink: 0;
-    width: 90px;
-    height: 68px;
-    object-fit: cover;
-    border-radius: 4px;
-  }
-
-  .search-bar-item-info {
-    display: flex;
-    flex-direction: column;
-    gap: 4px;
-    min-width: 0;
-    text-align: left;
-  }
-
-  .search-bar-item-title {
-    font-size: 15px;
-    font-weight: 600;
-    line-height: 1.2;
-    color: $black;
-  }
-
-  .search-bar-item-price {
-    font-size: 14px;
-    color: $dark-gray;
-  }
-
-  .search-bar-empty {
-    margin: 0;
-    padding: 20px 16px;
-    text-align: center;
-    color: $dark-gray;
-    font-size: 14px;
   }
 }
 
