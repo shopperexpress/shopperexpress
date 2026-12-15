@@ -132,9 +132,10 @@ if ( have_rows( $location . 'buttons_conversion', 'options' ) ) :
 							}
 						}
 						if ( ( $active || $active_1 || $active_2 ) && $show ) :
-							?>
-							<div class="widget--buttons__holder showWidget fonttype1">
-								<?php
+							// Buttons first: the wrapper depends on which of them are really there.
+							$has_mobile_button  = false;
+							$has_desktop_button = false;
+							ob_start();
 								$mobile_button_text_1 = get_sub_field( 'mobile_button_text_1' );
 								$form_id              = get_sub_field( 'form_id_1' );
 								$button_type          = get_sub_field( 'button_type_1' );
@@ -148,6 +149,7 @@ if ( have_rows( $location . 'buttons_conversion', 'options' ) ) :
 								endwhile;
 
 								if ( ( $mobile_button_text_1 || $url_1 || $onclick ) && $active_1 ) :
+									$has_mobile_button = true;
 									?>
 									<a
 										<?php if ( $button_type == 'form' ) : ?>
@@ -176,6 +178,7 @@ if ( have_rows( $location . 'buttons_conversion', 'options' ) ) :
 								endwhile;
 
 								if ( ( $mobile_button_text_2 || $url_2 || $onclick ) && $active_2 ) :
+									$has_mobile_button = true;
 									?>
 									<a
 										<?php if ( $button_type == 'form' ) : ?>
@@ -201,6 +204,7 @@ if ( have_rows( $location . 'buttons_conversion', 'options' ) ) :
 								endwhile;
 
 								if ( ( $desktop_button_text || $url || $onclick ) && $active ) :
+									$has_desktop_button = true;
 									?>
 									<a
 										<?php if ( $button_type == 'form' ) : ?>
@@ -213,9 +217,16 @@ if ( have_rows( $location . 'buttons_conversion', 'options' ) ) :
 										onclick="<?php echo implode( ' ', $onclick ); ?>" <?php endif; ?><?php echo esc_attr( $asc_type_attr ); ?> class="desktop-button" style="color: <?php echo $primary_color; ?>;border: 2px solid <?php echo $primary_color; ?>;"><?php echo esc_html( $desktop_button_text ); ?></a>
 									<?php
 								endif;
+
+							$holder_buttons = ob_get_clean();
+
+							if ( $has_mobile_button || $has_desktop_button ) :
 								?>
+							<div class="widget--buttons__holder showWidget fonttype1<?php echo $has_desktop_button ? '' : ' d-md-none'; ?>">
+								<?php echo $holder_buttons; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- markup built above. ?>
 							</div>
-							<?php
+								<?php
+							endif;
 						endif;
 					elseif ( $layout == 'button_2' ) :
 						if ( have_rows( 'buttons' ) ) :

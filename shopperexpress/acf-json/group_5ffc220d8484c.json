@@ -11151,32 +11151,12 @@
                             "wpml_cf_preferences": 2
                         },
                         {
-                            "key": "field_6641fba957f07",
-                            "label": "Popup Text",
-                            "name": "popup_text",
-                            "aria-label": "",
-                            "type": "wysiwyg",
-                            "instructions": "",
-                            "required": 0,
-                            "conditional_logic": 0,
-                            "wrapper": {
-                                "width": "",
-                                "class": "",
-                                "id": ""
-                            },
-                            "default_value": "",
-                            "tabs": "all",
-                            "toolbar": "full",
-                            "media_upload": 1,
-                            "delay": 0
-                        },
-                        {
                             "key": "field_64cbe85a6c9d1",
                             "label": "Events",
                             "name": "events",
                             "aria-label": "",
                             "type": "repeater",
-                            "instructions": "",
+                            "instructions": "JavaScript run by the main button (\"Primary Button Text\").",
                             "required": 0,
                             "conditional_logic": 0,
                             "wrapper": {
@@ -11217,6 +11197,47 @@
                                     "acfe_textarea_code": 0
                                 }
                             ]
+                        },
+                        {
+                            "key": "field_6b2dm0007a1",
+                            "label": "Button URL",
+                            "name": "dm_button_url",
+                            "aria-label": "",
+                            "type": "text",
+                            "instructions": "Dealmaker style only. Where \"Primary Button Text\" links to. Supports [year], [make], [model], [trim], [vin], [stock], [url] like other conversion button URLs. Leave empty to run the Events above instead.",
+                            "required": 0,
+                            "conditional_logic": 0,
+                            "wrapper": {
+                                "width": "",
+                                "class": "",
+                                "id": ""
+                            },
+                            "default_value": "",
+                            "maxlength": "",
+                            "allow_in_bindings": 0,
+                            "placeholder": "",
+                            "prepend": "",
+                            "append": ""
+                        },
+                        {
+                            "key": "field_6641fba957f07",
+                            "label": "Popup Text",
+                            "name": "popup_text",
+                            "aria-label": "",
+                            "type": "wysiwyg",
+                            "instructions": "",
+                            "required": 0,
+                            "conditional_logic": 0,
+                            "wrapper": {
+                                "width": "",
+                                "class": "",
+                                "id": ""
+                            },
+                            "default_value": "",
+                            "tabs": "all",
+                            "toolbar": "full",
+                            "media_upload": 1,
+                            "delay": 0
                         },
                         {
                             "key": "field_69d4fe623c38e",
@@ -11434,27 +11455,6 @@
                             "rows": 3,
                             "placeholder": "",
                             "new_lines": ""
-                        },
-                        {
-                            "key": "field_6b2dm0007a1",
-                            "label": "Button URL",
-                            "name": "dm_button_url",
-                            "aria-label": "",
-                            "type": "text",
-                            "instructions": "Where \"Primary Button Text\" links to. Supports [year], [make], [model], [trim], [vin], [stock], [url] like other conversion button URLs. Leave empty to run the Events below instead.",
-                            "required": 0,
-                            "conditional_logic": 0,
-                            "wrapper": {
-                                "width": "",
-                                "class": "",
-                                "id": ""
-                            },
-                            "default_value": "",
-                            "maxlength": "",
-                            "allow_in_bindings": 0,
-                            "placeholder": "",
-                            "prepend": "",
-                            "append": ""
                         },
                         {
                             "key": "field_6b2dm0008a1",
@@ -15241,5 +15241,5 @@
             "json"
         ]
     },
-    "modified": 1796897649
+    "modified": 1797343196
 }
