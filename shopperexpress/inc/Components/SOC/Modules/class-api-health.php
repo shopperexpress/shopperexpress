@@ -10,6 +10,7 @@
 namespace App\Components\SOC\Modules;
 
 use App\Components\Base\Chromedata_Client;
+use App\Components\Base\Script_Manager;
 use App\Components\SOC\Contracts\SOC_Module;
 use App\Components\SOC\Support\SOC_Cache;
 use App\Components\SOC\Support\SOC_Logger;
@@ -124,7 +125,32 @@ class Api_Health implements SOC_Module {
 			$this->check_twilio(),
 			$this->check_openai(),
 			$this->check_evox(),
+			...$this->check_third_party_scripts(),
 		);
+	}
+
+	/**
+	 * One row per external script/iframe URL pasted into the site (theme option
+	 * script fields + SOC → Third-Party Scripts). Shares its state history (and
+	 * e-mail alerts) with the Third-Party Scripts module.
+	 *
+	 * @return array[] Rows in the standard SOC health-check shape.
+	 */
+	private function check_third_party_scripts(): array {
+		$rows = array();
+
+		foreach ( Script_Manager::run_health_check( 4 ) as $url => $result ) {
+			$rows[] = array(
+				'name'             => 'Script: ' . $result['label'],
+				'url'              => $url,
+				'status'           => $result['code'] ? $result['code'] . ( 'slow' === $result['state'] ? ' (slow)' : '' ) : $result['state'],
+				'response_time_ms' => $result['ms'],
+				'ok'               => 'ok' === $result['state'],
+				'error'            => $result['error'] ? $result['error'] : null,
+			);
+		}
+
+		return $rows;
 	}
 
 	/**

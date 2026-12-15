@@ -99,6 +99,15 @@ class SOC_Ajax {
 		// Countdown Timers.
 		'soc_countdown_save'                 => 'handle_countdown_save',
 		'soc_countdown_delete'               => 'handle_countdown_delete',
+		// Header & Footer Code.
+		'soc_site_code_save'                 => 'handle_site_code_save',
+		'soc_site_code_mode'                 => 'handle_site_code_mode',
+		// Third-Party Scripts.
+		'soc_tps_save'                       => 'handle_tps_save',
+		'soc_tps_toggle'                     => 'handle_tps_toggle',
+		'soc_tps_delete'                     => 'handle_tps_delete',
+		'soc_tps_settings'                   => 'handle_tps_settings',
+		'soc_tps_check_now'                  => 'handle_tps_check_now',
 	);
 
 	/**
@@ -1812,5 +1821,179 @@ class SOC_Ajax {
 		SOC_Logger::write( 'general', 'Google Reviews minimum star rating set to ' . $rating . '.' );
 
 		SOC_Response::success( array( 'message' => 'Settings saved.' ) );
+	}
+
+	// ─── Third-Party Scripts ─────────────────────────────────────────────────
+
+	/**
+	 * The Third-Party Scripts module, or an error response.
+	 *
+	 * @return \App\Components\SOC\Modules\Third_Party_Scripts
+	 */
+	private function tps_module() {
+		$module = $this->modules['third-party-scripts'] ?? null;
+
+		if ( ! $module ) {
+			SOC_Response::error( 'Third-Party Scripts module not available.' );
+		}
+
+		return $module;
+	}
+
+	/**
+	 * The Header & Footer Code module, or an error response.
+	 *
+	 * @return \App\Components\SOC\Modules\Site_Code
+	 */
+	private function site_code_module() {
+		$module = $this->modules['site-code'] ?? null;
+
+		if ( ! $module ) {
+			SOC_Response::error( 'Header & Footer Code module not available.' );
+		}
+
+		return $module;
+	}
+
+	/**
+	 * Save the code of a theme-option script field (written to the same ACF field).
+	 */
+	private function handle_site_code_save(): void {
+		$field = sanitize_key( wp_unslash( $_POST['field'] ?? '' ) );
+		$code  = isset( $_POST['code'] ) ? (string) wp_unslash( $_POST['code'] ) : ''; // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- raw admin HTML, gated by unfiltered_html in save_code().
+
+		$result = $this->site_code_module()->save_code( $field, $code );
+
+		if ( is_wp_error( $result ) ) {
+			SOC_Response::error( $result->get_error_message() );
+		}
+
+		SOC_Logger::write( 'general', 'Header & footer code saved: ' . $field . ' (' . strlen( $code ) . ' bytes)' );
+
+		SOC_Response::success( array( 'field' => $field ) );
+	}
+
+	/**
+	 * Set the loading mode (normal/delayed/interaction/off) of a theme-option script field.
+	 */
+	private function handle_site_code_mode(): void {
+		$field  = sanitize_key( wp_unslash( $_POST['field'] ?? '' ) );
+		$mode   = sanitize_key( wp_unslash( $_POST['mode'] ?? '' ) );
+		$result = $this->site_code_module()->set_mode( $field, $mode );
+
+		if ( is_wp_error( $result ) ) {
+			SOC_Response::error( $result->get_error_message() );
+		}
+
+		SOC_Logger::write( 'general', 'Header & footer code "' . $field . '" loading mode set to ' . $mode );
+
+		SOC_Response::success(
+			array(
+				'field' => $field,
+				'mode'  => $mode,
+			)
+		);
+	}
+	/**
+	 * Create or update a managed third-party script.
+	 */
+	private function handle_tps_save(): void {
+		$id  = sanitize_key( wp_unslash( $_POST['id'] ?? '' ) );
+		$raw = isset( $_POST['script'] ) && is_array( $_POST['script'] ) ? wp_unslash( $_POST['script'] ) : array(); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- raw admin HTML, gated by unfiltered_html in save_script().
+
+		$raw['enabled'] = ! empty( $raw['enabled'] ); // '0' / '' / missing → off.
+
+		$result = $this->tps_module()->save_script( $id, $raw );
+
+		if ( is_wp_error( $result ) ) {
+			SOC_Response::error( $result->get_error_message() );
+		}
+
+		SOC_Logger::write( 'general', 'Third-party script saved: ' . $result );
+
+		SOC_Response::success( array( 'id' => $result ) );
+	}
+
+	/**
+	 * Enable / disable a managed third-party script.
+	 */
+	private function handle_tps_toggle(): void {
+		$id      = sanitize_key( wp_unslash( $_POST['id'] ?? '' ) );
+		$enabled = (bool) absint( $_POST['enabled'] ?? 0 );
+		$result  = $this->tps_module()->toggle_script( $id, $enabled );
+
+		if ( is_wp_error( $result ) ) {
+			SOC_Response::error( $result->get_error_message() );
+		}
+
+		SOC_Logger::write( 'general', 'Third-party script ' . $id . ( $result ? ' enabled' : ' disabled' ) );
+
+		SOC_Response::success( array( 'enabled' => $result ) );
+	}
+
+	/**
+	 * Delete a managed third-party script.
+	 */
+	private function handle_tps_delete(): void {
+		$id = sanitize_key( wp_unslash( $_POST['id'] ?? '' ) );
+
+		if ( ! $this->tps_module()->delete_script( $id ) ) {
+			SOC_Response::error( 'Script not found.' );
+		}
+
+		SOC_Logger::write( 'general', 'Third-party script deleted: ' . $id );
+
+		SOC_Response::success( array( 'id' => $id ) );
+	}
+
+	/**
+	 * Save reveal-timeout / alert settings. Only the keys sent are changed.
+	 */
+	private function handle_tps_settings(): void {
+		$raw = array();
+
+		if ( isset( $_POST['reveal_timeout'] ) ) {
+			$raw['reveal_timeout'] = absint( $_POST['reveal_timeout'] );
+		}
+		if ( isset( $_POST['alerts'] ) ) {
+			$raw['alerts'] = (bool) absint( $_POST['alerts'] );
+		}
+		if ( isset( $_POST['alert_email'] ) ) {
+			$email = sanitize_email( wp_unslash( $_POST['alert_email'] ) );
+
+			if ( '' !== $email && ! is_email( $email ) ) {
+				SOC_Response::error( 'Please enter a valid e-mail address.' );
+			}
+
+			$raw['alert_email'] = $email;
+		}
+
+		$settings = $this->tps_module()->save_settings( $raw );
+
+		SOC_Logger::write( 'general', 'Third-party script settings saved', $settings );
+
+		SOC_Response::success( array( 'settings' => $settings ) );
+	}
+
+	/**
+	 * Probe every monitored third-party script host now.
+	 */
+	private function handle_tps_check_now(): void {
+		$results = $this->tps_module()->check_now();
+		$bad     = count(
+			array_filter(
+				$results,
+				static function ( $r ) {
+					return 'ok' !== $r['state'];
+				}
+			)
+		);
+
+		SOC_Response::success(
+			array(
+				'checked' => count( $results ),
+				'bad'     => $bad,
+			)
+		);
 	}
 }

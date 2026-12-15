@@ -1033,6 +1033,8 @@ class Intice_Rest implements Theme_Component {
 
 			$vehicles[] = array(
 				'vin'        => $vin,
+				'stock'      => (string) ( $vehicle['stock'] ?? '' ),
+				'condition'  => 'used-listings' === $post_type ? 'used' : 'new',
 				'year'       => $vehicle['year'] ?? '',
 				'make'       => $vehicle['make'] ?? '',
 				'model'      => $vehicle['model'] ?? '',

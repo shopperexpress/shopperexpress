@@ -27,6 +27,8 @@ use App\Components\SOC\Modules\Shortcodes_Reference;
 use App\Components\SOC\Modules\Video_Provider;
 use App\Components\SOC\Modules\General_Settings;
 use App\Components\SOC\Modules\Overview;
+use App\Components\SOC\Modules\Third_Party_Scripts;
+use App\Components\SOC\Modules\Site_Code;
 
 /**
  * SOC Component
@@ -69,6 +71,11 @@ class SOC implements Theme_Component {
 			'label'   => 'API & Integrations',
 			'icon'    => 'dashicons-rest-api',
 			'modules' => array( 'api-settings', 'developer-tools', 'api-health' ),
+		),
+		'code'         => array(
+			'label'   => 'Code',
+			'icon'    => 'dashicons-editor-code',
+			'modules' => array( 'site-code', 'third-party-scripts' ),
 		),
 		'leads'        => array(
 			'label'   => 'Leads & Vehicles',
@@ -129,6 +136,8 @@ class SOC implements Theme_Component {
 			new Video_Provider(),
 			new General_Settings(),
 			new Overview(),
+			new Third_Party_Scripts(),
+			new Site_Code(),
 		);
 
 		foreach ( $module_classes as $module ) {

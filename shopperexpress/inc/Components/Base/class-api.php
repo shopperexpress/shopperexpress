@@ -1086,6 +1086,8 @@ class Api implements Theme_Component {
 
 			$vehicles[] = array(
 				'vin'        => get_field( 'vin_number', $post_id ),
+				'stock'      => (string) get_field( 'stock_number', $post_id ),
+				'condition'  => 'used-listings' === get_post_type( $post_id ) ? 'used' : 'new',
 				'year'       => get_field( 'year', $post_id ),
 				'make'       => get_field( 'make', $post_id ),
 				'model'      => get_field( 'model', $post_id ),

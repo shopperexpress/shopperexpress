@@ -102,11 +102,42 @@ document.addEventListener('DOMContentLoaded', function () {
   ButtonLocker.init('[data-clear]', 60000);
 });
 
-window.addEventListener('load', function () {
+// "Page ready" = window.load OR the reveal timeout from Operation Center →
+// Third-Party Scripts, whichever comes first. window.sePageReady comes from the
+// inline bootstrap printed by Script_Manager (it also sets body.page-loaded,
+// which un-hides inventory cards, so a hung third-party server can't keep them
+// behind the loader). Fall back to plain `load` if the bootstrap is missing.
+function onPageReady() {
   document.body.classList.add('page-loaded');
 
   initCookieModal();
   initCountdowns();
   updateJourneyField();
   initStickySummary();
+}
+
+// The reveal timeout can fire before this deferred bundle has even run (a
+// render-blocking script held up parsing), so keep the old guarantee that the
+// page-ready inits run after the DOMContentLoaded inits above. A separate
+// listener, so an exception in one init above can't block the page-ready ones.
+let domInitDone = false;
+const afterDomInit = [];
+
+document.addEventListener('DOMContentLoaded', function () {
+  domInitDone = true;
+  afterDomInit.splice(0).forEach((fn) => fn());
 });
+
+function whenDomInitDone(fn) {
+  if (domInitDone) {
+    fn();
+  } else {
+    afterDomInit.push(fn);
+  }
+}
+
+if (typeof window.sePageReady === 'function') {
+  window.sePageReady(() => whenDomInitDone(onPageReady));
+} else {
+  window.addEventListener('load', () => whenDomInitDone(onPageReady));
+}

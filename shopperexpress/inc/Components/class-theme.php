@@ -48,6 +48,7 @@ class Theme {
 			\App\Components\Base\Admin::class,
 			\App\Components\Base\Options_Page::class,
 			\App\Components\Base\Scripts::class,
+			\App\Components\Base\Script_Manager::class,
 			\App\Components\Base\Sidebars::class,
 			\App\Components\Base\Menus::class,
 			\App\Components\Base\CPT::class,
