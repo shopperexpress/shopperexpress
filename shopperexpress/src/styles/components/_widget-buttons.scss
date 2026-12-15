@@ -411,7 +411,8 @@
     strong {
       // Shrinks on narrow cards, never above the size set in the admin.
       font-size: clamp(22px, 7.6cqi, var(--dm-fs-amount));
-      font-weight: var(--dm-fw-amount);
+      // !important: on the VDP ".info-block p strong" is more specific and forces 600.
+      font-weight: var(--dm-fw-amount) !important;
       line-height: 1.15;
       letter-spacing: -0.045em;
     }

@@ -2233,10 +2233,10 @@ function get_font_family( $font_styling = '' ) {
 				$fonts_family = 'Roboto+Mono:wght@100..700';
 				break;
 			case 'Poppins':
-				$fonts_family = 'Poppins:wght@400;600;700';
+				$fonts_family = 'Poppins:wght@400;500;600;700;800';
 				break;
 			case 'Lato':
-				$fonts_family = 'Lato:wght@400;700';
+				$fonts_family = 'Lato:wght@400;700;900';
 				break;
 			case 'PT Sans':
 				$fonts_family = 'PT+Sans:ital,wght@0,400;0,700;1,400;1,700';
