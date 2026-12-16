@@ -86,6 +86,7 @@ class Theme {
 			) : array() ),
 			...( \App\is_api_mode() ? array(
 				\App\Components\Api\Intice_VDP::class,
+				\App\Components\Api\Intice_Sitemap::class,
 			) : array() ),
 		);
 
