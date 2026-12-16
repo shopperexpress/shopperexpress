@@ -39,13 +39,13 @@ $category_order = array();
 if ( ! is_wp_error( $response ) ) {
 	foreach ( (array) ( $response['data'] ?? array() ) as $member ) {
 		$members[] = array(
-			'photo_url' => $member['photo_url'] ?? '',
-			'name'      => $member['name'] ?? '',
-			'position'  => $member['position'] ?? '',
-			'phone'     => $member['phone'] ?? '',
-			'email'     => $member['email'] ?? '',
-			'category'  => $member['category']['name'] ?? '',
-			'bio'       => $member['bio'] ?? '',
+			'photo_url'  => $member['photo_url'] ?? '',
+			'name'       => $member['name'] ?? '',
+			'position'   => $member['position'] ?? '',
+			'phone'      => $member['phone'] ?? '',
+			'email'      => $member['email'] ?? '',
+			'categories' => array_column( $member['categories'] ?? array( $member['category'] ?? null ), 'name' ),
+			'bio'        => $member['bio'] ?? '',
 		);
 	}
 
