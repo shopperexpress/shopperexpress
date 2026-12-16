@@ -4,16 +4,16 @@
  *
  * Same markup/behavior as acf-shared/team-section.php, adapted for data
  * coming from the Intice Nexus API instead of ACF rows: `photo_url` is a
- * plain image URL (not an attachment ID) and `category` is a single name
- * (not a comma-separated list), since Nexus team members belong to exactly
- * one category.
+ * plain image URL (not an attachment ID) and `categories` is an array of
+ * names (not a comma-separated string, so a name may contain a comma). A
+ * member shows up under the filter of each of their categories.
  *
  * @package ShopperExpress
  *
  * @param array $args {
  *   @type string $heading             Section heading.
  *   @type string $description        Section intro text.
- *   @type array  $members             Array of items, each with keys: photo_url, name, position, phone, email, category, bio.
+ *   @type array  $members             Array of items, each with keys: photo_url, name, position, phone, email, categories, bio.
  *   @type array  $category_order      Category names in Nexus's own order (Content → Team Members →
  *                                      Categories, drag-to-reorder) — filter pills follow this order
  *                                      instead of the order categories happen to appear among members.
@@ -42,9 +42,10 @@ $category_order = $args['category_order'] ?? array();
 
 $member_categories = array();
 foreach ( $members as $member ) {
-	$category = trim( (string) ( $member['category'] ?? '' ) );
-	if ( '' !== $category && ! in_array( $category, $member_categories, true ) ) {
-		$member_categories[] = $category;
+	foreach ( $member['categories'] ?? array() as $category ) {
+		if ( ! in_array( $category, $member_categories, true ) ) {
+			$member_categories[] = $category;
+		}
 	}
 }
 
@@ -84,14 +85,14 @@ if ( ! empty( $members ) ) :
 			<div class="team-grid team-grid--cols-<?php echo esc_attr( $columns ); ?>">
 				<?php foreach ( $members as $member ) : ?>
 					<?php
-					$photo_url = $member['photo_url'] ?? '';
-					$name      = $member['name'] ?? '';
-					$position  = $member['position'] ?? '';
-					$phone     = $member['phone'] ?? '';
-					$email     = $member['email'] ?? '';
-					$bio       = $member['bio'] ?? '';
-					$category  = trim( (string) ( $member['category'] ?? '' ) );
-					$modal_id  = 'teamModal-' . uniqid();
+					$photo_url   = $member['photo_url'] ?? '';
+					$name        = $member['name'] ?? '';
+					$position    = $member['position'] ?? '';
+					$phone       = $member['phone'] ?? '';
+					$email       = $member['email'] ?? '';
+					$bio         = $member['bio'] ?? '';
+					$member_cats = $member['categories'] ?? array();
+					$modal_id    = 'teamModal-' . uniqid();
 					?>
 					<div class="card-team">
 						<?php if ( $photo_url ) : ?>
@@ -153,9 +154,9 @@ if ( ! empty( $members ) ) :
 									</button>
 								</div>
 							<?php endif; ?>
-							<?php if ( $category ) : ?>
+							<?php foreach ( $member_cats as $category ) : ?>
 								<span class="team-filter hidden"><?php echo esc_html( $category ); ?></span>
-							<?php endif; ?>
+							<?php endforeach; ?>
 						</div>
 					</div>
 					<?php if ( $bio ) : ?>
