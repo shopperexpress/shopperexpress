@@ -106,13 +106,13 @@
 			window.asc_datalayer[0].events = window.asc_datalayer[0].events.slice(-100);
 		}
 
-		if (typeof gtag === 'function') {
-			console.log('📡 SENT TO GA4');
-			gtag('event', enrichedEvent.event, enrichedEvent);
-		}
-
+		// The publisher already sends the event to GA4 (measurement_ids), so a direct gtag() call
+		// next to it counts every conversion twice. Call gtag() only when there is no publisher.
 		if (typeof window.ascPublishEvent === 'function') {
 			window.ascPublishEvent(enrichedEvent);
+		} else if (typeof gtag === 'function') {
+			console.log('📡 SENT TO GA4');
+			gtag('event', enrichedEvent.event, enrichedEvent);
 		}
 	}
 
