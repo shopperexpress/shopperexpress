@@ -195,7 +195,8 @@ inc/Components/
                 sidebars, shortcodes, options page, login, vehicle view tracking, JSON-LD,
                 ADF lead-delivery cron, Google Business Reviews (+ its cron), OpenAI ad copy,
                 AI chat / AI crawler / AI VDP summaries, VIN admin, required-plugins notice
-  Api/          Intice_REST + Intice_VDP — only registered when API mode (below) is on
+  Api/          Intice_REST + Intice_VDP + Intice_Sitemap — only registered when API mode
+                (below) is on
   Gutenberg/    block category + editor color palette
   SOC/          the theme's own admin dashboard — see below
 ```
@@ -323,6 +324,19 @@ older rows pruned on every read/write, "Clear events" button in the tab).
 - **Overview alert** — any warn/fail event in the last hour raises an alert linking to the Events tab.
 - **Zero-protection** — an empty Nexus answer is ignored while a non-empty list is cached (accepted
   after 15 min); counts/shortcodes fall back to the last good number instead of a bogus 0.
+
+### Inventory sitemaps in API mode
+
+`inc/Components/Api/class-intice-sitemap.php`. Yoast SEO builds `listings-sitemap.xml` and
+`used-listings-sitemap.xml` from WordPress posts, which API-mode vehicles are not. In API mode the
+theme serves the same two URLs from the Nexus vehicle lists and lists them in `sitemap_index.xml`.
+Always on in API mode, nothing to enable; needs Yoast SEO with XML sitemaps on.
+
+- **Contents.** The archive page + every vehicle the SRP shows (SOC filters applied), under the VDP's canonical URL. Leftover vehicle posts are not listed.
+- **Size.** Split by Yoast's limit (1,000 URLs, filter `wpseo_sitemap_entries_per_page`): `listings-sitemap2.xml`, …
+- **Freshness.** Follows the SRP's vehicle cache. The URL list is kept in a transient for up to 10 min and rebuilt when the vehicle list is refetched or the SOC filters change. `lastmod` in the index = when the set of URLs last changed; vehicles have no `lastmod`, Nexus doesn't provide one.
+- **Nexus down.** The last cached list is used; with none, the sitemap answers 503 + `Retry-After`, never an empty list.
+- **Noindex.** A post type hidden from search results in Yoast's settings gets no sitemap.
 
 ### AI-readable inventory page (`/llm/inventory/`)
 
