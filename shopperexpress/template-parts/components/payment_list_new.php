@@ -83,7 +83,9 @@ while ( have_rows( 'payment_list_new', 'options' ) ) :
 	endif;
 
 	$heading           = get_sub_field( 'heading' );
-	$description       = get_sub_field( 'description' );
+	$resolve_field     = static fn( string $key ) => get_field( $key, $post_id );
+	$description       = \App\replace_vehicle_fields( (string) get_sub_field( 'description' ), $resolve_field );
+	$pop_up_details    = \App\replace_vehicle_fields( (string) get_sub_field( 'pop_up_details' ), $resolve_field, true );
 	$value             = get_sub_field( 'value' );
 	$select_value_type = (int) get_sub_field( 'select_value_type' );
 
@@ -203,7 +205,7 @@ while ( have_rows( 'payment_list_new', 'options' ) ) :
 	ob_start();
 	?>
 	<li class="show<?php echo esc_attr( $auth_class ); ?><?php echo $small_pricing_block ? ' text--sm' : ''; ?>" <?php echo ! is_array( $style_row ) ? $style_row : ''; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped above ?>>
-		<a href="#" data-content='<?php echo wp_json_encode( wp_kses_post( get_sub_field( 'pop_up_details' ) ) ); ?>' data-bs-toggle="modal" data-bs-target="#popUpDetails">
+		<a href="#" data-content="<?php echo esc_attr( wp_json_encode( wp_kses_post( $pop_up_details ) ) ); ?>" data-bs-toggle="modal" data-bs-target="#popUpDetails">
 			<?php if ( $style ) : ?>
 				<strong class="dt" <?php echo $title_style; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped above ?>><?php echo esc_html( $heading ); ?></strong>
 			<?php else : ?>
