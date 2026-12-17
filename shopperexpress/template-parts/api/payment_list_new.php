@@ -9,6 +9,9 @@
  * accessories_prices, see \App\get_vehicle_accessories()) rendered as "+$"
  * lines above the target row, whose value includes their total.
  *
+ * Description and Pop Up Details may contain `{field}` placeholders for any vehicle
+ * field, see \App\replace_vehicle_fields().
+ *
  * Accepts $args:
  *   vehicle   (array)  — Intice API vehicle object
  *   post_type (string) — 'listings' or 'used-listings'
@@ -62,7 +65,7 @@ $resolve_field = function ( string $key ) use ( $vehicle, $payload, $field_alias
 	foreach ( $field_aliases[ $key ] ?? array( $key ) as $candidate ) {
 		$value = $vehicle[ $candidate ] ?? ( $payload[ $candidate ] ?? null );
 
-		if ( null !== $value && '' !== $value ) {
+		if ( is_scalar( $value ) && '' !== $value ) {
 			return (string) $value;
 		}
 	}
@@ -322,8 +325,11 @@ if ( ! empty( $accessories['items'] ) ) {
 
 $price_class = $style ? 'price-spr' : 'market-price';
 
-$render_row = static function ( array $row ) use ( $style, $price_class ): string {
+$render_row = static function ( array $row ) use ( $style, $price_class, $resolve_field ): string {
 	$value = $row['value'];
+
+	$row['description']    = \App\replace_vehicle_fields( $row['description'], $resolve_field );
+	$row['pop_up_details'] = \App\replace_vehicle_fields( $row['pop_up_details'], $resolve_field, true );
 
 	if ( is_numeric( $value ) ) {
 		$formatted_value = $row['show_symbol'] . '$' . number_format( (int) $value );

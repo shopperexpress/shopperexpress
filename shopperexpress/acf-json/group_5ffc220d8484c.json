@@ -2142,7 +2142,7 @@
                     "name": "description",
                     "aria-label": "",
                     "type": "text",
-                    "instructions": "Short description for this row. Used as a note or explanation.",
+                    "instructions": "Short description for this row. Used as a note or explanation. Vehicle data: {field_name}, e.g. {comment4} or {exterior_color}; {msrp|price} prints $31,450. Any field of the Nexus payload works; empty ones print nothing.",
                     "required": 0,
                     "conditional_logic": 0,
                     "wrapper": {
@@ -2163,7 +2163,7 @@
                     "name": "pop_up_details",
                     "aria-label": "",
                     "type": "wysiwyg",
-                    "instructions": "Additional details about this payment, displayed in a popup window if set.",
+                    "instructions": "Additional details about this payment, displayed in a popup window if set. Vehicle data: {field_name}, e.g. {comment4} or {exterior_color}; {msrp|price} prints $31,450. Any field of the Nexus payload works; empty ones print nothing. Can also be the address of a link; the link is hidden when the field holds no address.",
                     "required": 0,
                     "conditional_logic": 0,
                     "wrapper": {
@@ -15241,5 +15241,5 @@
             "json"
         ]
     },
-    "modified": 1796897649
+    "modified": 1797502154
 }

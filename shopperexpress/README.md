@@ -320,6 +320,7 @@ one event per step to `{prefix}_adf_lead_events`: form → webhook → received 
 | AI VDP description | `class-ai-vdp.php` | Auto-populates a VDP description via OpenAI `gpt-4o-mini` when enabled in Theme Options; prompts customizable via ACF fields `ai_vdp_system_prompt` / `ai_vdp_user_prompt` |
 | Vehicle view tracking | `class-vehicle-views.php` | All-time VDP view counts per VIN in a custom table; works in both content modes |
 | ASC dataLayer | `class-asc-datalayer.php` | Builds the Automotive Standards Council `dataLayer` object for analytics, detects page type across vehicle CPTs |
+| Vehicle fields in pricing texts | `\App\replace_vehicle_fields()` in `inc/helpers.php` | *Payment list NEW* → Description and Pop Up Details: `{comment4}` prints that Nexus payload field, `{msrp\|price}` prints it as `$31,450`. Empty or unknown fields print nothing; a link whose address is a field without an address is hidden |
 | Custom shortcodes | `inc/theme-functions.php` (`init` hook) | Admin-defined `[sc_{name}]` shortcodes from a Theme Options repeater — see Operation Center → Shortcodes |
 | Template/shortcode export | `class-export.php` | Admin export/import for ACF Flexible Content page templates and custom shortcodes |
 

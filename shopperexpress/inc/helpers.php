@@ -179,6 +179,65 @@ function resolve_vehicle_field( array $vehicle, string $key ): string {
 }
 
 /**
+ * Put vehicle data into an admin-written text: `{comment4}` becomes the value of that field.
+ *
+ * `{msrp|price}` prints a number as "$31,450". A field that is empty or unknown becomes an
+ * empty string, so visitors never see the braces; a link whose whole address is a field
+ * that holds no address is dropped. Text that isn't a plain `{field_name}` (inline CSS, JSON) is left alone.
+ *
+ * The result is not escaped for output: pass it through wp_kses_post() or esc_html().
+ *
+ * @param string   $text    Text with `{field}` placeholders.
+ * @param callable $resolve Returns the value of a field by its name: fn( string $key ): mixed.
+ * @param bool     $html    Whether the text is HTML. Otherwise markup in values is stripped.
+ * @return string
+ */
+function replace_vehicle_fields( string $text, callable $resolve, bool $html = false ): string {
+	if ( ! preg_match( '/\{|%7B/i', $text ) ) {
+		return $text;
+	}
+
+	// The editor's link dialog turns {field} into http://{field}; some tools encode the braces.
+	$token = '(https?:\/\/)?(?:\{|%7B)([a-z0-9][a-z0-9 _.\-]*)(\|price)?(?:\}|%7D)';
+
+	$value_of = static function ( string $key, bool $is_price ) use ( $resolve, $html ): string {
+		$value = $resolve( strtolower( trim( $key ) ) );
+		$value = is_scalar( $value ) ? trim( (string) $value ) : '';
+
+		if ( $is_price ) {
+			$number = str_replace( array( '$', ',', ' ' ), '', $value );
+			return is_numeric( $number ) && $number > 0 ? '$' . number_format( (float) $number ) : '';
+		}
+
+		$plain = wp_strip_all_tags( $value );
+
+		if ( ! $html ) {
+			return html_entity_decode( $plain, ENT_QUOTES, 'UTF-8' );
+		}
+
+		return $plain === $value ? nl2br( esc_html( $value ) ) : $value;
+	};
+
+	if ( $html ) {
+		$text = (string) preg_replace_callback(
+			'/<a\s[^>]*?href=(["\'])' . $token . '\1[^>]*>.*?<\/a>/is',
+			static fn( array $m ): string => preg_match( '/^(https?:\/\/|\/|#|mailto:|tel:|[\w\-]+(\.[\w\-]+)*\.[a-z]{2,})/i', $value_of( $m[3], ! empty( $m[4] ) ) ) ? $m[0] : '',
+			$text
+		);
+	}
+
+	return (string) preg_replace_callback(
+		'/' . $token . '/i',
+		static function ( array $m ) use ( $value_of ): string {
+			$value = $value_of( $m[2], ! empty( $m[3] ) );
+
+			return '' === $value || preg_match( '/^https?:\/\//i', $value ) ? $value : $m[1] . $value;
+		},
+		$text
+	);
+}
+
+/**
  * Dealer-added accessories of an Intice API vehicle, as pricing-block line items.
  *
  * Nexus sends them as two pipe-separated payload strings paired by position:
