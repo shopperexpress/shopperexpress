@@ -217,7 +217,8 @@ get_header();
 					);
 					$badges_html = '';
 
-						$certified_custom_url = get_field( 'certified_custom_url' );
+					// There is no WP post here, so the link comes from the Nexus payload, not get_field().
+					$certified_custom_url = trim( \App\resolve_vehicle_field( $v, 'certified_custom_url' ) );
 					if ( have_rows( 'certified_badge', 'options' ) ) :
 						while ( have_rows( 'certified_badge', 'options' ) ) :
 							the_row();
@@ -230,6 +231,13 @@ get_header();
 							}
 							endwhile;
 						endif;
+
+					// The feed sends a ready link to the AutoCheck report, so CID/PWD/SID aren't needed here.
+					$auto_check     = get_field( 'auto_check', 'options' );
+					$auto_check_url = trim( \App\resolve_vehicle_field( $v, 'esvhurls' ) );
+					if ( 'used-listings' === $post_type && $auto_check_url && ! empty( $auto_check['show'] ) && ! empty( $auto_check['image']['id'] ) ) {
+						$badges_html .= '<li><a href="' . esc_url( $auto_check_url ) . '" target="_blank">' . get_attachment_image( $auto_check['image']['id'] ) . '</a></li>';
+					}
 
 					if ( have_rows( 'additional_custom_badges', 'options' ) ) :
 						while ( have_rows( 'additional_custom_badges', 'options' ) ) :
