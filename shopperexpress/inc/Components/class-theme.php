@@ -73,6 +73,7 @@ class Theme {
 			\App\Components\Base\Login::class,
 			\App\Components\Base\Required_Plugins::class,
 			\App\Components\Base\ADF_Cron::class,
+			\App\Components\Base\Lead_Trace::class,
 			\App\Components\Base\Google_Business_Reviews::class,
 			\App\Components\Base\Google_Reviews_Cron::class,
 			\App\Components\Base\Llm_Inventory::class,

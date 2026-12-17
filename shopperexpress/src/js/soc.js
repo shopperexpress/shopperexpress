@@ -2194,7 +2194,27 @@
         },
         function (msg) {
           SOC.showError(msg);
-          $btn.prop('disabled', false).text('Retry');
+          // The attempt added a step to the lead's path even though it failed.
+          SOC.loadLeadLog($('#soc-lead-filter-status').val() || 'all', 1, $('#soc-lead-filter-search').val());
+        }
+      );
+    });
+
+    // Find WP Forms entries that were never delivered.
+    $('#soc-lead-find-lost').on('click', function () {
+      var $btn = $(this).prop('disabled', true);
+
+      SOC.ajax(
+        'soc_lead_find_lost',
+        {},
+        function (data) {
+          SOC.showSuccess(data.message);
+          $btn.prop('disabled', false);
+          SOC.loadLeadLog($('#soc-lead-filter-status').val() || 'all', 1, $('#soc-lead-filter-search').val());
+        },
+        function (msg) {
+          SOC.showError(msg);
+          $btn.prop('disabled', false);
         }
       );
     });
@@ -2217,10 +2237,12 @@
 
       $('#soc-modal-name').text($btn.data('name') || '—');
       $('#soc-modal-time').text($btn.data('time') || '—');
+      $('#soc-modal-formid').text($btn.data('formid') || '—');
       $('#soc-modal-code').text($btn.data('code') || '—');
       $('#soc-modal-error').text($btn.data('error') || '—');
       $('#soc-modal-payload').text(payload || '(no payload stored)');
       $('#soc-modal-response').text(pretty || '(empty)');
+      SOC.renderLeadPath(JSON.parse($btn.attr('data-events') || '[]'));
 
       SOC.openLeadModal();
     });
@@ -2233,6 +2255,26 @@
       if (e.key === 'Escape') {
         SOC.closeLeadModal();
       }
+    });
+  };
+
+  SOC.renderLeadPath = function (events) {
+    var $path = $('#soc-modal-path').empty();
+
+    if (!events.length) {
+      $path.append($('<li>').text('No steps recorded: this lead is older than path tracking.'));
+    }
+
+    events.forEach(function (event) {
+      var $item = $('<li>').addClass('is-' + event.status);
+      $('<span class="soc-lead-timeline__head">')
+        .text(event.time + ' · ' + event.stage)
+        .appendTo($item);
+      $('<span>').text(event.message).appendTo($item);
+      if (event.detail) {
+        $('<pre class="soc-log-output">').text(event.detail).appendTo($item);
+      }
+      $path.append($item);
     });
   };
 

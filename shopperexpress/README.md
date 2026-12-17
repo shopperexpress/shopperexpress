@@ -298,6 +298,19 @@ WP Forms reaches ADF through per-form **Webhook** notifications posting to
 `admin-ajax.php?action=adf`, handled by `Ajax::adf_action()`; a comma-separated allow-list in SOC →
 Lead Delivery restricts which forms may use the API leg (everything else still delivers by email).
 
+**Lead path** (`class-lead-trace.php`). That webhook is an HTTP request the site makes to itself, so
+the host's bot protection (Cloudways/Imunify360), Cloudflare, HTTP auth or a redirect can drop it
+before WordPress sees it. `Lead_Trace` therefore opens the log row when the form is submitted and adds
+one event per step to `{prefix}_adf_lead_events`: form → webhook → received → api / email.
+
+- **Matching.** The webhook carries an `X-Shopperexpress-Lead` token. "200 OK" without the handler having
+  run is a failure: challenge pages can answer 200, which WP Forms takes for a delivery.
+- **Statuses.** `success`, `failed`, `pending`, `skipped` ("Not sent": no webhook, conditional logic, duplicate).
+  Pending for over 15 min is shown as *Stuck* and raises an Overview alert.
+- **Find lost leads** compares WP Forms entries of the last 180 days with the log and adds the undelivered
+  ones as failed. It sends nothing; **Resend webhook** on a row sends that one lead again.
+- **It only watches.** Errors inside it go to the PHP log and never stop a form, webhook or delivery.
+
 ### Other vehicle-page features
 
 | Feature | Location | Notes |

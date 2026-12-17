@@ -68,6 +68,7 @@ class ADF_Cron implements Theme_Component {
 			$wpdb->prepare(
 				"SELECT * FROM `{$table}`
 				 WHERE status = 'failed' AND retry_count < %d
+				   AND delivery_method IN ( 'api', 'both' ) AND adfxml_payload <> ''
 				 ORDER BY submitted_at ASC
 				 LIMIT 20",
 				$max_retries
@@ -111,6 +112,13 @@ class ADF_Cron implements Theme_Component {
 				array( 'id' => (int) $row['id'] ),
 				array( '%s', '%d', '%d', '%s', '%s' ),
 				array( '%d' )
+			);
+
+			Lead_Trace::event(
+				(int) $row['id'],
+				'api',
+				$result['success'] ? 'ok' : 'fail',
+				sprintf( 'Automatic retry %d of %d: ', (int) $row['retry_count'] + 1, $max_retries ) . ( $result['success'] ? "HTTP {$result['response_code']}" : $result['error_message'] )
 			);
 
 			// Notify admin if still failing and notifications are enabled.

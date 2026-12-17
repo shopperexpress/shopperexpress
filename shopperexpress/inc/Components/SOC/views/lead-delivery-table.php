@@ -20,9 +20,52 @@ $status_badge = static function ( string $status ): string {
 		'success' => 'soc-badge--ok',
 		'failed'  => 'soc-badge--fail',
 		'pending' => 'soc-badge--warn',
+		'stuck'   => 'soc-badge--fail',
 	);
 	$cls = $map[ $status ] ?? 'soc-badge--neutral';
-	return '<span class="soc-badge ' . esc_attr( $cls ) . '">' . esc_html( ucfirst( $status ) ) . '</span>';
+	return '<span class="soc-badge ' . esc_attr( $cls ) . '">' . esc_html( 'skipped' === $status ? __( 'Not sent', 'shopperexpress' ) : ucfirst( $status ) ) . '</span>';
+};
+
+$stage_labels = array(
+	'form'     => __( 'Form', 'shopperexpress' ),
+	'webhook'  => __( 'Webhook', 'shopperexpress' ),
+	'received' => __( 'Received', 'shopperexpress' ),
+	'api'      => __( 'API', 'shopperexpress' ),
+	'email'    => __( 'Email', 'shopperexpress' ),
+);
+
+// The latest status of every step the lead has been through, plus the steps it never reached.
+$lead_path = static function ( array $row ) use ( $stage_labels ): array {
+	$last = array_column( $row['events'], 'status', 'stage' );
+	$path = array_intersect_key( array_replace( array_fill_keys( array_keys( $stage_labels ), '' ), $last ), $last );
+
+	if ( isset( $last['webhook'] ) && in_array( $row['status'], array( 'failed', 'pending', 'stuck' ), true ) ) {
+		$path += array( 'received' => 'none' );
+		if ( ! isset( $last['api'] ) && ! isset( $last['email'] ) ) {
+			$path['api'] = 'none';
+		}
+	}
+
+	if ( 'stuck' === $row['status'] && isset( $path['webhook'] ) ) {
+		$path['webhook'] = 'fail';
+	}
+
+	return $path;
+};
+
+$lead_events = static function ( array $events ) use ( $stage_labels ): string {
+	return (string) wp_json_encode(
+		array_map(
+			static fn( $event ) => array(
+				'time'    => $event['created_at'],
+				'stage'   => $stage_labels[ $event['stage'] ] ?? $event['stage'],
+				'status'  => $event['status'],
+				'message' => $event['message'],
+				'detail'  => $event['detail'],
+			),
+			$events
+		)
+	);
 };
 ?>
 
@@ -40,6 +83,7 @@ $status_badge = static function ( string $status ): string {
 			<th><?php esc_html_e( 'Email', 'shopperexpress' ); ?></th>
 			<th><?php esc_html_e( 'Phone', 'shopperexpress' ); ?></th>
 			<th><?php esc_html_e( 'Method', 'shopperexpress' ); ?></th>
+			<th><?php esc_html_e( 'Path', 'shopperexpress' ); ?></th>
 			<th><?php esc_html_e( 'Code', 'shopperexpress' ); ?></th>
 			<th><?php esc_html_e( 'Status', 'shopperexpress' ); ?></th>
 			<th><?php esc_html_e( 'Retries', 'shopperexpress' ); ?></th>
@@ -60,18 +104,40 @@ $status_badge = static function ( string $status ): string {
 						<?php echo esc_html( strtoupper( $row['delivery_method'] ?? 'email' ) ); ?>
 					</span>
 				</td>
+				<td class="soc-lead-path-cell">
+					<?php if ( $row['events'] ) : ?>
+						<ol class="soc-lead-path">
+							<?php foreach ( $lead_path( $row ) as $stage => $stage_status ) : ?>
+								<li class="is-<?php echo esc_attr( $stage_status ); ?>"><?php echo esc_html( $stage_labels[ $stage ] ?? $stage ); ?></li>
+							<?php endforeach; ?>
+						</ol>
+					<?php endif; ?>
+					<?php if ( 'success' !== $row['status'] && ! empty( $row['error_message'] ) ) : ?>
+						<div class="soc-lead-path-error"><?php echo esc_html( $row['error_message'] ); ?></div>
+					<?php elseif ( ! $row['events'] ) : ?>
+						—
+					<?php endif; ?>
+				</td>
 				<td><?php echo (int) ( $row['response_code'] ?? 0 ) ?: '—'; ?></td>
 				<td><?php echo $status_badge( $row['status'] ?? 'pending' ); // phpcs:ignore ?></td>
 				<td><?php echo (int) ( $row['retry_count'] ?? 0 ); ?></td>
 				<td class="soc-lead-actions-cell">
-					<?php if ( 'failed' === ( $row['status'] ?? '' ) ) : ?>
+					<?php
+					$can_resend = \App\Components\Base\Lead_Trace::can_resend( $row );
+					?>
+					<?php if ( $can_resend || ( 'failed' === $row['status'] && ! empty( $row['adfxml_payload'] ) ) ) : ?>
 						<button type="button"
 							class="button button-small soc-lead-retry-btn"
 							data-log-id="<?php echo (int) $row['id']; ?>">
-							<?php esc_html_e( 'Retry', 'shopperexpress' ); ?>
+							<?php echo $can_resend ? esc_html__( 'Resend webhook', 'shopperexpress' ) : esc_html__( 'Retry', 'shopperexpress' ); ?>
 						</button>
 					<?php endif; ?>
-					<?php if ( ! empty( $row['error_message'] ) || ! empty( $row['response_body'] ) || ! empty( $row['adfxml_payload'] ) ) : ?>
+					<?php if ( ! empty( $row['entry_id'] ) ) : ?>
+						<a class="button button-small" href="<?php echo esc_url( admin_url( 'admin.php?page=wpforms-entries&view=details&entry_id=' . (int) $row['entry_id'] ) ); ?>">
+							<?php esc_html_e( 'Entry', 'shopperexpress' ); ?>
+						</a>
+					<?php endif; ?>
+					<?php if ( $row['events'] || ! empty( $row['error_message'] ) || ! empty( $row['response_body'] ) || ! empty( $row['adfxml_payload'] ) ) : ?>
 						<button type="button"
 							class="button button-small soc-lead-detail-btn"
 							data-log-id="<?php echo (int) $row['id']; ?>"
@@ -79,6 +145,7 @@ $status_badge = static function ( string $status ): string {
 							data-response="<?php echo esc_attr( $row['response_body'] ?? '' ); ?>"
 							data-payload="<?php echo esc_attr( $row['adfxml_payload'] ?? '' ); ?>"
 							data-code="<?php echo (int) ( $row['response_code'] ?? 0 ); ?>"
+							data-events="<?php echo esc_attr( $lead_events( $row['events'] ) ); ?>"
 							data-name="<?php echo esc_attr( trim( ( $row['first_name'] ?? '' ) . ' ' . ( $row['last_name'] ?? '' ) ) ); ?>"
 							data-time="<?php echo esc_attr( $row['submitted_at'] ?? '' ); ?>"
 							data-formid="<?php echo esc_attr( $row['form_id'] ?? '' ); ?>">

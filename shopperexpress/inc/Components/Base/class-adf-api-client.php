@@ -100,7 +100,7 @@ class ADF_Api_Client {
 		$response_body = wp_remote_retrieve_body( $response );
 		$success       = $code >= 200 && $code < 300;
 
-		return $this->result( $success, $code, $response_body, $success ? '' : "HTTP {$code}" );
+		return $this->result( $success, $code, $response_body, Lead_Trace::diagnose( $response )['message'] );
 	}
 
 	/**

@@ -110,6 +110,9 @@ class Overview implements SOC_Module {
 		if ( $stats['failed_24h'] > 0 ) {
 			$add( 'fail', sprintf( '%d lead(s) failed delivery in the last 24 hours.', $stats['failed_24h'] ), 'lead-delivery' );
 		}
+		if ( $stats['stuck_7d'] > 0 ) {
+			$add( 'warn', sprintf( '%d lead(s) are stuck on their way to delivery.', $stats['stuck_7d'] ), 'lead-delivery' );
+		}
 		if ( 'api' === $delivery_method && ! $adf_api_ok ) {
 			$add( 'fail', 'ADF delivery is set to API but the endpoint/secret is not configured.', 'lead-delivery' );
 		}
