@@ -407,6 +407,8 @@ class Ajax implements Theme_Component {
 			}
 		}
 
+		$lead_id = Lead_Trace::receive();
+
 		// Some forms name the free-text field "message" instead of "comments" —
 		// the ADF template's {{comments}} token expects the latter.
 		if ( empty( $_REQUEST['comments'] ) && ! empty( $_REQUEST['message'] ) ) {
@@ -440,7 +442,8 @@ class Ajax implements Theme_Component {
 				}
 			endwhile;
 
-			$template = str_replace( '{{date}}', date( 'm-d-Y' ), $template );
+			$template_missing = empty( $template );
+			$template         = str_replace( '{{date}}', date( 'm-d-Y' ), $template );
 
 			if ( ! empty( $_REQUEST['userjourney'] ) ) {
 				$userjourney = stripslashes( $_REQUEST['userjourney'] );
@@ -482,6 +485,27 @@ class Ajax implements Theme_Component {
 			$form_name  = sanitize_text_field( wp_unslash( $_REQUEST['Form_Name'] ?? '' ) );
 			$is_tracked = wps_is_adf_tracked_form( $form_id, $form_name );
 
+			$lead_fields = array(
+				'first_name'  => sanitize_text_field( $_REQUEST['first_name'] ?? '' ),
+				'last_name'   => sanitize_text_field( $_REQUEST['last_name'] ?? '' ),
+				'email'       => sanitize_email( $_REQUEST['email'] ?? '' ),
+				'phone'       => sanitize_text_field( $_REQUEST['phone'] ?? '' ),
+				'form_name'   => sanitize_text_field( $_REQUEST['Form_Name'] ?? 'adf_action' ),
+				'form_id'     => $form_id,
+				'lead_source' => sanitize_text_field( $_REQUEST['prospect_source'] ?? '' ),
+			);
+
+			// Not one of this site's own webhooks (another site, a script): the path starts here.
+			if ( ! $lead_id ) {
+				$lead_id = Lead_Trace::open( $lead_fields );
+				Lead_Trace::event( $lead_id, 'received', 'ok', 'WordPress received a direct request (not a WP Forms webhook of this site).' );
+			}
+			$lead_fields['log_id'] = $lead_id;
+
+			if ( $template_missing ) {
+				Lead_Trace::event( $lead_id, 'received', 'fail', sprintf( 'ADF template #%s does not exist or is empty (Theme Options), so the ADF-XML is empty.', sanitize_text_field( wp_unslash( $_REQUEST['template'] ) ) ) );
+			}
+
 			if ( ! empty( $_REQUEST['delivery_address'] ) ) {
 				$adf_method = get_option( 'adf_delivery_method', 'email' );
 
@@ -493,7 +517,25 @@ class Ajax implements Theme_Component {
 
 				// Email leg — unchanged legacy behavior for 'email' and 'both' delivery methods.
 				if ( 'api' !== $adf_method ) {
-					wp_mail( $_REQUEST['delivery_address'], $subject, $template, array( 'content-type: text/plain' ) );
+					$mail_error = Lead_Trace::mail( $_REQUEST['delivery_address'], (string) $subject, (string) $template, array( 'content-type: text/plain' ) );
+					$mail_to    = sanitize_text_field( wp_unslash( $_REQUEST['delivery_address'] ) );
+
+					Lead_Trace::event( $lead_id, 'email', '' === $mail_error ? 'ok' : 'fail', '' === $mail_error ? "Handed to the mail server for {$mail_to}." : "Email to {$mail_to} failed: {$mail_error}" );
+
+					// With no API leg to follow, this is the final result of the lead.
+					if ( 'email' === $adf_method ) {
+						Lead_Trace::update(
+							$lead_id,
+							array_filter( array_diff_key( $lead_fields, array( 'log_id' => 0 ) ) ) + array(
+								'delivery_method' => 'email',
+								'api_endpoint'    => '',
+								'email_to'        => $mail_to,
+								'adfxml_payload'  => (string) $template,
+								'status'          => '' === $mail_error ? 'success' : 'failed',
+								'error_message'   => $mail_error,
+							)
+						);
+					}
 				}
 
 				// API leg — reuse the existing wps_dispatch_adf() API path (same code that
@@ -501,16 +543,6 @@ class Ajax implements Theme_Component {
 				// method to 'api' for this one call so it never also fires its own email
 				// leg here — the email above already covers 'email' and 'both'.
 				if ( 'api' === $adf_method || 'both' === $adf_method ) {
-					$lead_fields = array(
-						'first_name'  => sanitize_text_field( $_REQUEST['first_name'] ?? '' ),
-						'last_name'   => sanitize_text_field( $_REQUEST['last_name'] ?? '' ),
-						'email'       => sanitize_email( $_REQUEST['email'] ?? '' ),
-						'phone'       => sanitize_text_field( $_REQUEST['phone'] ?? '' ),
-						'form_name'   => sanitize_text_field( $_REQUEST['Form_Name'] ?? 'adf_action' ),
-						'form_id'     => $form_id,
-						'lead_source' => sanitize_text_field( $_REQUEST['prospect_source'] ?? '' ),
-					);
-
 					$force_api = static function () {
 						return 'api';
 					};
@@ -528,15 +560,6 @@ class Ajax implements Theme_Component {
 					add_filter( 'pre_option_adf_delivery_method', $force_email );
 				}
 
-				$lead_fields = array(
-					'first_name'  => sanitize_text_field( $_REQUEST['first_name'] ?? '' ),
-					'last_name'   => sanitize_text_field( $_REQUEST['last_name'] ?? '' ),
-					'email'       => sanitize_email( $_REQUEST['email'] ?? '' ),
-					'phone'       => sanitize_text_field( $_REQUEST['phone'] ?? '' ),
-					'form_name'   => sanitize_text_field( $_REQUEST['Form_Name'] ?? 'adf_action' ),
-					'form_id'     => $form_id,
-					'lead_source' => sanitize_text_field( $_REQUEST['prospect_source'] ?? '' ),
-				);
 				wps_dispatch_adf( $template, $lead_fields );
 
 				if ( isset( $force_email ) ) {
@@ -560,6 +583,16 @@ class Ajax implements Theme_Component {
 				)
 			);
 		}
+
+		$reason = 'The webhook has no "template" parameter, so no ADF-XML was built and nothing was sent.';
+		Lead_Trace::event( $lead_id, 'received', 'fail', $reason );
+		Lead_Trace::update(
+			$lead_id,
+			array(
+				'status'        => 'failed',
+				'error_message' => $reason,
+			)
+		);
 		exit;
 	}
 

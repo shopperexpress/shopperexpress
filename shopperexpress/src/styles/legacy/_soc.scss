@@ -371,10 +371,19 @@ $soc-radius: 4px;
   }
 }
 
-.soc-refresh-btn {
-  display: flex;
+// `.wp-core-ui .button` outranks a lone class: without it core keeps the button inline-block and
+// its `.dashicons { line-height: 1.9 }` pushes the glyph below the text.
+.wp-core-ui .button.soc-refresh-btn {
+  display: inline-flex;
   align-items: center;
   gap: 6px;
+
+  .dashicons {
+    width: 16px;
+    height: 16px;
+    font-size: 16px;
+    line-height: 1;
+  }
 }
 
 .soc-panel-body {
@@ -1198,11 +1207,114 @@ $soc-radius: 4px;
   }
 }
 
+// Stays a table cell: as a flex box it would not stretch to the row, breaking its bottom border.
 .soc-lead-actions-cell {
-  white-space: nowrap;
+  .button {
+    margin: 2px 4px 2px 0;
+    white-space: nowrap;
+  }
+}
+
+// Lead path: Form → Webhook → Received → API / Email
+.soc-lead-path-cell {
+  min-width: 260px;
+}
+
+.soc-lead-path {
   display: flex;
-  gap: 4px;
   flex-wrap: wrap;
+  gap: 4px 14px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 12px;
+  color: $soc-muted;
+
+  li {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    margin: 0;
+
+    &::before {
+      content: '•';
+      font-weight: 700;
+    }
+
+    &:not(:last-child)::after {
+      content: '→';
+      position: absolute;
+      right: -13px;
+      color: $soc-gray;
+    }
+  }
+
+  .is-ok::before {
+    content: '✓';
+    color: $soc-success;
+  }
+
+  .is-fail {
+    font-weight: 600;
+    color: $soc-danger;
+
+    &::before {
+      content: '✗';
+    }
+  }
+
+  .is-warn::before {
+    content: '!';
+    color: $soc-warning;
+  }
+
+  .is-none {
+    color: $soc-gray;
+  }
+}
+
+.soc-lead-path-error {
+  margin-top: 4px;
+  max-width: 420px;
+  font-size: 12px;
+  line-height: 1.4;
+  color: $soc-muted;
+}
+
+.soc-lead-timeline {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  li {
+    margin: 0;
+    padding: 0 0 12px 14px;
+    border-left: 2px solid $soc-border-light;
+    overflow-wrap: anywhere;
+  }
+
+  .is-ok {
+    border-left-color: $soc-success;
+  }
+
+  .is-warn {
+    border-left-color: $soc-warning;
+  }
+
+  .is-fail {
+    border-left-color: $soc-danger;
+  }
+
+  &__head {
+    display: block;
+    font-size: 12px;
+    color: $soc-muted;
+  }
+
+  pre {
+    margin: 6px 0 0;
+  }
 }
 
 // ============================================================

@@ -73,6 +73,7 @@ class SOC_Ajax {
 		'soc_lead_test_connection'    => 'handle_lead_test_connection',
 		'soc_lead_retry'              => 'handle_lead_retry',
 		'soc_lead_log_filter'         => 'handle_lead_log_filter',
+		'soc_lead_find_lost'          => 'handle_lead_find_lost',
 		// VDR Requests.
 		'soc_vdr_log_filter'          => 'handle_vdr_log_filter',
 		// AI VDP Log.
@@ -1123,9 +1124,26 @@ class SOC_Ajax {
 	}
 
 	/**
+	 * Add recent WP Forms entries that were never delivered to the lead log.
+	 */
+	private function handle_lead_find_lost(): void {
+		$found = \App\Components\Base\Lead_Trace::find_lost();
+
+		SOC_Logger::write( 'lead', "Search for lost leads: {$found} found." );
+
+		SOC_Response::success(
+			array(
+				'message' => $found
+					? sprintf( 'Found %d lost lead(s) — added to the log as Failed.', $found )
+					: sprintf( 'No lost leads in the last %d days.', \App\Components\Base\Lead_Trace::LOOKBACK_DAYS ),
+			)
+		);
+	}
+
+	/**
 	 * Return a filtered/paginated HTML fragment of the lead log table.
 	 *
-	 * Expected POST: status (all|success|failed|pending), page (int).
+	 * Expected POST: status (all|success|failed|pending|skipped), page (int).
 	 */
 	private function handle_lead_log_filter(): void {
 		$status = sanitize_key( $_POST['status'] ?? 'all' );

@@ -264,12 +264,18 @@ $logs      = $data['logs']  ?? array( 'rows' => array(), 'total' => 0 );
 				<option value="success"><?php esc_html_e( 'Success', 'shopperexpress' ); ?></option>
 				<option value="failed"><?php esc_html_e( 'Failed', 'shopperexpress' ); ?></option>
 				<option value="pending"><?php esc_html_e( 'Pending', 'shopperexpress' ); ?></option>
+				<option value="skipped"><?php esc_html_e( 'Not sent', 'shopperexpress' ); ?></option>
 			</select>
 			<button type="button" class="button" id="soc-lead-filter-btn">
 				<?php esc_html_e( 'Filter', 'shopperexpress' ); ?>
 			</button>
+			<button type="button" class="button" id="soc-lead-find-lost"
+				title="<?php echo esc_attr( sprintf( /* translators: %d: number of days. */ __( 'Compares WP Forms entries of the last %d days with this log and adds the ones that were never delivered. Sends nothing.', 'shopperexpress' ), \App\Components\Base\Lead_Trace::LOOKBACK_DAYS ) ); ?>">
+				<?php esc_html_e( 'Find lost leads', 'shopperexpress' ); ?>
+			</button>
 		</div>
 	</div>
+	<p class="description"><?php esc_html_e( 'Every WP Forms submission is logged from the moment it is sent: Form → Webhook → Received by WordPress → API / Email. The red step is where the lead stopped; open Details for the full path.', 'shopperexpress' ); ?></p>
 
 	<div id="soc-lead-log-wrap">
 		<?php require __DIR__ . '/lead-delivery-table.php'; ?>
@@ -298,11 +304,15 @@ $logs      = $data['logs']  ?? array( 'rows' => array(), 'total' => 0 );
 				</tbody>
 			</table>
 			<div class="soc-lead-modal__response-wrap">
+				<strong><?php esc_html_e( 'Path', 'shopperexpress' ); ?></strong>
+				<ol id="soc-modal-path" class="soc-lead-timeline"></ol>
+			</div>
+			<div class="soc-lead-modal__response-wrap">
 				<strong><?php esc_html_e( 'ADF-XML Payload Sent', 'shopperexpress' ); ?></strong>
 				<pre id="soc-modal-payload" class="soc-log-output"></pre>
 			</div>
 			<div class="soc-lead-modal__response-wrap">
-				<strong><?php esc_html_e( 'Raw API Response', 'shopperexpress' ); ?></strong>
+				<strong><?php esc_html_e( 'Raw Response', 'shopperexpress' ); ?></strong>
 				<pre id="soc-modal-response" class="soc-log-output"></pre>
 			</div>
 		</div>

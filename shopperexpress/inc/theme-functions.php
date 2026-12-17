@@ -5,6 +5,8 @@
  * @package Shopperexpress
  */
 
+use App\Components\Base\Lead_Trace;
+
 /**
  * Clean phone function.
  *
@@ -220,10 +222,11 @@ function wps_is_adf_tracked_form( string $form_id, string $form_name = '' ): boo
 /**
  * Dispatch an ADFXML payload via the configured delivery method (email, API, or both).
  *
- * Writes a row to {prefix}_adf_lead_log regardless of outcome.
+ * Writes a row to {prefix}_adf_lead_log regardless of outcome, or updates the one given
+ * as `log_id` when the lead already has it (see App\Components\Base\Lead_Trace).
  *
  * @param string $xml    Rendered ADF template produced by wps_render_adf_template().
- * @param array  $fields Original lead fields (first_name, last_name, email, phone, form_name …).
+ * @param array  $fields Original lead fields (first_name, last_name, email, phone, form_name …, log_id).
  * @return array{success: bool, method: string, response_code: int, error_message: string}
  */
 function wps_dispatch_adf( string $xml, array $fields ): array {
@@ -248,14 +251,33 @@ function wps_dispatch_adf( string $xml, array $fields ): array {
 		sanitize_text_field( $fields['FullCircleSessionID'] ?? '' )
 	);
 
+	$lead_fields = array(
+		'form_name'   => $form_name,
+		'form_id'     => $form_id,
+		'lead_source' => $lead_source,
+		'first_name'  => $first_name,
+		'last_name'   => $last_name,
+		'email'       => $email,
+		'phone'       => $phone,
+	);
+
+	$log_id = (int) ( $fields['log_id'] ?? 0 );
+	if ( ! $log_id ) {
+		$log_id = Lead_Trace::open( $lead_fields );
+		Lead_Trace::event( $log_id, 'form', 'ok', "Submitted directly to WordPress ({$form_name})." );
+	}
+
 	// Duplicate prevention: block same email+phone within the configured window.
 	$dedup_minutes = (int) get_option( 'adf_dedup_minutes', 0 );
+	// Only leads dispatched from here count: rows the trace adds for other webhooks and for
+	// mails to a form's own delivery_address must not block a lead that is yet to be sent.
 	if ( $dedup_minutes > 0 && '' !== $email ) {
 		$table     = $wpdb->prefix . 'adf_lead_log';
 		$duplicate = $wpdb->get_var(
 			$wpdb->prepare(
 				"SELECT id FROM `{$table}`
 				 WHERE email = %s AND phone = %s AND status = 'success'
+				   AND delivery_method <> 'webhook' AND email_to = ''
 				   AND submitted_at >= DATE_SUB( NOW(), INTERVAL %d MINUTE )
 				 LIMIT 1",
 				$email,
@@ -264,35 +286,45 @@ function wps_dispatch_adf( string $xml, array $fields ): array {
 			)
 		);
 		if ( $duplicate ) {
+			$reason = sprintf( 'Duplicate lead skipped: lead #%1$d with the same email and phone was delivered less than %2$d min ago.', $duplicate, $dedup_minutes );
+			Lead_Trace::event( $log_id, 'email' === $method ? 'email' : 'api', 'info', $reason );
+			Lead_Trace::update(
+				$log_id,
+				array(
+					'delivery_method' => $method,
+					'status'          => 'skipped',
+					'error_message'   => $reason,
+					'adfxml_payload'  => $xml,
+				)
+			);
+
 			return array(
 				'success'       => false,
 				'method'        => $method,
 				'response_code' => 0,
 				'error_message' => 'Duplicate lead skipped.',
-				'log_id'        => 0,
+				'log_id'        => $log_id,
 			);
 		}
 	}
 
-	$log = array(
-		'submitted_at'    => current_time( 'mysql' ),
+	// Empty values must not erase what the form submission already put in the row.
+	$log = array_filter( $lead_fields ) + array(
 		'site_name'       => $site_name,
-		'form_name'       => $form_name,
-		'form_id'         => $form_id,
-		'lead_source'     => $lead_source,
-		'first_name'      => $first_name,
-		'last_name'       => $last_name,
-		'email'           => $email,
-		'phone'           => $phone,
 		'delivery_method' => $method,
 		'api_endpoint'    => '',
 		'response_code'   => 0,
 		'response_body'   => '',
 		'status'          => 'pending',
-		'retry_count'     => 0,
 		'error_message'   => '',
 		'adfxml_payload'  => $xml,
 	);
+
+	$send_email = static function () use ( $xml, $first_name, $last_name, $log_id ): string {
+		$error = wps_send_adf_email( $xml, $first_name, $last_name );
+		Lead_Trace::event( $log_id, 'email', '' === $error ? 'ok' : 'fail', '' === $error ? 'Handed to the mail server.' : "Email failed: {$error}" );
+		return $error;
+	};
 
 	if ( 'api' === $method || 'both' === $method ) {
 		$client              = new \App\Components\Base\ADF_Api_Client();
@@ -304,44 +336,39 @@ function wps_dispatch_adf( string $xml, array $fields ): array {
 		$log['error_message'] = $result['error_message'];
 		$log['status']        = $result['success'] ? 'success' : 'failed';
 
+		Lead_Trace::event( $log_id, 'api', $result['success'] ? 'ok' : 'fail', $result['success'] ? "API accepted the lead (HTTP {$result['response_code']})." : $result['error_message'] );
+
 		if ( 'both' === $method ) {
 			// Email is sent unconditionally alongside the API call.
-			wps_send_adf_email( $xml, $first_name, $last_name );
+			$send_email();
 		} elseif ( ! $result['success'] && get_option( 'adf_api_fallback_email', 0 ) ) {
 			// API-only mode: fallback to email on failure.
-			wps_send_adf_email( $xml, $first_name, $last_name );
+			$send_email();
 		}
 
 		if ( ! $result['success'] ) {
-			wps_adf_notify_admin_failure( $log );
+			wps_adf_notify_admin_failure( $log + $lead_fields + array( 'submitted_at' => current_time( 'mysql' ) ) );
 		}
 	} else {
-		wps_send_adf_email( $xml, $first_name, $last_name );
-		$log['status'] = 'success';
-		$result        = array(
-			'success'       => true,
-			'response_code' => 0,
-			'error_message' => '',
-		);
+		$log['error_message'] = $send_email();
+		$log['status']        = '' === $log['error_message'] ? 'success' : 'failed';
+		// The log tells the truth; callers keep getting success for email, as they always did.
+		$email_only = true;
 	}
 
-	$wpdb->insert(
-		$wpdb->prefix . 'adf_lead_log',
-		$log,
-		array( '%s', '%s', '%s', '%s', '%s', '%s', '%s', '%s', '%s', '%s', '%s', '%d', '%s', '%s', '%d', '%s', '%s' )
-	);
+	Lead_Trace::update( $log_id, $log );
 
 	return array(
-		'success'       => 'success' === $log['status'],
+		'success'       => isset( $email_only ) || 'success' === $log['status'],
 		'method'        => $method,
 		'response_code' => $log['response_code'],
 		'error_message' => $log['error_message'],
-		'log_id'        => $wpdb->insert_id,
+		'log_id'        => $log_id,
 	);
 }
 
 /**
- * Send admin notification when ADF API delivery fails.
+ * Send admin notification when a lead fails to reach its destination.
  *
  * @param array $log The log row (without id).
  * @return void
@@ -358,7 +385,7 @@ function wps_adf_notify_admin_failure( array $log ): void {
 
 	$subject = sprintf( '[%s] ADF Lead Delivery Failed — %s %s', get_bloginfo( 'name' ), $log['first_name'], $log['last_name'] );
 
-	$body = "A lead failed to deliver via API.\n\n"
+	$body = "A lead was not delivered.\n\n"
 		. "Name:     {$log['first_name']} {$log['last_name']}\n"
 		. "Email:    {$log['email']}\n"
 		. "Phone:    {$log['phone']}\n"
@@ -378,9 +405,9 @@ function wps_adf_notify_admin_failure( array $log ): void {
  * @param string $xml        ADFXML payload string.
  * @param string $first_name Lead first name (used in subject line).
  * @param string $last_name  Lead last name (used in subject line).
- * @return void
+ * @return string Error message, empty when the mail was handed over.
  */
-function wps_send_adf_email( string $xml, string $first_name, string $last_name ): void {
+function wps_send_adf_email( string $xml, string $first_name, string $last_name ): string {
 	$mail_to  = array();
 	$mail_cc  = array();
 	$mail_bcc = array();
@@ -410,7 +437,7 @@ function wps_send_adf_email( string $xml, string $first_name, string $last_name 
 	endwhile;
 
 	if ( empty( $mail_to ) ) {
-		return;
+		return 'no recipient is configured (Theme Options → email notification).';
 	}
 
 	$headers = array( 'Content-Type: text/html; charset=utf-8' );
@@ -422,7 +449,7 @@ function wps_send_adf_email( string $xml, string $first_name, string $last_name 
 		$headers[] = 'Bcc: ' . implode( ', ', $mail_bcc );
 	}
 
-	wp_mail(
+	return Lead_Trace::mail(
 		implode( ', ', $mail_to ),
 		'intice360: ' . $first_name . ' ' . $last_name,
 		$xml,

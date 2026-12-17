@@ -54,7 +54,7 @@ class ACF implements Theme_Component {
 	/**
 	 * Current schema version. Bump this when columns are added/changed.
 	 */
-	const ADF_LOG_TABLE_VERSION = 4;
+	const ADF_LOG_TABLE_VERSION = 5;
 
 	public function maybe_create_lead_log_table(): void {
 		global $wpdb;
@@ -82,18 +82,24 @@ class ACF implements Theme_Component {
 			last_name       varchar(100)         NOT NULL DEFAULT '',
 			email           varchar(255)         NOT NULL DEFAULT '',
 			phone           varchar(50)          NOT NULL DEFAULT '',
-			delivery_method enum('email','api','both')  NOT NULL DEFAULT 'email',
+			delivery_method varchar(20)          NOT NULL DEFAULT 'email',
 			api_endpoint    varchar(500)         NOT NULL DEFAULT '',
 			response_code   smallint(6)          NOT NULL DEFAULT 0,
 			response_body   text                 NOT NULL,
-			status          enum('success','failed','pending') NOT NULL DEFAULT 'pending',
+			status          varchar(20)          NOT NULL DEFAULT 'pending',
 			retry_count     tinyint(3) UNSIGNED  NOT NULL DEFAULT 0,
 			error_message   text                 NOT NULL,
 			adfxml_payload  mediumtext           NOT NULL,
+			email_to        varchar(500)         NOT NULL DEFAULT '',
+			entry_id        bigint(20) UNSIGNED  NOT NULL DEFAULT 0,
+			webhook_id      int(10) UNSIGNED     NOT NULL DEFAULT 0,
+			trace_token     varchar(32)          NOT NULL DEFAULT '',
 			PRIMARY KEY (id),
 			KEY status (status),
 			KEY submitted_at (submitted_at),
-			KEY email (email)
+			KEY email (email),
+			KEY entry_id (entry_id),
+			KEY trace_token (trace_token)
 		) {$charset_collate};";
 
 		dbDelta( $sql );
