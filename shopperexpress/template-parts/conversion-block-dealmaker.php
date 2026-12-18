@@ -415,7 +415,7 @@ $events_lease   = $args['events_lease'] ?? '';
 					</div>
 				<?php endif; ?>
 
-				<?php if ( $details_footer && $lease_details ) : ?>
+				<?php if ( $details_footer ) : ?>
 					<p class="widget--dm__dialog-footer"><?php echo wp_kses_post( $details_footer ); ?></p>
 				<?php endif; ?>
 			</div>
