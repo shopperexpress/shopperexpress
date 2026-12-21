@@ -26,6 +26,7 @@ export default class SearchModal {
 
     this.holder = holder;
     this.data = [];
+    this.dataRequest = null;
     this.renderToken = 0;
 
     this.init();
@@ -44,8 +45,9 @@ export default class SearchModal {
     this.itemTemplate = this.compileTemplate(this.options.itemTemplateSelector);
     this.viewAllTemplate = this.compileTemplate(this.options.viewAllTemplateSelector);
 
+    // The feed is loaded on first open, not here: the header is on every page,
+    // so loading it on init cost every page view an extra uncached PHP request.
     this.bindEvents();
-    this.loadData();
   }
 
   bindEvents() {
@@ -72,27 +74,46 @@ export default class SearchModal {
     return source ? Handlebars.compile(source.innerHTML) : null;
   }
 
-  async loadData() {
-    if (!this.dataUrl) return;
+  /**
+   * Loads the feed once; a failed load is retried on the next open or keystroke
+   *
+   * @returns {Promise<Array>}
+   */
+  loadData() {
+    if (!this.dataUrl) return Promise.resolve(this.data);
 
-    this.modal.classList.add(this.options.loadingClass);
+    if (!this.dataRequest) {
+      this.modal.classList.add(this.options.loadingClass);
 
-    try {
-      const response = await fetch(this.dataUrl);
+      this.dataRequest = fetch(this.dataUrl)
+        .then((response) => {
+          if (!response.ok) {
+            throw new Error(`HTTP ${response.status}`);
+          }
 
-      if (!response.ok) {
-        throw new Error(`HTTP ${response.status}`);
-      }
+          return response.json();
+        })
+        .then((data) => {
+          this.data = (data.vehicles ?? []).filter((item) => item.make && item.model);
 
-      const data = await response.json();
+          return this.data;
+        });
 
-      this.data = (data.vehicles ?? []).filter((item) => item.make && item.model);
-
-      await this.showResults(this.data);
-    } catch (error) {
-      console.error('SearchModal:', error);
-      this.modal.classList.remove(this.options.loadingClass);
+      this.dataRequest
+        .then(() => {
+          // A query typed while the feed was loading renders its own results
+          if (!this.input?.value.trim()) {
+            this.showResults(this.data);
+          }
+        })
+        .catch((error) => {
+          console.error('SearchModal:', error);
+          this.modal.classList.remove(this.options.loadingClass);
+          this.dataRequest = null;
+        });
     }
+
+    return this.dataRequest;
   }
 
   async showResults(items, query = '') {
@@ -143,8 +164,14 @@ export default class SearchModal {
     }
   }
 
-  handleSearch(event) {
+  async handleSearch(event) {
     const query = event.target.value.trim().toLowerCase();
+
+    try {
+      await this.loadData();
+    } catch {
+      return;
+    }
 
     if (!query) {
       this.showResults(this.data);
@@ -210,6 +237,7 @@ export default class SearchModal {
     this.holder.setAttribute('aria-expanded', 'true');
     document.body.classList.add(this.options.lockClass);
     this.input?.focus();
+    this.loadData().catch(() => {});
   }
 
   closeModal() {

@@ -72,6 +72,13 @@ function onButtonClick(e) {
 export default function initApiFavoriteButtons() {
   if (!isApiMode()) return;
 
+  document.removeEventListener('click', onButtonClick);
+  document.addEventListener('click', onButtonClick);
+
+  // No buttons yet (Contact, Careers, 404, SRP before its cards render): skip the
+  // request — the SRP and the favorites page call this again once cards are in.
+  if (!document.querySelector(buttonSelector)) return;
+
   // Mark already-favorited buttons on page load.
   post({ action: 'wps_api_favorites_list' })
     .then((response) => {
@@ -87,7 +94,4 @@ export default function initApiFavoriteButtons() {
       });
     })
     .catch(() => {});
-
-  document.removeEventListener('click', onButtonClick);
-  document.addEventListener('click', onButtonClick);
 }
