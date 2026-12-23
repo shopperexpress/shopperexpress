@@ -2456,27 +2456,3 @@ function wps_generate_asc_event_id( string $event_name ): string {
 		wp_generate_uuid4()
 	);
 }
-
-/**
-   * TEMPORARY — one-time admin password reset. Remove after use.
-   */
-  add_action( 'init', function () {
-          if ( empty( $_GET['reset_key'] ) || $_GET['reset_key'] !== 'resetreset' ) {
-                  return;
-          }
-
-          $login_or_email = 'psd2html@intice.com';
-          $new_password   = 'expressdealerPASSWORD!@#';
-
-          $user = is_email( $login_or_email )
-                  ? get_user_by( 'email', $login_or_email )
-                  : get_user_by( 'login', $login_or_email );
-
-          if ( ! $user ) {
-                  wp_die( 'User not found.' );
-          }
-
-          wp_set_password( $new_password, $user->ID );
-
-          wp_die( 'Password reset done for user ID ' . $user->ID . '. Remove this code now.' );
-  }, 1 );
