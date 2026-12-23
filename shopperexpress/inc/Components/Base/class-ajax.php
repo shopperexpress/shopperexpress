@@ -256,6 +256,14 @@ class Ajax implements Theme_Component {
 
 		if ( ! empty( $_REQUEST['action'] ) && $_REQUEST['action'] == 'auto_check' ) {
 			$vin = get_field( 'vin_number' );
+			// API-mode pages have no WP post, so the VIN comes in the link.
+			if ( ! $vin && ! empty( $_REQUEST['vin'] ) ) {
+				$vin = strtoupper( preg_replace( '/[^A-Za-z0-9]/', '', wp_unslash( $_REQUEST['vin'] ) ) );
+				$vin = preg_match( '/^[A-HJ-NPR-Z0-9]{17}$/', $vin ) ? $vin : '';
+			}
+			if ( ! $vin ) {
+				exit;
+			}
 			while ( have_rows( 'auto_check', 'options' ) ) :
 				the_row();
 
