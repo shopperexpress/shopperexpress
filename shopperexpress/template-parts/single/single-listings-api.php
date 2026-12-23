@@ -232,9 +232,18 @@ get_header();
 							endwhile;
 						endif;
 
-					// The feed sends a ready link to the AutoCheck report, so CID/PWD/SID aren't needed here.
+					// The feed may send a ready link to the AutoCheck report; without it, use the dealer's CID/PWD/SID.
 					$auto_check     = get_field( 'auto_check', 'options' );
 					$auto_check_url = trim( \App\resolve_vehicle_field( $v, 'esvhurls' ) );
+					if ( ! $auto_check_url && $vin_number && ! empty( $auto_check['cid'] ) && ! empty( $auto_check['pwd'] ) && ! empty( $auto_check['sid'] ) ) {
+						$auto_check_url = add_query_arg(
+							array(
+								'action' => 'auto_check',
+								'vin'    => $vin_number,
+							),
+							home_url( '/' )
+						);
+					}
 					if ( 'used-listings' === $post_type && $auto_check_url && ! empty( $auto_check['show'] ) && ! empty( $auto_check['image']['id'] ) ) {
 						$badges_html .= '<li><a href="' . esc_url( $auto_check_url ) . '" target="_blank">' . get_attachment_image( $auto_check['image']['id'] ) . '</a></li>';
 					}
