@@ -880,8 +880,10 @@ class Intice_Rest implements Theme_Component {
 			if ( $vin ) {
 				$terms['vin'] = array( $vin );
 			}
-			if ( ! empty( $vehicle['stock'] ) ) {
-				$terms['stock'] = array( $vehicle['stock'] );
+			// Some vehicles carry the stock number only in the payload; same order as the SRP card.
+			$stock = ! empty( $vehicle['stock'] ) ? $vehicle['stock'] : ( $vehicle['payload']['stock'] ?? '' );
+			if ( $stock ) {
+				$terms['stock'] = array( (string) $stock );
 			}
 
 			// Render the card HTML.
