@@ -109,6 +109,11 @@ function shopperexpress_enqueue_model_slider_assets() {
 		return;
 	}
 
+	// Vehicle pages show Similar Cars instead when the site has it switched on.
+	if ( is_singular( array( 'listings', 'used-listings' ) ) && \App\Components\Base\Similar_Cars::is_enabled() ) {
+		return;
+	}
+
 	if ( ! have_rows( 'slider', 'options' ) ) {
 		return;
 	}

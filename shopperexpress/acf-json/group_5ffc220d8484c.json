@@ -14802,6 +14802,26 @@
             "wpml_cf_preferences": 2
         },
         {
+            "key": "field_similar_cars_widget",
+            "label": "Similar Cars widget",
+            "name": "similar_cars_widget",
+            "aria-label": "",
+            "type": "true_false",
+            "instructions": "Show \"Similar Cars\" instead of the Models slider on New and Used vehicle pages.",
+            "required": 0,
+            "conditional_logic": 0,
+            "wrapper": {
+                "width": "",
+                "class": "",
+                "id": ""
+            },
+            "message": "",
+            "default_value": 0,
+            "ui": 1,
+            "ui_on_text": "",
+            "ui_off_text": ""
+        },
+        {
             "key": "field_63d3a3cd8cbe1",
             "label": "Slider First Heading",
             "name": "slider_first_heading",
@@ -15241,5 +15261,5 @@
             "json"
         ]
     },
-    "modified": 1797502154
+    "modified": 1798551261
 }

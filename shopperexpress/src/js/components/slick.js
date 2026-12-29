@@ -240,4 +240,45 @@ export default function initSlickCarousel() {
         ],
       });
     });
+
+  // "Similar Cars" row on vehicle pages (template-parts/similar-cars.php).
+  jQuery('.similar-cars__list').each(function () {
+    const slider = jQuery(this);
+    const holder = slider.parent();
+
+    slider.slick({
+      rows: 0,
+      slidesToShow: 5,
+      slidesToScroll: 5,
+      // Infinite mode would clone slides and duplicate the card links.
+      infinite: false,
+      dots: true,
+      arrows: false,
+      // Keep the dots outside the <ul>.
+      appendDots: holder,
+      responsive: [
+        {
+          breakpoint: 1400,
+          settings: {
+            slidesToShow: 4,
+            slidesToScroll: 4,
+          },
+        },
+        {
+          breakpoint: 1024,
+          settings: {
+            slidesToShow: 3,
+            slidesToScroll: 3,
+          },
+        },
+        {
+          breakpoint: 576,
+          settings: {
+            slidesToShow: 1.3,
+            slidesToScroll: 1,
+          },
+        },
+      ],
+    });
+  });
 }

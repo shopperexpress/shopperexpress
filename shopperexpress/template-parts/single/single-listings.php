@@ -734,15 +734,26 @@ while ( have_posts() ) :
 		<?php
 	endif;
 
-	get_template_part(
-		'template-parts/model',
-		'slider',
-		array(
-			'title'      => get_field( 'title_slider', 'options' ),
-			'section_bg' => get_field( 'section_bg', 'options' ),
-			'slide_bg'   => get_field( 'slide_bg', 'options' ),
-		)
-	);
+	if ( \App\Components\Base\Similar_Cars::is_enabled() ) {
+		get_template_part(
+			'template-parts/similar',
+			'cars',
+			array(
+				'post_type' => $post_type,
+				'post_id'   => $post_id,
+			)
+		);
+	} else {
+		get_template_part(
+			'template-parts/model',
+			'slider',
+			array(
+				'title'      => get_field( 'title_slider', 'options' ),
+				'section_bg' => get_field( 'section_bg', 'options' ),
+				'slide_bg'   => get_field( 'slide_bg', 'options' ),
+			)
+		);
+	}
 
 endwhile;
 get_footer();

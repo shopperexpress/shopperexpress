@@ -734,15 +734,26 @@ if ( $comment_footer ) :
 <?php endif; ?>
 
 <?php
-get_template_part(
-	'template-parts/model',
-	'slider',
-	array(
-		'title'      => get_field( 'title_slider', 'options' ),
-		'section_bg' => get_field( 'section_bg', 'options' ),
-		'slide_bg'   => get_field( 'slide_bg', 'options' ),
-	)
-);
+if ( \App\Components\Base\Similar_Cars::is_enabled() ) {
+	get_template_part(
+		'template-parts/similar',
+		'cars',
+		array(
+			'post_type' => $post_type,
+			'vehicle'   => $v,
+		)
+	);
+} else {
+	get_template_part(
+		'template-parts/model',
+		'slider',
+		array(
+			'title'      => get_field( 'title_slider', 'options' ),
+			'section_bg' => get_field( 'section_bg', 'options' ),
+			'slide_bg'   => get_field( 'slide_bg', 'options' ),
+		)
+	);
+}
 
 if ( ! empty( $v ) ) :
 	$GLOBALS['intice_vehicle'] = $v;
