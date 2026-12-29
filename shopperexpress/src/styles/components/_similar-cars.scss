@@ -141,7 +141,11 @@
 
   &__more {
     margin: 24px 0 0;
-    text-align: right;
+    text-align: center;
     font-weight: 600;
+
+    @include media-breakpoint-up(md) {
+      text-align: right;
+    }
   }
 }
